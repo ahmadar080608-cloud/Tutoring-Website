@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session tools · Tutoring Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff6f59%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22white%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="app">
+  <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Session tools</div><h1>🧰 Session tools</h1><p>Use these live in a lesson: a whiteboard to work through problems, a timer for timed questions, and a graph plotter.</p></div></div>
+  <div class="wrap" style="padding-top:24px">
+    <div class="block">
+      <h2>✏️ Whiteboard</h2>
+      <div class="wb-bar" id="wbbar">
+        <button class="swatch on" style="background:#16201d" data-c="#16201d"></button>
+        <button class="swatch" style="background:#ff6f59" data-c="#ff6f59"></button>
+        <button class="swatch" style="background:#2f6fd6" data-c="#2f6fd6"></button>
+        <button class="swatch" style="background:#15803d" data-c="#15803d"></button>
+        <label style="font-size:.9rem;color:var(--muted)">Size <input type="range" id="wbsize" min="1" max="16" value="3"></label>
+        <button class="btn ghost" id="wberase">Eraser</button>
+        <button class="btn ghost" id="wbgrid">Grid paper</button>
+        <button class="btn ghost" id="wbundo">↶ Undo</button>
+        <button class="btn ghost" id="wbsave">⬇ Save PNG</button>
+        <button class="btn coral" id="wbclear">Clear</button>
+      </div>
+      <canvas id="wb"></canvas>
+    </div>
+    <div class="grid tools-grid">
+      <div class="block">
+        <h2>⏱ Lesson timer</h2>
+        <div class="timer-display" id="tdisp">05:00</div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button class="btn ghost" data-m="1">1 min</button><button class="btn ghost" data-m="3">3 min</button><button class="btn ghost" data-m="5">5 min</button><button class="btn ghost" data-m="10">10 min</button><button class="btn ghost" data-m="20">20 min</button>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <button class="btn coral" id="tgo">Start</button><button class="btn ghost" id="treset">Reset</button><button class="btn ghost" id="tsw">Stopwatch mode</button>
+        </div>
+        <p style="text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:0">Exam pace: divide the paper's minutes by its marks. It works out at roughly a minute per mark on most papers.</p>
+      </div>
+      <div class="block">
+        <h2>📈 Graph plotter</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:.92rem">Type functions of x, e.g. <code class="mono">x^2 - 3x + 2</code>, <code class="mono">sin(x)</code>, <code class="mono">2^x</code>, <code class="mono">1/x</code>, <code class="mono">sqrt(x)</code>.</p>
+        <input id="g1" value="x^2 - 2x - 3" style="width:100%;padding:8px 10px;border-radius:8px;border:2px solid #ff6f59;margin-bottom:6px;font:inherit">
+        <input id="g2" value="2x + 1" style="width:100%;padding:8px 10px;border-radius:8px;border:2px solid #2f6fd6;margin-bottom:8px;font:inherit">
+        <div style="display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)">x from <input id="gx0" type="number" value="-6" style="width:60px"> to <input id="gx1" type="number" value="6" style="width:60px"> y from <input id="gy0" type="number" value="-6" style="width:60px"> to <input id="gy1" type="number" value="10" style="width:60px"></div>
+        <canvas id="gp" style="width:100%;height:300px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;display:block"></canvas>
+        <div class="readout" id="gread">Hover over the graph to read coordinates.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/data/boards.js"></script>
+<script src="js/data/maths.js"></script>
+<script src="js/data/chemistry.js"></script>
+<script src="js/data/biology.js"></script>
+<script src="js/data/physics.js"></script>
+<script src="js/app.js"></script>
+<script src="js/tools.js"></script>
+</body></html>
