@@ -1,34 +1,29 @@
 # Tutoring Hub
 
-A static tutoring website for GCSE and A-level **Maths, Chemistry, Biology and Physics**, covering every major exam board (AQA, Pearson Edexcel, OCR, WJEC Eduqas, Edexcel International GCSE and Cambridge).
+A static tutoring website for GCSE and A-level **Maths, Chemistry, Biology and Physics**, covering every major exam board (AQA, Pearson Edexcel, OCR, WJEC Eduqas, Edexcel International GCSE and Cambridge). It runs on GitHub Pages with no build step.
 
-It runs on GitHub Pages with no build step.
+Live site: https://ahmadar080608-cloud.github.io/Tutoring-Website/
 
-## What's in it
-- **Subject pages** (`subject.html?s=maths&l=gcse`) list topics by unit, with a board picker, a filter, and a progress bar.
-- **Topic pages** give key points, an analogy, a worked example, common mistakes, exam board notes and a check question, plus an interactive animation where there is one. They also have print and "mark as taught" buttons.
-- **20 interactive animations**: quadratics, straight lines, Pythagoras, unit circle, circle theorems, tangents, area under curves, normal distribution, projectiles, waves, radioactive decay, I–V characteristics, pendulum/SHM, particle model, collision theory, atom builder, titration curves, diffusion/osmosis, enzymes and Punnett squares.
-- **Session tools** (`tools.html`): a whiteboard, a lesson timer and a graph plotter.
+## Features
+- **Board-first set-up**: pick the level and each subject's exam board on the home page. Topics the board doesn't cover are hidden, and its spec code, papers and practical naming are shown.
+- **197 topics**, each with tabs for Learn (key points, analogy, worked example, board notes), Animations, Practise, Flashcards and Lesson notes.
+- **75 interactive animations**, with at least one for every GCSE and A-level maths topic (e.g. all eight circle theorems, transformations, slope fields, hypothesis tests).
+- **Questions**: maths questions are generated fresh every time, with worked mark schemes. Science has a question bank and calculation generators. Every question is labelled Easy, Medium or Hard.
+- **Exams**: topic questions, 10-question mini tests, and a full-exam builder (tier, marks, difficulty, timer, printable paper and mark scheme). Results show strengths and weaknesses by topic.
+- **Flashcards**: built-in fill-the-gap and Q&A cards for every topic, your own decks (add, paste, import, export), flip / type-the-answer / fill-the-gap modes, and spaced repetition.
+- **Students**: separate progress, confidence ratings (🔴🟠🟢), lesson notes, flashcard schedule and exam history for each student, plus a dashboard and export/import.
+- **GCSE vs A-level** page with bridges from each GCSE topic to its A-level version.
+- **Session tools**: whiteboard, timer and graph plotter.
 
-Progress ticks and board choices are saved in the browser (localStorage).
+All data is stored in the browser's localStorage. Use Students → Export to back it up.
 
-## Adding or editing content
+## Editing
 | What | Where |
 |---|---|
 | Topics and notes | `js/data/maths.js`, `chemistry.js`, `biology.js`, `physics.js` |
-| Exam boards, spec codes, paper info | `js/data/boards.js` |
-| Animations | `js/anims.js` (add an entry, then set `anim:"id"` on a topic) |
-| Colours and layout | `css/style.css` |
-
-A topic looks like this:
-```js
-T("id","Title","One-line summary",
-  ["Key point 1","Key point 2"],
-  "Analogy sentence",
-  {ex:"Worked example", q:"Check question", a:"Answer", anim:"wave",
-   only:["aqa"],                 // optional: only these boards cover it
-   board:{edexcel:"Board note"}}) // optional: board-specific notes
-```
-
-## Publishing
-Settings → Pages → Deploy from branch → `main` / root. The site appears at `https://<username>.github.io/Tutoring-Website/`.
+| Exam boards | `js/data/boards.js` |
+| Animations | `js/anims.js` (science + shared helpers), `js/anims-maths1-3.js` |
+| Maths question generators | `js/q-maths.js` |
+| Science questions | `js/q-science.js` |
+| Pages | `js/app.js` (home/subject/topic), `flashcards.js`, `exams.js`, `students.js`, `compare.js`, `tools.js` |
+| Styling | `css/style.css` |

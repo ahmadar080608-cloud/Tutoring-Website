@@ -34,7 +34,7 @@ function controls(el,defs,onChange){
 function readout(el){const r=document.createElement("div"); r.className="readout"; el.appendChild(r); return r;}
 function buttons(el,list){const r=document.createElement("div"); r.className="row"; list.forEach(([t,f,cls])=>{const b=document.createElement("button"); b.className="btn "+(cls||"ghost"); b.textContent=t; b.onclick=()=>f(b); r.appendChild(b);}); el.appendChild(r); return r;}
 function loop(o,fn){let last=performance.now(),alive=true;
-  const step=t=>{ if(!o.c.isConnected){alive=false;return;} const dt=Math.min(0.05,(t-last)/1000); last=t; fn(dt); requestAnimationFrame(step);};
+  const step=t=>{ if(!o.c.isConnected){alive=false;return;} const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); last=t; fn(dt); requestAnimationFrame(step);};
   requestAnimationFrame(step); return ()=>alive;}
 function plot(o,xmin,xmax,ymin,ymax,pad=34){
   const W=o.W,H=o.H;
@@ -145,7 +145,11 @@ o.c.addEventListener("pointerdown",e=>{const p=hit(e);for(const k of["A","B","C"
 o.c.addEventListener("pointermove",e=>{if(!drag)return;const {cx,cy}=geo();const p=hit(e);pts[drag]=(Math.atan2(cy-p[1],p[0]-cx)*180/Math.PI+360)%360;o.redraw();});
 o.c.addEventListener("pointerup",()=>drag=null);o.redraw();}};
 
-const FUNCS={sq:{l:"y = x²",f:x=>x*x,d:x=>2*x,F:x=>x**3/3,dl:"2x"},cub:{l:"y = x³ − 3x",f:x=>x**3-3*x,d:x=>3*x*x-3,F:x=>x**4/4-1.5*x*x,dl:"3x² − 3"},sin:{l:"y = sin x",f:Math.sin,d:Math.cos,F:x=>-Math.cos(x),dl:"cos x"},exp:{l:"y = eˣ",f:Math.exp,d:Math.exp,F:Math.exp,dl:"eˣ"}};
+const FUNCS={sq:{l:"y = x²",f:x=>x*x,d:x=>2*x,F:x=>x**3/3,dl:"2x"},cub:{l:"y = x³ − 3x",f:x=>x**3-3*x,d:x=>3*x*x-3,F:x=>x**4/4-1.5*x*x,dl:"3x² − 3"},sin:{l:"y = sin x",f:Math.sin,d:Math.cos,F:x=>-Math.cos(x),dl:"cos x"},exp:{l:"y = eˣ",f:Math.exp,d:Math.exp,F:Math.exp,dl:"eˣ"},
+ ln:{l:"y = ln x",f:Math.log,d:x=>1/x,dl:"1/x"},
+ x2ex:{l:"y = x²eˣ (product rule)",f:x=>x*x*Math.exp(x),d:x=>(2*x+x*x)*Math.exp(x),dl:"2xeˣ + x²eˣ"},
+ sinx2:{l:"y = sin(x²) (chain rule)",f:x=>Math.sin(x*x),d:x=>2*x*Math.cos(x*x),dl:"2x cos(x²)"},
+ quot:{l:"y = x/(x²+1) (quotient rule)",f:x=>x/(x*x+1),d:x=>(1-x*x)/((x*x+1)**2),dl:"(1 − x²)/(x²+1)²"}};
 A.tangent={title:"Gradient of a curve (tangents)",help:"Slide x along the curve. The tangent's gradient is the rate of change at that point; tick 'trace' to draw the gradient function.",
 init(el){const o=canvas(el,340);const v=controls(el,[{id:"fn",label:"Curve",options:Object.entries(FUNCS).map(([k,x])=>[k,x.l]),value:"sq"},{id:"x",label:"x",min:-3,max:3,step:.05,value:1},{id:"tr",label:"Gradient function",options:[["0","Hide"],["1","Show"]],value:"0"}],()=>o.redraw());const r=readout(el);
 o.redraw=()=>{clear(o);const F=FUNCS[v.fn];const P=plot(o,-3.5,3.5,-5,9);P.axes();P.fn(F.f);if(v.tr==="1")P.fn(F.d,C.purple,2);
@@ -343,4 +347,16 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const L=v.L,sub=s=>s.replace(/A/g,L).repl
  r.innerText=`Genotypes: ${Object.entries(kids).map(([g,n])=>`${g} ${n}/4 (${n*25}%)`).join(", ")}\nPhenotypes: ${names[0]} ${dom}/4 (${dom*25}%), ${names[1]} ${4-dom}/4 (${(4-dom)*25}%). Ratio ${dom}:${4-dom}`;};o.redraw();}};
 
 window.ANIMS=A;
+function drag(o,getPts,onDrag,R=16){let i=-1;const pos=e=>{const b=o.c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
+ o.c.style.cursor="grab";
+ o.c.addEventListener("pointerdown",e=>{const p=pos(e);const pts=getPts();let best=R;pts.forEach((q,k)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best){best=d;i=k;}});if(i>=0){o.c.setPointerCapture(e.pointerId);e.preventDefault();}});
+ o.c.addEventListener("pointermove",e=>{if(i<0)return;const p=pos(e);onDrag(i,p[0],p[1]);o.redraw();});
+ const up=()=>i=-1;o.c.addEventListener("pointerup",up);o.c.addEventListener("pointercancel",up);}
+function poly(ctx,pts,fill,stroke,w=2){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}}
+function line(ctx,x1,y1,x2,y2,col,w=2,dash){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function dot(ctx,x,y,col,r=5){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+function arc(ctx,x,y,r,a0,a1,col,w=2,fill){ctx.beginPath();if(fill){ctx.moveTo(x,y);}ctx.arc(x,y,r,a0,a1,a1<a0);if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+function frac(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?`${n}`:`${n}/${d}`;}
+window.KIT={C,FONT,canvas,controls,readout,buttons,loop,plot,nice,clear,r2,r3,erf,Phi,text,arrow,drag,poly,line,dot,arc,gcd,frac,FUNCS};
 })();

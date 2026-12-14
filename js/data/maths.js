@@ -118,7 +118,7 @@ T("sine-cosine","Sine rule, cosine rule & ½ab sin C (Higher)","Trigonometry in 
  "The cosine rule is Pythagoras with a correction term: when the angle is 90°, cos A = 0 and it turns back into a² = b² + c².",
  {q:"Triangle with b = 7, c = 9, A = 50°. Find a.",a:"a² = 49 + 81 − 126 cos 50° = 49.0 → a = 7.00 (3 s.f.)."}),
 T("circle-theorems","Circle theorems (Higher)","Eight theorems and how to state them as reasons.",
- ["Angle at the centre is **twice** the angle at the circumference.","Angle in a semicircle is 90°. Angles in the same segment are equal.","Opposite angles in a cyclic quadrilateral add to 180°.","Tangent ⟂ radius; tangents from a point are equal; alternate segment theorem."],
+ ["The angle at the centre is **twice** the angle at the circumference (subtended by the same arc).","The angle in a **semicircle** is 90°.","Angles in the **same segment** are equal.","Opposite angles in a **cyclic quadrilateral** add up to 180°.","A **tangent** meets a radius at 90°.","Two tangents from the same external point are **equal in length**.","**Alternate segment theorem**: the angle between a tangent and a chord equals the angle in the alternate segment.","The perpendicular from the centre to a chord **bisects** the chord.","Always state the theorem as your reason, in words."],
  "The centre angle and the edge angle both 'look at' the same arc; the centre is closer, so it sees it twice as wide.",
  {anim:"circletheorem",q:"Angle AOB at the centre is 130°. Find the angle ACB at the circumference (same arc).",a:"65°, the angle at the centre is twice the angle at the circumference."}),
 T("transformations","Transformations","Rotation, reflection, translation and enlargement.",
@@ -298,4 +298,20 @@ T("al-friction","Friction","F ≤ μR, limiting friction and slopes.",
 ]}
 ]}
 }};
+})();
+
+/* Every maths topic → its animations; GCSE grade bands (Maths Genie style) */
+(function(){
+const ANIM={"place-value":"rounding",fdp:"fractionbar","percent-change":"compound",indices:"indices",surds:"surds",primes:"factortree",bounds:"bounds",
+"expand-factorise":"areagrid","linear-eq":"balance","straight-line":"straightline",quadratics:"quadratic",simultaneous:"simul",sequences:"sequence",functions:"funcmachine","graphs-other":["graphtypes","transform"],rearrange:"rearrange",proof:"dotproof",
+ratio:"ratiobar",proportion:"proportion","compound-measures":"speedtime","rates-graphs":["vtgraph","tangent"],
+angles:["parallel","polygon"],"area-volume":"shapes",pythag:"pythag",trig:["sohcahtoa","trigcircle"],"sine-cosine":"anytriangle","circle-theorems":"circletheorem",transformations:"transform2d",similarity:"similar",vectors:"vectors2d",constructions:"bearings",
+"prob-basics":"probsim","tree-venn":["tree","venn"],averages:"averages",charts:["scatter","cumfreq"],histograms:"histogram",sampling:"sampling",
+"al-proof":"dotproof","al-quadratics":"quadratic","al-polynomials":"polyroots","al-functions":"transform","al-partial":"partialfrac","al-lines-circles":"circleline","al-parametric":"parametric","al-binomial":"pascal","al-sequences":"series",
+"al-radians":["radians","trigcircle"],"al-trig-identities":"rformula","al-logs":"explog","al-diff":["firstprinciples","tangent"],"al-diff-rules":"tangent","al-integration":"areaunder","al-diffeq":"slopefield","al-numerical":"newton","al-vectors":"vectors3d",
+"al-data":"boxplot","al-probability":"venn","al-binomial-dist":"binomialdist","al-normal":"normal","al-hypothesis":"hyptest","al-suvat":["vtgraph","projectile"],"al-forces":"incline","al-projectiles":"projectile","al-moments":"moments","al-friction":"incline"};
+const GR={"place-value":"1–3",fdp:"2–5","percent-change":"3–5",indices:"4–7",surds:"7–8",primes:"3–4",bounds:"5–7","expand-factorise":"3–7","linear-eq":"2–4","straight-line":"4–7",quadratics:"4–8",simultaneous:"5–8",sequences:"3–7",functions:"7–8","graphs-other":"5–8",rearrange:"4–7",proof:"7–9",
+ratio:"2–5",proportion:"5–7","compound-measures":"3–5","rates-graphs":"5–8",angles:"2–5","area-volume":"3–7",pythag:"4–5",trig:"5–6","sine-cosine":"7–8","circle-theorems":"7–8",transformations:"3–7",similarity:"5–8",vectors:"5–9",constructions:"3–5","prob-basics":"2–4","tree-venn":"4–8",averages:"2–5",charts:"3–6",histograms:"7–8",sampling:"5–6"};
+const M=window.SUBJECTS.maths.levels;
+["gcse","alevel"].forEach(l=>M[l].units.forEach(u=>u.topics.forEach(t=>{if(ANIM[t.id])t.anim=ANIM[t.id];if(GR[t.id])t.g=GR[t.id];})));
 })();
