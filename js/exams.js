@@ -7,10 +7,10 @@ const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"
 let paper=null,timer=null,left=0,paused=false;
 
 $("#app").innerHTML=`
-<div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Exams</div><h1>📝 Exams &amp; questions</h1>
+<div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Exams</div><h1>Exams &amp; questions</h1>
 <p>Topic questions, quick mini tests and timed full exams built from your chosen topics. Maths questions are freshly generated every time. Results are saved for <b>${esc(cur().name)}</b>.</p></div></div>
 <div class="wrap" style="padding-top:20px">
-  <div class="tabbar big no-print">${[["topic","✏️ Topic questions"],["mini","⚡ Mini test"],["full","⏱ Full exam"],["history","📈 Results"]].map(([k,l])=>`<button data-m="${k}">${l}</button>`).join("")}</div>
+  <div class="tabbar big no-print">${[["topic","Topic questions"],["mini","Mini test"],["full","Full exam"],["history","Results"]].map(([k,l])=>`<button data-m="${k}">${l}</button>`).join("")}</div>
   <div id="pane"></div>
 </div>`;
 $$(".tabbar button").forEach(b=>b.onclick=()=>{if(paper&&!confirm("Leave this exam? Your answers will be lost."))return;stop();paper=null;mode=b.dataset.m;history.replaceState(null,"",`exams.html?mode=${mode}&s=${st.s}&l=${st.l}`);render();});
@@ -34,7 +34,7 @@ function render(){$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.data
   if(mode==="topic")return topicPane();
   const full=mode==="full";const gm=st.s==="maths"&&st.l==="gcse";
   $("#pane").innerHTML=`<div class="exam-setup"><div class="block">
-    <h2>${full?"⏱ Build a full exam":"⚡ Mini test"}</h2>
+    <h2>${full?"Build a full exam":"Mini test"}</h2>
     <p class="muted">${full?"Choose topics and length. Questions are ordered easiest to hardest, like a real paper, with a timer and a mark scheme at the end.":"10 quick questions from your chosen topics, about 15 minutes. A good warm-up or end-of-lesson check."}</p>
     ${topicPicker()}
     ${full?`<div class="row3">
@@ -66,7 +66,7 @@ function build(ts,full){
 
 /* ---------- sit the paper ---------- */
 function sit(){const p=paper;const calc=p.s==="maths"&&p.l==="gcse"?"Calculator allowed unless the question says otherwise.":"";
-  $("#pane").innerHTML=`<div class="exam-bar no-print"><b>${esc(p.title)}</b><span>${p.items.length} questions · ${p.total} marks</span><span class="timer" id="tm"></span><button class="btn ghost small" id="pause">⏸ Pause</button><button class="btn ghost small" onclick="print()">🖨 Print paper</button><button class="btn coral small" id="sub">Finish &amp; mark</button></div>
+  $("#pane").innerHTML=`<div class="exam-bar no-print"><b>${esc(p.title)}</b><span>${p.items.length} questions · ${p.total} marks</span><span class="timer" id="tm"></span><button class="btn ghost small" id="pause">⏸ Pause</button><button class="btn ghost small" onclick="print()">Print paper</button><button class="btn coral small" id="sub">Finish &amp; mark</button></div>
   <div class="paper"><div class="paper-head"><h2>${esc(p.title)}</h2><div class="muted">Name: <b>${esc(cur().name)}</b> · ${new Date().toLocaleDateString("en-GB")} · Time allowed: ${p.mins} minutes · Total: ${p.total} marks</div><p class="small">Answer all questions. Show your working. ${calc}</p>${p.short?`<p class="small muted no-print">ℹ️ Only ${p.total} marks of questions are available for the topics you chose. Pick more topics for a longer paper.</p>`:""}</div>
   ${p.items.map((q,i)=>`<div class="question paperq" data-k="${i}">${questionHTML(q,i)}<div class="muted small topic-tag">${esc(q.topic)}</div></div>`).join("")}
   <div class="row-center no-print"><button class="btn coral big" id="sub2">Finish &amp; mark ✓</button></div></div>
@@ -94,20 +94,20 @@ const gradeOf=(pct,l)=>l==="gcse"?(pct>=80?"9":pct>=70?"8":pct>=60?"7":pct>=50?"
 function results(used){const p=paper;const got=p.items.reduce((a,q)=>a+(q.got||0),0);const pct=Math.round(100*got/p.total);const gr=gradeOf(pct,p.l);
   const by={};p.items.forEach(q=>{by[q.t]=by[q.t]||{t:q.topic,got:0,max:0};by[q.t].got+=q.got||0;by[q.t].max+=q.m;});
   const rows=Object.entries(by).map(([id,v])=>({id,...v,pct:Math.round(100*v.got/v.max)})).sort((a,b)=>a.pct-b.pct);
-  const hist=store.get("exams",[]);hist.unshift({date:Date.now(),type:p.full?"Full exam":"Mini test",s:p.s,l:p.l,got,max:p.total,pct,grade:gr,mins:used,topics:Object.fromEntries(rows.map(r=>[r.id,[r.got,r.max]]))});store.set("exams",hist.slice(0,200));
+  const hist=store.get("exams",[]);hist.unshift({date:Date.now(),type:p.full?"Full exam":"Mini test",s:p.s,l:p.l,got,max:p.total,pct,grade:gr,mins:used,topics:Object.fromEntries(rows.map(r=>[r.id,[r.got,r.max]]))});store.set("exams",hist.slice(0,200));TH.track(10+got*5);
   $("#pane").innerHTML=`<div class="result-hero block"><div><div class="muted small">${esc(p.title)} · ${esc(cur().name)}</div><div class="big-score">${got} / ${p.total}</div><div class="muted">${pct}% · ${used} minutes</div></div>
     <div class="grade-badge"><span class="muted small">Rough grade</span><b>${gr}</b></div></div>
   <p class="muted small">The rough grade uses a simple percentage scale. Real grade boundaries change every year and differ by board and tier, so treat it as a guide only.</p>
-  <div class="grid two"><div class="block"><h2>📊 Strengths &amp; weaknesses</h2>${rows.map(r=>`<div class="bar-row"><a href="${url(p.s,p.l,r.id)}">${esc(r.t)}</a><div class="hbar"><span style="width:${r.pct}%;background:${r.pct>=70?"var(--ok)":r.pct>=40?"var(--amber)":"var(--coral)"}"></span></div><span class="small">${r.got}/${r.max}</span></div>`).join("")}</div>
-  <div class="block"><h2>👉 What next</h2>${rows.filter(r=>r.pct<70).slice(0,5).map(r=>`<p>Revisit <a href="${url(p.s,p.l,r.id)}"><b>${esc(r.t)}</b></a>: <a href="${url(p.s,p.l,r.id,"animate")}">animation</a> · <a href="${url(p.s,p.l,r.id,"practise")}">practise</a> · <a href="flashcards.html?s=${p.s}&l=${p.l}&t=${r.id}">flashcards</a></p>`).join("")||"<p>Excellent: every topic scored 70% or more. Try a harder paper.</p>"}
-  <button class="btn" id="rag">Update confidence ratings from these results</button><p class="muted small">Below 40% → 🔴 not yet, 40–69% → 🟠 getting there, 70%+ → 🟢 confident.</p></div></div>
+  <div class="grid two"><div class="block"><h2>Strengths &amp; weaknesses</h2>${rows.map(r=>`<div class="bar-row"><a href="${url(p.s,p.l,r.id)}">${esc(r.t)}</a><div class="hbar"><span style="width:${r.pct}%;background:${r.pct>=70?"var(--ok)":r.pct>=40?"var(--amber)":"var(--coral)"}"></span></div><span class="small">${r.got}/${r.max}</span></div>`).join("")}</div>
+  <div class="block"><h2>What next</h2>${rows.filter(r=>r.pct<70).slice(0,5).map(r=>`<p>Revisit <a href="${url(p.s,p.l,r.id)}"><b>${esc(r.t)}</b></a>: <a href="${url(p.s,p.l,r.id,"animate")}">animation</a> · <a href="${url(p.s,p.l,r.id,"practise")}">practise</a> · <a href="flashcards.html?s=${p.s}&l=${p.l}&t=${r.id}">flashcards</a></p>`).join("")||"<p>Excellent: every topic scored 70% or more. Try a harder paper.</p>"}
+  <button class="btn" id="rag">Update confidence ratings from these results</button><p class="muted small">Below 40% → not yet, 40–69% → getting there, 70%+ → confident.</p></div></div>
   <div class="row-center"><button class="btn coral" id="again">Try another</button><a class="btn ghost" href="exams.html?mode=history">See all results</a></div>`;
   $("#rag").onclick=()=>{rows.forEach(r=>store.set(`conf:${p.s}:${p.l}:${r.id}`,r.pct>=70?"g":r.pct>=40?"a":"r"));$("#rag").textContent="✓ Ratings updated";};
   $("#again").onclick=()=>{paper=null;render();};paper=null;}
 
 /* ---------- topic questions ---------- */
 function topicPane(){const ts=topicsFor(st.s,st.l,getBoard(st.s,st.l));const t=st.sel.size?[...st.sel][0]:ts[0].id;
-  $("#pane").innerHTML=`<div class="block"><h2>✏️ Topic questions</h2><p class="muted">Pick a topic and difficulty. Each question has a mark scheme; maths ones are new every time you press refresh.</p>
+  $("#pane").innerHTML=`<div class="block"><h2>Topic questions</h2><p class="muted">Pick a topic and difficulty. Each question has a mark scheme; maths ones are new every time you press refresh.</p>
   <div class="row3"><label class="mini-label">Subject<select id="es" class="sel">${ORDER.map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].name}</option>`).join("")}</select></label>
   <label class="mini-label">Level<select id="el" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label>
   <label class="mini-label">Topic<select id="et" class="sel">${ts.map(x=>`<option value="${x.id}" ${x.id===t?"selected":""}>${esc(x.t)}</option>`).join("")}</select></label>
@@ -123,7 +123,7 @@ function topicPane(){const ts=topicsFor(st.s,st.l,getBoard(st.s,st.l));const t=s
 
 /* ---------- history ---------- */
 function historyPane(){const h=store.get("exams",[]);
-  $("#pane").innerHTML=`<div class="block"><h2>📈 Results for ${esc(cur().name)}</h2>${h.length?`<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Subject</th><th>Score</th><th>%</th><th>Rough grade</th><th>Time</th></tr></thead><tbody>${h.map(r=>`<tr><td>${new Date(r.date).toLocaleDateString("en-GB")}</td><td>${r.type}</td><td>${S[r.s]?S[r.s].name:r.s} ${LEVELS[r.l]||""}</td><td>${r.got}/${r.max}</td><td><div class="hbar sm"><span style="width:${r.pct}%"></span></div>${r.pct}%</td><td><b>${r.grade}</b></td><td>${r.mins} min</td></tr>`).join("")}</tbody></table>
+  $("#pane").innerHTML=`<div class="block"><h2>Results for ${esc(cur().name)}</h2>${h.length?`<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Subject</th><th>Score</th><th>%</th><th>Rough grade</th><th>Time</th></tr></thead><tbody>${h.map(r=>`<tr><td>${new Date(r.date).toLocaleDateString("en-GB")}</td><td>${r.type}</td><td>${S[r.s]?S[r.s].name:r.s} ${LEVELS[r.l]||""}</td><td>${r.got}/${r.max}</td><td><div class="hbar sm"><span style="width:${r.pct}%"></span></div>${r.pct}%</td><td><b>${r.grade}</b></td><td>${r.mins} min</td></tr>`).join("")}</tbody></table>
   <p class="muted small">See topic-by-topic strengths and weaknesses on the <a href="students.html">student dashboard</a>.</p><button class="btn ghost small" id="clr">Clear history</button>`:`<p class="muted">No results yet. Try a <a href="exams.html?mode=mini">mini test</a>.</p>`}</div>`;
   const c=$("#clr");if(c)c.onclick=()=>{if(confirm("Delete all exam results for this student?")){store.set("exams",[]);historyPane();}};}
 

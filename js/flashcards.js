@@ -10,7 +10,7 @@ if(!qs.get("t")&&qs.get("s"))topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
 let mode="flip",dueOnly=false,queue=[],card=null,flipped=false,stats={seen:0,good:0};
 
 $("#app").innerHTML=`
-<div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Flashcards</div><h1>🃏 Flashcards</h1>
+<div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Flashcards</div><h1>Flashcards</h1>
 <p>Ready-made decks for every topic: fill-the-gap cards made from the key points, plus question cards. Or make your own decks. Ratings are saved for <b>${esc(cur().name)}</b>, and cards you find hard come back sooner.</p></div></div>
 <div class="wrap fc-layout">
   <aside class="block fc-side">
@@ -90,8 +90,8 @@ function draw(){const R=sr()[card.id];const left=queue.length+1;
   $$(".rate button").forEach(b=>b.onclick=()=>rate(+b.dataset.r));}
 function rate(r){const R=sr();const c=R[card.id]||{box:0,due:0};
   if(r===0){c.box=0;c.due=Date.now();queue.push(card);}else if(r===1){c.due=Date.now()+DAY;}else{c.box=Math.min(BOX.length-1,c.box+(r===3?2:1));c.due=Date.now()+BOX[c.box]*DAY;}
-  R[card.id]=c;setSr(R);stats.seen++;if(r>=2)stats.good++;updateInfo();next();}
-function done(){$("#study").innerHTML=`<div class="done-box"><h2>🎉 Session complete</h2><p>${stats.seen} ratings · ${stats.good} known well (${stats.seen?Math.round(100*stats.good/stats.seen):0}%).</p><p class="muted">Cards rated Good or Easy come back in 1–30 days; Hard tomorrow; Again straight away.</p><button class="btn coral" onclick="document.getElementById('start').click()">Study again</button></div>`;}
+  R[card.id]=c;setSr(R);TH.track(2);stats.seen++;if(r>=2)stats.good++;updateInfo();next();}
+function done(){$("#study").innerHTML=`<div class="done-box"><h2>Session complete</h2><p>${stats.seen} ratings · ${stats.good} known well (${stats.seen?Math.round(100*stats.good/stats.seen):0}%).</p><p class="muted">Cards rated Good or Easy come back in 1–30 days; Hard tomorrow; Again straight away.</p><button class="btn coral" onclick="document.getElementById('start').click()">Study again</button></div>`;}
 document.addEventListener("keydown",e=>{if(!card||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;if(e.code==="Space"){e.preventDefault();$("#fc")&&$("#fc").click();}if(flipped&&["1","2","3","4"].includes(e.key))rate(+e.key-1);});
 paintSrc();
 if(qs.get("t")){$("#start").click();}
