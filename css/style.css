@@ -121,7 +121,7 @@ section{padding:36px 0 10px}.section-title{margin:30px 0 14px}
 
 /* topic page */
 .topic-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;padding:24px 0 60px}
-@media(max-width:960px){.topic-layout{grid-template-columns:1fr}.side{display:none}}
+@media(max-width:960px){.topic-layout{grid-template-columns:minmax(0,1fr)}.side{display:none}}
 .block{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px}
 .block h2{font-size:1.22rem}
 .points li{margin-bottom:.55em}
@@ -239,4 +239,70 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   .ms-print{break-before:page}
   body{background:#fff}
 }
-.hero .hero-card p{color:var(--muted)}
+
+/* ===== Soft theme (lighter, calmer) ===== */
+:root{--green-900:#1f4d41;--green-800:#2a6352;--green-700:#347561;--green-600:#3d8670;--green-100:#e6f2ec;--green-50:#f4faf7;
+  --coral:#ef8470;--coral-dark:#d4664f;--coral-100:#fdeee9;--ink:#26352f;--muted:#64746e;--line:#e2ebe6;--bg:#fbfcfb;
+  --ok:#3aa676;--amber:#f2ad4b;--shadow:0 1px 2px rgba(31,77,65,.04),0 6px 20px rgba(31,77,65,.06)}
+body{line-height:1.65}
+h1,h2,h3{color:var(--green-900)}
+.site-head{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line)}
+.brand{color:var(--green-900)}
+.nav>a,.nav .dd>button{color:var(--muted)}
+.nav>a:hover,.nav>a.on,.nav .dd>button:hover,.nav .dd>button.on{background:var(--green-50);color:var(--green-900)}
+.menu-btn{color:var(--green-900)}
+.student-pill{background:var(--green-50);border:1px solid var(--line)}
+.student-pill select{color:var(--green-900)}
+@media(max-width:860px){.nav{background:#fff;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}}
+.hero{background:linear-gradient(135deg,#eaf5f0 0%,#f6faf8 55%,#fdf1ec 100%);color:var(--ink);padding:44px 0 70px}
+.hero h1{color:var(--green-900)}.hero p{color:var(--muted)}
+.eyebrow{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.search input{border:1px solid var(--line)}
+.subjects{margin-top:-38px}
+.card,.block,.topic-card,.question,.sim{border-color:var(--line)}
+.page-head{background:#f1f7f4;background:linear-gradient(180deg,color-mix(in srgb,var(--c,#3d8670) 9%,#fff),#fbfcfb);color:var(--ink);border-bottom:3px solid color-mix(in srgb,var(--c,#ef8470) 55%,#fff);padding:28px 0}
+.page-head h1{color:var(--green-900)}.page-head p{color:var(--muted)}
+.crumbs,.crumbs a{color:var(--muted)}
+.btn{background:var(--green-700);border-radius:12px}
+.btn:hover{background:var(--green-800)}
+.btn.light{background:#fff;color:var(--green-800);border:1px solid var(--line)}.btn.light:hover{background:var(--green-50)}
+.rag-pick{color:var(--muted)}
+.rag-btn{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.rag-btn.on{color:#fff}
+.exam-bar{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.timer{background:var(--green-50)}
+.qnum{background:var(--green-100);color:var(--green-900)}
+.tabbar button.on{border-bottom-color:var(--coral)}
+.analogy{background:#fff6f3;border-color:#f8d8cf}
+.ms{border-style:solid;border-color:var(--green-100)}
+.progress span,.hbar span{background:var(--coral)}
+.sim canvas{background:#f6faf8}
+.site-foot{background:#fff}
+
+/* ===== Phone layout ===== */
+@media(max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 14px}
+  h1{font-size:1.65rem}
+  .site-head .wrap{height:56px;gap:8px}.nav{top:56px}
+  .brand span:last-child{display:none}
+  .student-pill{padding:3px 4px 3px 10px}.student-pill select{max-width:118px;font-size:.88rem}
+  .hero{padding:26px 0 56px}.hero p{font-size:1rem}
+  .page-head{padding:20px 0}
+  .head-actions{gap:8px}.head-actions .btn{padding:8px 12px;font-size:.88rem}
+  .rag-pick .small{width:100%}
+  .toolbar{gap:8px}.toolbar .sel,.toolbar input{flex:1 1 45%;min-width:0}
+  .topics{grid-template-columns:1fr}
+  .block{padding:16px}
+  .tabbar button{padding:10px 11px;font-size:.92rem}
+  .sim{padding:12px}.controls{grid-template-columns:1fr 1fr;gap:8px 12px}
+  .readout{font-size:.8rem}
+  .bar-row>a{width:50%}
+  .tbl{display:block;overflow-x:auto;white-space:nowrap}
+  .paper{padding:14px}.exam-bar{top:56px;gap:8px}.timer{margin-left:0}
+  .flashcard.big{height:260px}.fc-text{font-size:1.05rem}
+  .rate .btn{padding:8px 12px}
+  .big-score{font-size:2.3rem}
+}
+main,section,.block,.sim{min-width:0}
+html,body{overflow-x:hidden}
