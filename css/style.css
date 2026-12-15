@@ -406,3 +406,24 @@ html,body{overflow-x:hidden}
   .block,.question{break-inside:avoid;border-color:#bbb}
   .ms-print{break-before:page}
 }
+
+/* revision cards from RemNote */
+.card-img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:#fff}
+.fc-face .card-img{max-height:190px;margin:6px auto}
+.flashcard.big .fc-face .card-img{max-height:230px}
+.block.revision h2{margin:0}
+.rc-group{border-top:1px solid var(--line);padding:10px 0}
+.rc-group:first-of-type{margin-top:12px}
+.rc-group>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style:none;font-size:14px}
+.rc-group>summary::-webkit-details-marker{display:none}
+.rc-group>summary::before{content:"›";display:inline-block;margin-right:8px;transition:transform .15s;color:var(--muted)}
+.rc-group[open]>summary::before{transform:rotate(90deg)}
+.rc-group>summary b{margin-right:auto}
+.rc-list{margin:8px 0 0;padding-left:22px}
+.rc-list li{margin:6px 0}
+.rc>summary{cursor:pointer;font-weight:600}
+.rc[open]>summary{color:var(--accent)}
+.rc-a{margin:6px 0 4px;padding:10px 12px;background:var(--soft);border-radius:12px;border-left:3px solid var(--accent);font-size:14.5px}
+.rc-fact{color:var(--ink)}
+.cta-inline{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fc-text{max-width:100%}

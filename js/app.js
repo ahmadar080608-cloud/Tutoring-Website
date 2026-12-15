@@ -8,7 +8,7 @@ const qs=new URLSearchParams(location.search);
 const $=(sel,el=document)=>el.querySelector(sel);
 const $$=(sel,el=document)=>[...el.querySelectorAll(sel)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\n/g,"<br>");
+const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\n/g,"<br>");
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
@@ -37,6 +37,7 @@ function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)r
   G.forEach((f,i)=>{for(let k=0;k<per;k++){try{const q=f();q.src="gen";q.fid=i;out.push(q);}catch(e){}}});
   (((window.QBANK||{})[s]||{})[t]||[]).forEach(b=>{const [d,q,right,...rest]=b;const ex=rest.pop();out.push({q,type:"mcq",opts:[right,...rest],ans:0,ms:ex,m:1,d,src:"bank"});});
   if(topic.q)out.push({q:topic.q,type:"text",ms:topic.a,m:2,d:2,src:"check"});
+  myCards(s,l,t).forEach((c,i)=>{const [kind,f,b,,src,m,d]=c;if(kind==="q")out.push({q:f,type:"text",ms:b,m,d,src:"cards",from:src,cid:i});});
   return out.map(q=>({...q,s,l,t,topic:topic.t}));}
 function prepare(q){if(q.type!=="mcq"||q._ready)return q;const idx=shuffle(q.opts.map((_,i)=>i));return{...q,opts:idx.map(i=>q.opts[i]),ans:idx.indexOf(q.ans),_ready:true};}
 const DIFF=["","Easy","Medium","Hard"];
@@ -57,7 +58,15 @@ function cardsForTopic(s,l,t){const tp=findTopic(s,l,t);if(!tp)return[];const ou
   if(tp.q)out.push({id:`b:${s}:${l}:${t}:${k++}`,f:tp.q,b:tp.a,type:"qa",topic:tp.t});
   (((window.QBANK||{})[s]||{})[t]||[]).forEach(b=>{out.push({id:`b:${s}:${l}:${t}:${k++}`,f:b[1],b:b[2],x:b[b.length-1],type:"qa",topic:tp.t});});
   if(tp.an)out.push({id:`b:${s}:${l}:${t}:${k++}`,f:`Give an analogy for: ${tp.t}`,b:tp.an,type:"qa",topic:tp.t});
+  myCards(s,l,t).forEach((c,i)=>{const [kind,f,b,x,src]=c;out.push({id:`b:${s}:${l}:${t}:m${i}`,f,b,x:x||"",type:kind==="c"?"cloze":"qa",topic:tp.t,src,mine:1});});
   return out;}
+function revisionCards(s,l,t){const cs=myCards(s,l,t);if(!cs.length)return "";
+  const groups={};cs.forEach(c=>{(groups[c[4]||"Cards"]=groups[c[4]||"Cards"]||[]).push(c);});
+  const item=c=>{const [kind,f,b,x]=c;return kind==="c"?`<li class="rc-fact">${fmt(x)}</li>`:`<li><details class="rc"><summary>${fmt(f)}</summary><div class="rc-a">${fmt(b)}</div></details></li>`;};
+  return `<div class="block revision"><div class="row-between"><h2>Revision cards</h2><span class="muted small">${cs.length} card${cs.length>1?"s":""} · tap a question to see the answer</span></div>
+    ${Object.entries(groups).map(([g,list],gi)=>`<details class="rc-group" ${gi===0?"open":""}><summary><b>${esc(g)}</b><span class="muted small">${list.length}</span></summary><ol class="rc-list">${list.map(item).join("")}</ol></details>`).join("")}
+    <div class="cta-inline"><button class="btn small" data-go="cards">Study these as flashcards</button><button class="btn small ghost" data-go="practise">Practise exam questions</button></div></div>`;}
+function myCards(s,l,t){return l==="alevel"?(((window.MYCARDS||{})[s]||{})[t]||[]):[];}
 
 /* ---------- activity, XP & streak ---------- */
 const dayKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -292,13 +301,14 @@ function topic(){
         ${t.p?`<div class="block"><h2>Key points</h2><ul class="points">${t.p.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${t.an?`<div class="block analogy"><h2>Analogy</h2><p style="margin:0">${fmt(t.an)}</p></div>`:""}
         ${t.ex?`<div class="block example"><h2>Worked example</h2><div class="mono">${fmt(t.ex)}</div></div>`:""}
+        ${revisionCards(s,l,id)}
         ${t.mis?`<div class="block"><h2>Common mistakes</h2><ul class="points">${t.mis.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${bnotes.length?`<div class="block"><h2>Exam board notes</h2><ul class="points">${bnotes.map(([k,v])=>`<li><b>${esc((lv.boards.find(b=>b.id===k)||{short:k}).short)}:</b> ${fmt(v)}</li>`).join("")}</ul></div>`:""}
         ${an.length?`<div class="block cta no-print"><b>See it move:</b> ${an.length} interactive animation${an.length>1?"s":""} for this topic. <button class="btn coral" data-go="animate">Open animations ▶</button></div>`:""}
         <div class="block cta no-print"><b>Ready to test it?</b> <button class="btn" data-go="practise">Practise questions</button> <a class="btn ghost" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">Mini test on this topic</a> <button class="btn ghost" onclick="print()">Print notes</button></div>
       </section>
       <section data-pane="animate">${an.map((a,k)=>`<div class="sim" id="sim${k}" data-anim="${a}"></div>`).join("")}</section>
-      <section data-pane="practise"><div class="block"><div class="row-between"><h2>Practice questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
+      <section data-pane="practise"><div class="block"><div class="row-between"><h2>Practice questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]||myCards(s,l,id).some(c=>c[0]==="q")?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
       <section data-pane="cards"><div class="block"><div class="row-between"><h2>Flashcards for this topic</h2><a class="btn ghost" href="flashcards.html?s=${s}&l=${l}&t=${id}">Open in flashcard trainer →</a></div><div id="fcmini"></div></div></section>
       <section data-pane="notes"><div class="block"><h2>Lesson notes for ${esc(cur().name)}</h2><p class="muted small">Private notes for this topic, e.g. what you covered, mistakes to revisit or homework set. Saved automatically in this browser.</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: Maths Genie Q3–6."></textarea><div class="muted small" id="saved"></div></div></section>
       <div class="prevnext no-print">${prev?`<a class="btn ghost" href="${url(s,l,prev.id)}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="${url(s,l,next.id)}">${esc(next.t)} →</a>`:"<span></span>"}</div>
@@ -314,12 +324,14 @@ function topic(){
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};
   $$(".tabbar button").forEach(b=>b.onclick=()=>show(b.dataset.tab));$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});
-  function renderQs(){const items=questionsFor(s,l,id,{gen:6}).map(prepare);const box=$("#qlist");
+  function renderQs(){const all=questionsFor(s,l,id,{gen:6}).map(prepare);const own=shuffle(all.filter(q=>q.src==="cards")).slice(0,8);const items=[...all.filter(q=>q.src!=="cards"),...own];const box=$("#qlist");
     box.innerHTML=items.map((q,k)=>`<div class="question" data-k="${k}">${questionHTML(q,k)}<div class="qactions"><button class="btn small" data-check>Check</button><button class="btn ghost small" data-ms>Mark scheme</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`).join("")||`<p class="muted">No questions yet for this topic.</p>`;
     $$(".question",box).forEach(div=>{const q=items[+div.dataset.k];const v=$(".verdict",div);
       $("[data-ms]",div).onclick=()=>{$(".ms",div).hidden=!$(".ms",div).hidden;};
       $("[data-check]",div).onclick=()=>{let inp;if(q.type==="mcq"){const c=$("input:checked",div);if(!c){v.textContent="Pick an option first.";return;}inp=c.value;}else inp=$(".ansbox",div).value;
-        const m=mark(q,inp);$(".ms",div).hidden=false;if(m===null){v.innerHTML="Compare with the mark scheme below.";return;}
+        const m=mark(q,inp);$(".ms",div).hidden=false;if(m===null){v.innerHTML=`Compare with the mark scheme. <button class="btn small" data-self="1">Got it</button> <button class="btn small ghost" data-self="0">Not yet</button>`;
+          $$("[data-self]",v).forEach(b=>b.onclick=()=>{const ok=b.dataset.self==="1";div.classList.toggle("right",ok);div.classList.toggle("wrong",!ok);v.innerHTML=ok?`<span class="ok">✓ Got it</span>`:`<span class="bad">✗ Revisit this one</span>`;
+            const h=store.get("practice",{});const key=`${s}:${l}:${id}`;h[key]=h[key]||[0,0];h[key][0]+=ok?1:0;h[key][1]+=1;store.set("practice",h);track(ok?10:2);});return;}
         v.innerHTML=m?`<span class="ok">✓ Correct (${m}/${q.m})</span>`:`<span class="bad">✗ Not quite (0/${q.m})</span>`;div.classList.toggle("right",!!m);div.classList.toggle("wrong",!m);
         const h=store.get("practice",{});const key=`${s}:${l}:${id}`;h[key]=h[key]||[0,0];h[key][0]+=m?1:0;h[key][1]+=1;store.set("practice",h);track(m?10:2);};});}
   const nq=$("#newq");if(nq)nq.onclick=renderQs;
@@ -334,5 +346,5 @@ function topic(){
   show(tab);
 }
 
-window.TH={track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
+window.TH={myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
 })();

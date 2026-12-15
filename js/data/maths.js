@@ -295,6 +295,11 @@ T("al-friction","Friction","F ≤ μR, limiting friction and slopes.",
  ["Friction opposes (potential) motion.","Limiting friction F = μR when about to slip or moving.","On a slope, R = mg cos θ (no other perpendicular forces)."],
  "Friction is a bouncer: it pushes back only as hard as you push, up to its maximum strength μR.",
  {q:"A 2 kg block on a rough horizontal surface (μ = 0.3) is pushed with 10 N. Find the acceleration (g = 9.8).",a:"F = 0.3 × 19.6 = 5.88 N. a = (10 − 5.88)/2 = 2.06 m/s²."})
+]},
+{name:"Exam practice",topics:[
+T("al-maths-papers","Past-paper practice (mixed)","Mixed Edexcel past-paper questions across pure, statistics and mechanics.",
+ ["Read the whole question first and note how many marks each part is worth.","Write down the method, not just the answer: most marks are for method.","Check your answer makes sense (sign, size, units) and give exact answers when asked."],
+ "A past paper is a dress rehearsal: you learn where the stage is before opening night.",{only:["edexcel"]})
 ]}
 ]}
 }};
@@ -309,7 +314,7 @@ angles:["parallel","polygon"],"area-volume":"shapes",pythag:"pythag",trig:["sohc
 "prob-basics":"probsim","tree-venn":["tree","venn"],averages:"averages",charts:["scatter","cumfreq"],histograms:"histogram",sampling:"sampling",
 "al-proof":"dotproof","al-quadratics":"quadratic","al-polynomials":"polyroots","al-functions":"transform","al-partial":"partialfrac","al-lines-circles":"circleline","al-parametric":"parametric","al-binomial":"pascal","al-sequences":"series",
 "al-radians":["radians","trigcircle"],"al-trig-identities":"rformula","al-logs":"explog","al-diff":["firstprinciples","tangent"],"al-diff-rules":"tangent","al-integration":"areaunder","al-diffeq":"slopefield","al-numerical":"newton","al-vectors":"vectors3d",
-"al-data":"boxplot","al-probability":"venn","al-binomial-dist":"binomialdist","al-normal":"normal","al-hypothesis":"hyptest","al-suvat":["vtgraph","projectile"],"al-forces":"incline","al-projectiles":"projectile","al-moments":"moments","al-friction":"incline"};
+"al-data":"boxplot","al-maths-papers":["normal","projectile","tangent"],"al-probability":"venn","al-binomial-dist":"binomialdist","al-normal":"normal","al-hypothesis":"hyptest","al-suvat":["vtgraph","projectile"],"al-forces":"incline","al-projectiles":"projectile","al-moments":"moments","al-friction":"incline"};
 const GR={"place-value":"1–3",fdp:"2–5","percent-change":"3–5",indices:"4–7",surds:"7–8",primes:"3–4",bounds:"5–7","expand-factorise":"3–7","linear-eq":"2–4","straight-line":"4–7",quadratics:"4–8",simultaneous:"5–8",sequences:"3–7",functions:"7–8","graphs-other":"5–8",rearrange:"4–7",proof:"7–9",
 ratio:"2–5",proportion:"5–7","compound-measures":"3–5","rates-graphs":"5–8",angles:"2–5","area-volume":"3–7",pythag:"4–5",trig:"5–6","sine-cosine":"7–8","circle-theorems":"7–8",transformations:"3–7",similarity:"5–8",vectors:"5–9",constructions:"3–5","prob-basics":"2–4","tree-venn":"4–8",averages:"2–5",charts:"3–6",histograms:"7–8",sampling:"5–6"};
 const M=window.SUBJECTS.maths.levels;

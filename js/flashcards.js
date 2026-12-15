@@ -7,7 +7,7 @@ const sr=()=>store.get("sr",{});const setSr=v=>store.set("sr",v);
 const decks=()=>store.get("decks",[]);const setDecks=v=>store.set("decks",v);
 let src=qs.get("deck")?"mine":"built",subj=qs.get("s")||"maths",lvl=qs.get("l")||"gcse",sel=new Set(qs.get("t")?[qs.get("t")]:[]),deckId=qs.get("deck")||"";
 if(!qs.get("t")&&qs.get("s"))topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
-let mode="flip",dueOnly=false,queue=[],card=null,flipped=false,stats={seen:0,good:0};
+let cset=qs.get("set")||"all",inOrder=true,mode="flip",dueOnly=false,queue=[],card=null,flipped=false,stats={seen:0,good:0};
 
 $("#app").innerHTML=`
 <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Flashcards</div><h1>Flashcards</h1>
@@ -36,8 +36,10 @@ $$("#src button").forEach(b=>b.onclick=()=>{src=b.dataset.v;paintSrc();});
 function builtPane(){
   const ts=topicsFor(subj,lvl);
   $("#srcPane").innerHTML=`<div class="row2"><select id="fs" class="sel">${ORDER.map(k=>`<option value="${k}" ${k===subj?"selected":""}>${S[k].name}</option>`).join("")}</select><select id="fl" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===lvl?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></div>
+  ${lvl==="alevel"&&["biology","chemistry","maths"].includes(subj)?`<div class="row2"><select id="cset" class="sel" aria-label="Card set"><option value="all">All cards</option><option value="mine" ${cset==="mine"?"selected":""}>Revision cards (RemNote)</option><option value="site" ${cset==="site"?"selected":""}>Site cards only</option></select><select id="cord" class="sel" aria-label="Order"><option value="1">In spec order</option><option value="0" ${inOrder?"":"selected"}>Shuffled</option></select></div>`:""}
   <div class="row2 small"><button class="btn ghost small" id="all">All</button><button class="btn ghost small" id="taught">Taught only</button><button class="btn ghost small" id="none">None</button></div>
-  <div class="topic-checks">${ts.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sel.has(t.id)?"checked":""}> ${esc(t.t)} <span class="muted small">(${cardsForTopic(subj,lvl,t.id).length})</span></label>`).join("")}</div>`;
+  <div class="topic-checks">${ts.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sel.has(t.id)?"checked":""}> ${esc(t.t)} <span class="muted small">(${setFilter(cardsForTopic(subj,lvl,t.id)).length})</span></label>`).join("")}</div>`;
+  if($("#cset"))$("#cset").onchange=e=>{cset=e.target.value;builtPane();updateInfo();};if($("#cord"))$("#cord").onchange=e=>{inOrder=e.target.value==="1";};
   $("#fs").onchange=e=>{subj=e.target.value;sel.clear();builtPane();updateInfo();};$("#fl").onchange=e=>{lvl=e.target.value;sel.clear();builtPane();updateInfo();};
   $$(".topic-checks input").forEach(i=>i.onchange=()=>{i.checked?sel.add(i.value):sel.delete(i.value);updateInfo();});
   $("#all").onclick=()=>{ts.forEach(t=>sel.add(t.id));builtPane();updateInfo();};$("#none").onclick=()=>{sel.clear();builtPane();updateInfo();};
@@ -64,8 +66,9 @@ function minePane(){
   $("#addBulk").onclick=()=>{const lines=$("#bulk").value.split(/\r?\n/).map(l=>l.split("|")).filter(p=>p.length>1&&p[0].trim());save(x=>lines.forEach((p,i)=>x.cards.push({id:"c"+Date.now()+i,f:p[0].trim(),b:p.slice(1).join("|").trim()})));};
   $$(".ct-row .x").forEach(b=>b.onclick=()=>save(x=>x.cards.splice(+b.dataset.i,1)));}
 
+function setFilter(cs){const on=lvl==="alevel"&&["biology","chemistry","maths"].includes(subj);return !on||cset==="all"?cs:cs.filter(c=>cset==="mine"?c.mine:!c.mine);}
 function pool(){let cards=[];
-  if(src==="built"){[...sel].forEach(t=>cards.push(...cardsForTopic(subj,lvl,t)));}
+  if(src==="built"){const order=topicsFor(subj,lvl).map(t=>t.id).filter(t=>sel.has(t));order.forEach(t=>cards.push(...setFilter(cardsForTopic(subj,lvl,t))));}
   else{const d=decks().find(x=>x.id===deckId);if(d)cards=d.cards.map(c=>({...c,id:`c:${d.id}:${c.id}`,type:"qa",topic:d.name}));}
   if(mode==="cloze")cards=cards.filter(c=>c.type==="cloze");
   const R=sr(),now=Date.now();if(dueOnly)cards=cards.filter(c=>!R[c.id]||R[c.id].due<=now);return cards;}
@@ -73,7 +76,7 @@ function updateInfo(){const p=pool();const R=sr(),now=Date.now();const due=p.fil
 $("#mode").onchange=e=>{mode=e.target.value;updateInfo();};$("#due").onchange=e=>{dueOnly=e.target.checked;updateInfo();};
 
 /* ---------- study ---------- */
-$("#start").onclick=()=>{queue=shuffle(pool());stats={seen:0,good:0,total:queue.length};if(!queue.length){$("#study").innerHTML=`<p class="muted">No cards to study. Pick some topics or a deck${dueOnly?", or untick 'due only'":""}.</p>`;return;}next();};
+$("#start").onclick=()=>{queue=(src==="built"&&inOrder)?pool():shuffle(pool());stats={seen:0,good:0,total:queue.length};if(!queue.length){$("#study").innerHTML=`<p class="muted">No cards to study. Pick some topics or a deck${dueOnly?", or untick 'due only'":""}.</p>`;return;}next();};
 function next(){card=queue.shift();flipped=false;if(!card){done();return;}draw();}
 function draw(){const R=sr()[card.id];const left=queue.length+1;
   const type=mode==="type";

@@ -137,8 +137,14 @@ T("al-popgen","Population genetics & evolution","Hardy–Weinberg, selection, sp
  ["p + q = 1; p² + 2pq + q² = 1.","Directional, stabilising and disruptive selection.","Allopatric and sympatric speciation; genetic drift in small populations."],
  "Hardy–Weinberg is the 'nothing happens' baseline: if real frequencies change, something (selection, migration, drift) is going on.",
  {q:"q² = 0.04. Find the frequency of heterozygotes.",a:"q = 0.2, p = 0.8, 2pq = 0.32."}),
+T("al-diversity","Genetic diversity, taxonomy & biodiversity","Genetic diversity, adaptation, classification, courtship and measuring biodiversity.",
+ ["**Genetic diversity** is the number of different alleles of genes in a population; it allows natural selection to happen.","Adaptations can be **anatomical**, **physiological** or **behavioural**.","Taxonomy: domain, kingdom, phylum, class, order, family, genus, species. Binomial name = genus + species.","Courtship behaviour lets an animal recognise its own species, a mate of the opposite sex, and one that is sexually mature.","**Index of diversity** d = N(N − 1) / Σn(n − 1); it accounts for both species richness and evenness.","Relatedness can be compared using DNA base sequences, mRNA sequences and amino acid sequences."],
+ "A gene pool is a box of mixed Lego: the more kinds of brick in it, the more new things the population can build when the environment changes."),
 T("al-biotech","Gene technology","PCR, restriction enzymes, recombinant DNA, sequencing, gene therapy.",
- ["PCR: denature 95 °C, anneal ~55 °C, extend 72 °C (Taq polymerase).","Restriction enzymes cut at specific sites, leaving sticky ends; ligase joins.","Genetic fingerprinting: gel electrophoresis of VNTRs.","Gene therapy and GMO ethics."])
+ ["PCR: denature 95 °C, anneal ~55 °C, extend 72 °C (Taq polymerase).","Restriction enzymes cut at specific sites, leaving sticky ends; ligase joins.","Genetic fingerprinting: gel electrophoresis of VNTRs.","Gene therapy and GMO ethics."]),
+T("al-gene-expression","Control of gene expression","Mutations, stem cells, transcription factors, epigenetics, RNA interference and cancer.",
+ ["Gene **mutations**: substitution, addition, deletion, duplication, inversion, translocation. Additions and deletions cause a **frameshift**.","Stem cells: **totipotent**, **pluripotent**, multipotent, unipotent. Only part of the DNA is translated in specialised cells.","**Transcription factors** move into the nucleus and bind the promoter region to switch transcription on or off; oestrogen works this way.","**Epigenetics**: increased methylation of DNA or decreased acetylation of histones represses transcription.","**RNA interference**: siRNA/miRNA binds mRNA so it is broken down or not translated.","Tumour suppressor genes slow division; proto-oncogenes stimulate it. Mutation or abnormal methylation can cause cancer."],
+ "Gene expression is a light switch board: every cell has the same wiring (DNA), but transcription factors and epigenetic tags decide which lights are on.")
 ]},
 {name:"Energy & ecosystems",topics:[
 T("al-photosynthesis","Photosynthesis","Light-dependent and light-independent reactions.",
@@ -163,6 +169,14 @@ T("al-homeostasis","Homeostasis","Blood glucose, osmoregulation, negative feedba
  "Negative feedback is cruise control; positive feedback is a microphone squealing near a speaker."),
 T("al-plant-responses","Plant & animal responses","Tropisms, IAA, taxes and kineses.",
  ["IAA moves to the shaded side of shoots, causing cell elongation there → bends toward light.","In roots, IAA inhibits elongation.","Taxis: directional; kinesis: non-directional change in movement speed."])
+]},
+{name:"Skills & exam practice",topics:[
+T("al-bio-practicals","Required practicals & skills","The 12 AQA required practicals, data handling and statistics.",
+ ["RP1 enzyme rate · RP2 root tip squash (mitosis) · RP3 water potential · RP4 membrane permeability (beetroot) · RP5 dissection · RP6 aseptic technique / antimicrobials","RP7 chromatography of pigments · RP8 dehydrogenase (DCPIP) · RP9 respirometer · RP10 taxis/kinesis choice chamber · RP11 glucose calibration curve · RP12 sampling (quadrats, mark-release-recapture)","**Independent** variable is changed, **dependent** is measured, **control** variables are kept the same.","Repeats let you spot anomalies and calculate a mean; **standard deviation** shows spread.","Statistical tests: **chi-squared** (observed vs expected categories), **Student's t-test** (two means), **Spearman's rank** (correlation)."],
+ "A practical is a recipe being tested: change one ingredient, measure the result, keep everything else the same, and bake it more than once.",{only:["aqa"]}),
+T("al-bio-papers","Past-paper & evaluation questions","Mixed past-paper, data and evaluation questions across the whole course.",
+ ["Read the command word: **describe** says what happens, **explain** says why, **suggest** applies knowledge to a new context, **evaluate** weighs evidence both ways.","Quote data with units, and compare using numbers (e.g. 'rose from 12% to 30%').","For evaluation questions, comment on sample size, repeats, controls, correlation vs causation, and whether the conclusion goes beyond the data."],
+ "Exam questions are a lock: the command word tells you the shape of the key.",{only:["aqa"]})
 ]}
 ]}
 }};

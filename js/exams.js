@@ -3,7 +3,7 @@
 const {S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,store,cur,topicsFor,findTopic,isDone,conf,getBoard,questionsFor,prepare,mark,msText,questionHTML,url,header}=TH;
 header("exams");
 let mode=qs.get("mode")||"mini";
-const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"all",sel:new Set(qs.get("t")?[qs.get("t")]:[]),tier:"all",marks:60,mins:0,diff:"mix",n:10};
+const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"all",sel:new Set(qs.get("t")?[qs.get("t")]:[]),tier:"all",marks:60,mins:0,diff:"mix",n:10,src:"all"};
 let paper=null,timer=null,left=0,paused=false;
 
 $("#app").innerHTML=`
@@ -43,18 +43,20 @@ function render(){$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.data
       <label class="mini-label">Difficulty<select id="diff" class="sel"><option value="mix">Mixed (exam-style)</option><option value="1">Mostly easy</option><option value="3">Mostly hard</option></select></label>
       <label class="mini-label">Time (minutes, 0 = auto)<input id="mins" type="number" min="0" max="200" value="${st.mins}" class="sel"></label></div>`:
     `<div class="row3"><label class="mini-label">Questions<select id="n" class="sel">${[5,10,15,20].map(n=>`<option ${n===st.n?"selected":""}>${n}</option>`).join("")}</select></label></div>`}
+    ${st.l==="alevel"&&TH.myCards&&["biology","chemistry","maths"].includes(st.s)?`<div class="row3"><label class="mini-label">Questions from<select id="src" class="sel"><option value="all">Everything (site + revision cards)</option><option value="cards" ${st.src==="cards"?"selected":""}>Revision cards only (past-paper style, self-marked)</option><option value="site" ${st.src==="site"?"selected":""}>Site questions only (auto-marked)</option></select></label></div>`:""}
     <div class="row-center" style="justify-content:flex-start;margin-top:12px"><button class="btn coral big" id="go">Start ${full?"exam":"mini test"} ▶</button><span class="muted small" id="tc"></span></div>
   </div></div>`;
   bindPicker();
   const upd=()=>{$("#tc").textContent=`${chosenTopics().length} topics selected`;};
   if(full){const t=$("#tier");if(t)t.onchange=e=>{st.tier=e.target.value;upd();};$("#marks").onchange=e=>st.marks=+e.target.value;$("#diff").value=st.diff;$("#diff").onchange=e=>st.diff=e.target.value;$("#mins").oninput=e=>st.mins=+e.target.value||0;}
   else $("#n").onchange=e=>st.n=+e.target.value;
+  if($("#src"))$("#src").onchange=e=>st.src=e.target.value;
   $$(".topic-checks input,#pk button").forEach(x=>x.addEventListener("click",()=>setTimeout(upd,0)));upd();
   $("#go").onclick=()=>{const ts=chosenTopics();if(!ts.length){alert("No topics match. Choose some topics first.");return;}build(ts,full);};}
 
 /* ---------- build a paper ---------- */
 function build(ts,full){
-  const gen=Math.max(4,Math.ceil((full?st.marks/2:st.n)*1.5/ts.length));const pools=ts.map(t=>shuffle(questionsFor(st.s,st.l,t.id,{gen}).map(prepare)).filter(q=>{if(!full||st.diff==="mix")return true;return st.diff==="1"?q.d<=2:q.d>=2;}));
+  const gen=Math.max(4,Math.ceil((full?st.marks/2:st.n)*1.5/ts.length));const pools=ts.map(t=>shuffle(questionsFor(st.s,st.l,t.id,{gen}).map(prepare)).filter(q=>!(st.src==="cards"&&q.src!=="cards")&&!(st.src==="site"&&q.src==="cards")).filter(q=>{if(!full||st.diff==="mix")return true;return st.diff==="1"?q.d<=2:q.d>=2;}));
   const items=[];let marks=0,guard=0;const target=full?st.marks:Infinity,count=full?Infinity:st.n;
   const order=shuffle(pools.map((_,i)=>i));let k=0;
   while(items.length<count&&marks<target&&guard++<2000){const i=order[k++%order.length];const q=pools[i].shift();if(!q){if(pools.every(p=>!p.length))break;continue;}

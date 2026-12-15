@@ -203,6 +203,14 @@ T("al-analysis","Spectroscopy & chromatography","Mass spec, IR, ¹³C and ¹H NM
 T("al-synthesis","Organic synthesis","Planning multi-step routes.",
  ["Map functional group interconversions.","Adding a carbon: nucleophilic substitution or addition with CN⁻.","Practical techniques: reflux, distillation, recrystallisation, melting point."],
  "Synthesis is route-planning on the Tube: you can't always go direct, so you change lines at the right functional group.")
+]},
+{name:"Skills & exam practice",topics:[
+T("al-chem-practicals","Required practicals & skills","The 12 AQA required practicals, uncertainty and practical techniques.",
+ ["RP1 volumetric solution & acid–base titration · RP2 enthalpy change · RP3 effect of concentration on rate · RP4 tests for ions · RP5 distillation of a product · RP6 tests for organic functional groups","RP7 temperature and rate · RP8 electrochemical cells · RP9 pH curves · RP10 organic synthesis (purify a solid / liquid) · RP11 rate by continuous monitoring · RP12 thin-layer chromatography","**Percentage uncertainty** = uncertainty ÷ measured value × 100; a burette reading has ±0.05 cm³, a titre ±0.10 cm³.","Concordant titres are within **0.10 cm³** of each other; average only those.","Purifying: separating funnel, drying agent (anhydrous MgSO₄), distillation, then **recrystallisation** and a melting point check for solids."],
+ "Good practical technique is like careful cooking: measure precisely, follow the order, and taste-test (check purity) at the end.",{only:["aqa"]}),
+T("al-chem-papers","Past-paper practice (mixed)","Mixed past-paper questions across physical, inorganic and organic chemistry.",
+ ["Show every step in calculations and give the answer to the right number of significant figures with units.","In mechanisms, curly arrows start from a lone pair or bond and finish at an atom or bond.","Observations must be things you can see: colour changes, precipitates, effervescence, solid dissolving."],
+ "Past papers are the driving test practice runs: same roads, same rules, different day.",{only:["aqa"]})
 ]}
 ]}
 }};
