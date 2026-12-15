@@ -21,7 +21,7 @@ $("#app").innerHTML=`
     <div class="block">
       <div class="toolbar" style="margin:0 0 12px">
         <select id="mode" class="sel"><option value="flip">Flip &amp; rate</option><option value="type">Type the answer</option><option value="cloze">Fill-the-gap only</option></select>
-        <label class="chk"><input type="checkbox" id="due"> Due cards only</label>
+        <label class="chk"><input type="checkbox" id="due"> Today’s review only (due cards + up to 20 new)</label>
         <button class="btn coral" id="start">▶ Start studying</button>
         <span class="muted small" id="qinfo"></span>
       </div>
@@ -71,7 +71,7 @@ function pool(){let cards=[];
   if(src==="built"){const order=topicsFor(subj,lvl).map(t=>t.id).filter(t=>sel.has(t));order.forEach(t=>cards.push(...setFilter(cardsForTopic(subj,lvl,t))));}
   else{const d=decks().find(x=>x.id===deckId);if(d)cards=d.cards.map(c=>({...c,id:`c:${d.id}:${c.id}`,type:"qa",topic:d.name}));}
   if(mode==="cloze")cards=cards.filter(c=>c.type==="cloze");
-  const R=sr(),now=Date.now();if(dueOnly)cards=cards.filter(c=>!R[c.id]||R[c.id].due<=now);return cards;}
+  const R=sr(),now=Date.now();if(dueOnly){cards=cards.filter(c=>!R[c.id]||R[c.id].due<=now);let fresh=0;cards=cards.filter(c=>R[c.id]||fresh++<20);}return cards;}
 function updateInfo(){const p=pool();const R=sr(),now=Date.now();const due=p.filter(c=>!R[c.id]||R[c.id].due<=now).length;$("#qinfo").textContent=`${p.length} cards selected · ${due} due now`;}
 $("#mode").onchange=e=>{mode=e.target.value;updateInfo();};$("#due").onchange=e=>{dueOnly=e.target.checked;updateInfo();};
 
@@ -92,7 +92,7 @@ function draw(){const R=sr()[card.id];const left=queue.length+1;
     const typed=$("#ta").value;const ok=a&&(b.includes(a)&&a.length>=Math.min(3,b.length)||a.includes(b));flipped=true;$("#fc").classList.add("flipped");$("#tf").remove();$("#typed").innerHTML=ok?`<span class="ok">✓ Looks right</span>`:`<span class="bad">You wrote: ${esc(typed)||"(nothing)"}</span>`;$(".rate").hidden=false;};}
   $$(".rate button").forEach(b=>b.onclick=()=>rate(+b.dataset.r));}
 function rate(r){const R=sr();const c=R[card.id]||{box:0,due:0};
-  if(r===0){c.box=0;c.due=Date.now();queue.push(card);}else if(r===1){c.due=Date.now()+DAY;}else{c.box=Math.min(BOX.length-1,c.box+(r===3?2:1));c.due=Date.now()+BOX[c.box]*DAY;}
+  if(r===0){c.box=0;c.due=Date.now();queue.push(card);}else if(r===1){c.due=Date.now()+DAY;}else{c.box=Math.min(BOX.length-1,c.box+(r===3?2:1));const dte=TH.daysToExam();const cap=dte&&dte>0?Math.max(1,Math.round(dte*0.15)):99;c.due=Date.now()+Math.min(BOX[c.box],cap)*DAY;}
   R[card.id]=c;setSr(R);TH.track(2);stats.seen++;if(r>=2)stats.good++;updateInfo();next();}
 function done(){$("#study").innerHTML=`<div class="done-box"><h2>Session complete</h2><p>${stats.seen} ratings · ${stats.good} known well (${stats.seen?Math.round(100*stats.good/stats.seen):0}%).</p><p class="muted">Cards rated Good or Easy come back in 1–30 days; Hard tomorrow; Again straight away.</p><button class="btn coral" onclick="document.getElementById('start').click()">Study again</button></div>`;}
 document.addEventListener("keydown",e=>{if(!card||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;if(e.code==="Space"){e.preventDefault();$("#fc")&&$("#fc").click();}if(flipped&&["1","2","3","4"].includes(e.key))rate(+e.key-1);});

@@ -1,34 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("th-theme");document.documentElement.dataset.theme=/^(sand|night|madinah|ocean|desert|autumn|ink)$/.test(t)?t:"sand"}catch(e){document.documentElement.dataset.theme="sand"}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("th-theme"),r=JSON.parse(localStorage.getItem("th-read")||"{}"),d=document.documentElement;d.dataset.theme=/^(paper|night|sepia|contrast)$/.test(t)?t:(matchMedia("(prefers-color-scheme: dark)").matches&&t==="system"?"night":"paper");if(r.size)d.dataset.size=r.size;if(r.font)d.dataset.font=r.font;if(r.space)d.dataset.space=r.space}catch(e){document.documentElement.dataset.theme="paper"}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tutoring Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lalezar&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head><body>
 <div id="app"></div>
-<script src="js/data/boards.js?v=9"></script>
-<script src="js/data/maths.js?v=9"></script>
-<script src="js/data/chemistry.js?v=9"></script>
-<script src="js/data/biology.js?v=9"></script>
-<script src="js/data/physics.js?v=9"></script>
-<script src="js/data/notes-maths.js?v=9"></script>
-<script src="js/data/notes-chemistry.js?v=9"></script>
-<script src="js/data/notes-biology.js?v=9"></script>
-<script src="js/data/notes-physics.js?v=9"></script>
-<script src="js/data/notes-merge.js?v=9"></script>
-<script src="js/data/my-cards.js?v=9"></script>
-<script src="js/anims.js?v=9"></script>
-<script src="js/anims-maths1.js?v=9"></script>
-<script src="js/anims-maths2.js?v=9"></script>
-<script src="js/anims-maths3.js?v=9"></script>
-<script src="js/anims-chem.js?v=9"></script>
-<script src="js/anims-bio.js?v=9"></script>
-<script src="js/anims-phys.js?v=9"></script>
-<script src="js/data/sci-anims.js?v=9"></script>
-<script src="js/q-maths.js?v=9"></script>
-<script src="js/q-science.js?v=9"></script>
-<script src="js/q-science2.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/data/boards.js?v=10"></script>
+<script src="js/data/maths.js?v=10"></script>
+<script src="js/data/chemistry.js?v=10"></script>
+<script src="js/data/biology.js?v=10"></script>
+<script src="js/data/physics.js?v=10"></script>
+<script src="js/data/notes-maths.js?v=10"></script>
+<script src="js/data/notes-chemistry.js?v=10"></script>
+<script src="js/data/notes-biology.js?v=10"></script>
+<script src="js/data/notes-physics.js?v=10"></script>
+<script src="js/data/notes-merge.js?v=10"></script>
+<script src="js/data/my-cards.js?v=10"></script>
+<script src="js/data/layouts.js?v=10"></script>
+<script src="js/anims.js?v=10"></script>
+<script src="js/anims-maths1.js?v=10"></script>
+<script src="js/anims-maths2.js?v=10"></script>
+<script src="js/anims-maths3.js?v=10"></script>
+<script src="js/anims-chem.js?v=10"></script>
+<script src="js/anims-bio.js?v=10"></script>
+<script src="js/anims-phys.js?v=10"></script>
+<script src="js/data/sci-anims.js?v=10"></script>
+<script src="js/q-maths.js?v=10"></script>
+<script src="js/q-science.js?v=10"></script>
+<script src="js/q-science2.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script src="js/learn.js?v=10"></script>
 <script>TH.topic()</script>
 </body></html>

@@ -96,7 +96,7 @@ const gradeOf=(pct,l)=>l==="gcse"?(pct>=80?"9":pct>=70?"8":pct>=60?"7":pct>=50?"
 function results(used){const p=paper;const got=p.items.reduce((a,q)=>a+(q.got||0),0);const pct=Math.round(100*got/p.total);const gr=gradeOf(pct,p.l);
   const by={};p.items.forEach(q=>{by[q.t]=by[q.t]||{t:q.topic,got:0,max:0};by[q.t].got+=q.got||0;by[q.t].max+=q.m;});
   const rows=Object.entries(by).map(([id,v])=>({id,...v,pct:Math.round(100*v.got/v.max)})).sort((a,b)=>a.pct-b.pct);
-  const hist=store.get("exams",[]);hist.unshift({date:Date.now(),type:p.full?"Full exam":"Mini test",s:p.s,l:p.l,got,max:p.total,pct,grade:gr,mins:used,topics:Object.fromEntries(rows.map(r=>[r.id,[r.got,r.max]]))});store.set("exams",hist.slice(0,200));TH.track(10+got*5);
+  const hist=store.get("exams",[]);hist.unshift({date:Date.now(),type:p.full?"Full exam":"Mini test",s:p.s,l:p.l,got,max:p.total,pct,grade:gr,mins:used,topics:Object.fromEntries(rows.map(r=>[r.id,[r.got,r.max]]))});store.set("exams",hist.slice(0,200));TH.track(10+got*5);p.items.forEach(q=>TH.recordAttempt(p.s,p.l,q.t,(q.got||0)>=q.m*0.6,{q}));
   $("#pane").innerHTML=`<div class="result-hero block"><div><div class="muted small">${esc(p.title)} · ${esc(cur().name)}</div><div class="big-score">${got} / ${p.total}</div><div class="muted">${pct}% · ${used} minutes</div></div>
     <div class="grade-badge"><span class="muted small">Rough grade</span><b>${gr}</b></div></div>
   <p class="muted small">The rough grade uses a simple percentage scale. Real grade boundaries change every year and differ by board and tier, so treat it as a guide only.</p>
