@@ -201,6 +201,7 @@ function topic(){
     <main>
       <div class="tabbar no-print">${tabs.map(([k,lab])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${lab}</button>`).join("")}</div>
       <section data-pane="learn">
+        ${t.x?`<div class="block idea"><h2>📖 In a nutshell</h2>${t.x.split("\n").map(x=>`<p>${fmt(x)}</p>`).join("")}</div>`:""}
         ${t.p?`<div class="block"><h2>Key points</h2><ul class="points">${t.p.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${t.an?`<div class="block analogy"><h2>💡 Analogy</h2><p style="margin:0">${fmt(t.an)}</p></div>`:""}
         ${t.ex?`<div class="block example"><h2>✏️ Worked example</h2><div class="mono">${fmt(t.ex)}</div></div>`:""}

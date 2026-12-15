@@ -306,3 +306,7 @@ h1,h2,h3{color:var(--green-900)}
 }
 main,section,.block,.sim{min-width:0}
 html,body{overflow-x:hidden}
+/* Explanation block */
+.block.idea{border-left:4px solid var(--accent,#5b8def)}
+.block.idea p{margin:.35em 0;line-height:1.65}
+.block.example .mono{line-height:1.7}
