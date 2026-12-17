@@ -29,7 +29,10 @@ function unitsFor(s,l,board){const lv=S[s]&&S[s].levels[l];if(!lv)return[];
   const all={};lv.units.forEach(u=>u.topics.forEach(t=>all[t.id]=t));
   const lay=((window.LAYOUTS||{})[s]||{})[l]||{};const rows=lay[board]||lay.default;
   if(!rows)return lv.units.map(u=>({grp:"",name:u.name,topics:u.topics}));
-  const used=new Set();const out=rows.map(([grp,name,ids])=>({grp,name,topics:ids.filter(i=>all[i]&&!used.has(i)&&used.add(i)).map(i=>all[i])}));
+  const used=new Set();const out=rows.map(([grp,name,ids])=>{const labelled=ids.some(x=>Array.isArray(x));
+    const entries=labelled?ids.map(x=>Array.isArray(x)?{label:x[0],topic:all[x[1]]}:{label:null,topic:all[x]}).filter(e=>e.topic):null;
+    const raw=ids.map(x=>Array.isArray(x)?x[1]:x);
+    return {grp,name,entries,topics:raw.filter(i=>all[i]&&!used.has(i)&&used.add(i)).map(i=>all[i])};});
   const rest=Object.values(all).filter(t=>!used.has(t.id));if(rest.length)out.push({grp:"More",name:"Other topics",topics:rest});
   return out;}
 function topicsFor(s,l,board){const out=[];if(!board)board=getBoard(s,l);
@@ -299,10 +302,17 @@ function subject(){
     $("#reslab").textContent=(b?(b.short||b.name):"All boards")+" resources";
     $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.</p>`;
     let total=0,done=0;
-    let lastGrp=null;
+    let lastGrp=null;const seenT=new Set();
     $("#units").innerHTML=unitsFor(s,l,board).map(u=>{const ts=u.topics.filter(t=>{if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(f&&!(t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
         if(show==="todo"&&d)return false;if(show==="done"&&!d)return false;if(["r","a","g"].includes(show)&&c!==show)return false;
         if(gr&&t.g){const [lo,hi]=t.g.split("–").map(Number);if(gr==="f"&&lo>5)return false;if(gr==="h"&&hi<4)return false;if(gr==="7"&&hi<7)return false;}return true;});
+      if(u.entries){const keep=u.entries.filter(e=>{const t=e.topic;if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(f&&!(e.label+" "+t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
+          if(show==="todo"&&d)return false;if(show==="done"&&!d)return false;if(["r","a","g"].includes(show)&&c!==show)return false;return true;});
+        if(!keep.length)return "";
+        keep.forEach(e=>{if(!seenT.has(e.topic.id)){seenT.add(e.topic.id);total++;if(isDone(s,l,e.topic.id))done++;}});
+        const gh=u.grp!==lastGrp?`${lastGrp!==null?"</div>":""}${u.grp?`<div class="grp-head">${esc(u.grp)}</div>`:""}<div class="unit-grid">`:"";lastGrp=u.grp;
+        return `${gh}<div class="unit mg"><h2>${esc(u.name)} <span class="count">${keep.length} item${keep.length>1?"s":""}</span></h2><ol class="mg-list">${keep.map(e=>{const t=e.topic,d=isDone(s,l,t.id),c=conf(s,l,t.id),m=e.label.match(/^(\d+\.\d+)\s+(.*)$/);
+          return `<li><a class="${d?"done":""}" href="${url(s,l,t.id)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${d?"Taught":"Not taught yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
       if(!ts.length)return"";
       const cards=ts.map(t=>{const d=isDone(s,l,t.id),c=conf(s,l,t.id);total++;if(d)done++;const na=anims(t).length;const nq=qCount[t.id];
         return `<a class="topic-card ${d?"done":""}" href="${url(s,l,t.id)}"><span class="tick" title="${d?"Taught":"Not taught yet"}"></span><strong>${esc(t.t)}</strong><small>${esc(t.s||"")}</small>
@@ -322,8 +332,8 @@ function topic(){
   header(s);store.set("lastTopic",{s,l,t:id});store.set("lastLevel:"+s,l);document.title=`${t.t} · ${sub.name} ${LEVELS[l]}`;
   const board=getBoard(s,l);const bnotes=t.board?Object.entries(t.board).filter(([k])=>board==="all"||k===board):[];
   const an=anims(t);const prev=i>0?list[i-1]:null,next=i>=0?list[i+1]:null;
-  const tabs=[["learn","Learn"],an.length?["animate",`▶ Animation${an.length>1?"s":""} (${an.length})`]:null,["practise","Practise"],["cards","Flashcards"],["notes","Lesson notes"]].filter(Boolean);
-  let tab=qs.get("tab")||"learn";if(!tabs.find(x=>x[0]===tab))tab="learn";
+  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`▶ Animation${an.length>1?"s":""} (${an.length})`]:null,["practise","Practise"],["cards","Flashcards"],["notes","Lesson notes"]].filter(Boolean);
+  let tab=qs.get("tab")||"lesson";if(!tabs.find(x=>x[0]===tab))tab="lesson";
   const side=list.map(x=>`<li class="${x.id===id?"cur":""} ${isDone(s,l,x.id)?"done":""}"><a href="${url(s,l,x.id)}">${esc(x.t)}</a>${conf(s,l,x.id)?` <span class="rag ${conf(s,l,x.id)}"></span>`:""}</li>`).join("");
   $("#app").innerHTML=`
   <div class="page-head" style="--c:var(--${s})"><div class="wrap">
@@ -337,6 +347,7 @@ function topic(){
   <div class="wrap topic-layout">
     <main>
       <div class="tabbar no-print">${tabs.map(([k,lab])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${lab}</button>`).join("")}</div>
+      <section data-pane="lesson" class="no-print"><div id="lessonBox"></div></section>
       <section data-pane="learn">
         <div class="lesson-bar no-print"><span class="muted small">Lesson · about ${Math.max(5,Math.round(((t.x||"").length+(t.p||[]).join(" ").length+(t.ex||"").length)/180))} min</span><button class="more" id="skip">Know this already? Skip to practice →</button></div>
         <div id="warmup" class="no-print"></div>
@@ -364,8 +375,8 @@ function topic(){
   const btn=$("#done");const paint=()=>{const d=isDone(s,l,id);btn.textContent=d?"✓ Taught":"Mark as taught";btn.className="btn "+(d?"light":"coral");};
   btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();const li=$(".side li.cur");li&&li.classList.toggle("done",isDone(s,l,id));};paint();
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
-  let animsInit=false,qInit=false,fcInit=false;
-  const show=k=>{$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="learn"?"":k));
+  let animsInit=false,qInit=false,fcInit=false,lsInit=false;
+  const show=k=>{$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
     if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];el.innerHTML=`<h2>▶ ${esc(A.title)}</h2>${A.help?`<p class="muted" style="margin-top:0">${esc(A.help)}</p>`:""}<div class="sim-body"></div>`;try{A.init($(".sim-body",el));}catch(e){console.error(e);el.remove();}});}
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};

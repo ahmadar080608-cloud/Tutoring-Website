@@ -199,5 +199,96 @@
     $("#ed").onchange = e => { store.set("examDate", e.target.value); panePlan(); };
     $("#wg").onchange = e => { store.set("weekGoal", +e.target.value); panePlan(); };
   }
-  window.LEARN = { topic, review, quiz, ladder, calibration, nextReviews, doNowItems };
+
+  /* ---------- the lesson player: a full lesson in stages (Rosenshine / I do – we do – you do) ---------- */
+  function lesson(box, s, l, id) {
+    const t = findTopic(s, l, id); if (!t) return;
+    const ts = topicsFor(s, l), i = ts.findIndex(x => x.id === id), prev = i > 0 ? ts[i - 1] : null, next = i >= 0 && i + 1 < ts.length ? ts[i + 1] : null;
+    const plain = x => String(x || "").replace(/\*\*/g, "");
+    const pts = t.p || [], terms = [...new Set(pts.flatMap(x => (x.match(/\*\*(.+?)\*\*/g) || []).map(y => y.replace(/\*\*/g, ""))))];
+    const used = new Set();
+    const take = (n, onlyAuto, from) => { const pool = shuffle(questionsFor(s, l, from || id, { gen: 4 }).map(prepare)).filter(q => !used.has(q.q) && (!onlyAuto || autoQ(q)));
+      const out = pool.slice(0, n); out.forEach(q => used.add(q.q)); return out.map(q => ({ q, s, l, t: from || id, label: t.t })); };
+    const an = T.anims(t);
+    const paras = (t.x || t.s || "").split("\n").filter(Boolean);
+    const sents = paras.join(" ").match(/[^.!?]+[.!?]+(\s|$)/g) || [paras.join(" ")];
+    const half = Math.ceil(sents.length / 2);
+    const chunks = [];
+    chunks.push({ h: "The big idea", body: `<p>${fmt(sents.slice(0, half).join(" ").trim())}</p>` });
+    if (sents.length > half) chunks.push({ h: "Going further", body: `<p>${fmt(sents.slice(half).join(" ").trim())}</p>` });
+    for (let k = 0; k < pts.length; k += 2) chunks.push({ h: `Key idea${pts.length > 2 ? ` ${k / 2 + 1}` : ""}`, body: `<ul class="points">${pts.slice(k, k + 2).map(x => `<li>${fmt(x)}</li>`).join("")}</ul>` });
+    if (an.length) chunks.splice(Math.min(2, chunks.length), 0, { h: "See it", anim: an[0], body: `<p class="muted small">Change the controls and watch what happens. Before you move a slider, predict what you'll see.</p>` });
+    if (t.an) chunks.push({ h: "Think of it like this", body: `<p>${fmt(t.an)}</p>` });
+    const teach = [];
+    chunks.forEach((c, k) => { teach.push({ kind: "teach", name: c.h, c }); if (k % 2 === 1 && k < chunks.length - 1) teach.push({ kind: "check", name: "Quick check" }); });
+    const goals = pts.slice(0, 4).map(x => plain(x).split(/[;:]|\. /)[0].replace(/\.$/, ""));
+    const stages = [
+      { kind: "goals", name: "Goals" },
+      { kind: "starter", name: "Starter" },
+      ...teach,
+      t.ex ? { kind: "ido", name: "Worked example" } : null,
+      { kind: "wedo", name: "Your turn, with help" },
+      { kind: "youdo", name: "Practice" },
+      { kind: "exit", name: "Exit ticket" },
+      { kind: "summary", name: "Summary" }].filter(Boolean);
+    const key = `lessonStage:${s}:${l}:${id}`;
+    let at = Math.min(store.get(key, 0), stages.length - 1);
+    const go = n => { at = Math.max(0, Math.min(stages.length - 1, n)); store.set(key, at); draw(); box.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const nav = (label = "Continue") => `<div class="ls-nav">${at ? `<button class="btn ghost" data-back>← Back</button>` : "<span></span>"}${at < stages.length - 1 ? `<button class="btn" data-next>${label} →</button>` : ""}</div>`;
+    function draw() {
+      const st = stages[at];
+      const bar = `<div class="ls-top"><div class="ls-steps" role="list">${stages.map((x, k) => `<button role="listitem" class="ls-dot ${k < at ? "past" : ""} ${k === at ? "now" : ""}" data-jump="${k}" title="${esc(x.name)}" aria-label="Stage ${k + 1}: ${esc(x.name)}"></button>`).join("")}</div><span class="muted small">Step ${at + 1} of ${stages.length} · <b>${esc(st.name)}</b></span></div>`;
+      let body = "";
+      if (st.kind === "goals") body = `<h2>${esc(t.t)}</h2><p class="lede">${esc(t.s || "")}</p>
+        ${goals.length ? `<p class="label">By the end of this lesson you can</p><ul class="goals">${goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
+        ${terms.length ? `<p class="label">Words you'll meet</p><div class="term-chips">${terms.map(k => `<span class="term">${esc(k)}</span>`).join("")}</div>` : ""}
+        <p class="muted small">About ${Math.max(15, Math.round(stages.length * 3))} minutes. Keep a pen and paper ready — writing working out helps it stick.</p>${nav("Start the lesson")}
+        <p class="small"><button class="more" data-jumpkind="exit">Know this already? Go straight to the exit ticket →</button></p>`;
+      else if (st.kind === "starter") body = prev ? `<h2>Starter: what do you remember?</h2><p>Three quick questions on <b>${esc(prev.t)}</b>, from memory. Getting some wrong is fine — trying to remember is what strengthens it.</p><div id="lsq"></div>${nav()}`
+        : `<h2>Starter: what do you already know?</h2><p>Before we begin, jot down anything you already know about <b>${esc(t.t)}</b>, or a question you'd like answered.</p><textarea class="notes" rows="3" placeholder="Anything you know…"></textarea>${nav()}`;
+      else if (st.kind === "teach") body = `<h2>${esc(st.c.h)}</h2>${st.c.body}${st.c.anim ? `<div class="sim ls-sim" data-anim="${st.c.anim}"></div>` : ""}${nav()}`;
+      else if (st.kind === "check") body = `<h2>Quick check</h2><p class="muted">Cover what you've just read and answer from memory.</p><div id="lsq"></div>${nav()}`;
+      else if (st.kind === "ido") { const steps = t.ex.split("\n").filter(x => x.trim());
+        body = `<h2>Worked example</h2><p class="muted">Watch how it's done. Before each step appears, say what you think comes next.</p><ol class="steps mono">${steps.map((x, k) => `<li ${k > 0 ? "hidden" : ""}>${fmt(x)}</li>`).join("")}</ol>
+          ${steps.length > 1 ? `<button class="btn small ghost" data-step>Show next step</button>` : ""}${t.mis ? `<div class="warnbox"><b>Watch out for</b><ul>${t.mis.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>` : ""}${nav()}`; }
+      else if (st.kind === "wedo") body = `<h2>Your turn, with help</h2><p class="muted">Try this one. If you get stuck, take a hint — then check against the full method.</p><div id="lswe"></div>${nav()}`;
+      else if (st.kind === "youdo") body = `<h2>Practice</h2><p class="muted">Now on your own. Say how sure you are before checking each answer.</p><div id="lsq"></div>${nav()}`;
+      else if (st.kind === "exit") body = `<h2>Exit ticket</h2><p class="muted">Three final questions to see how secure this is.</p><div id="lsq"></div>${nav("Finish")}`;
+      else if (st.kind === "summary") body = `<h2>Summary</h2><p class="label">Key points</p><ul class="points">${pts.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>
+        <p class="label">Explain it back</p><p class="muted small">In two or three sentences, explain this topic to a friend. Then compare with the key points above.</p><textarea class="notes" id="lsexp" rows="3"></textarea>
+        <p class="label">Homework</p><ul class="points"><li>Flashcards for this topic: <button class="more" data-tab-go="cards">study them now →</button></li><li>Tomorrow: a <a href="review.html?tab=now">Do Now</a> quiz brings this topic back.</li><li>In 3–4 days: <a href="review.html?tab=blurt">blurt</a> everything you remember about ${esc(t.t)}.</li></ul>
+        <div class="ls-nav"><button class="btn ghost" data-back>← Back</button><span class="row2" style="margin:0">${isDone(s, l, id) ? `<span class="badge">Marked as taught</span>` : `<button class="btn ghost" data-taught>Mark as taught</button>`}${next ? `<a class="btn" href="${url(s, l, next.id)}">Next lesson: ${esc(next.t)} →</a>` : ""}</span></div>`;
+      box.innerHTML = `<div class="lesson-card">${bar}<div class="ls-body">${body}</div></div>`;
+      $$("[data-jump]", box).forEach(b => b.onclick = () => go(+b.dataset.jump));
+      $$("[data-jumpkind]", box).forEach(b => b.onclick = () => go(stages.findIndex(x => x.kind === b.dataset.jumpkind)));
+      const nb = $("[data-next]", box); if (nb) nb.onclick = () => go(at + 1);
+      const bb = $("[data-back]", box); if (bb) bb.onclick = () => go(at - 1);
+      const sb = $("[data-step]", box); if (sb) sb.onclick = () => { const h = $$(".steps li[hidden]", box); if (h.length) h[0].hidden = false; if (h.length <= 1) { sb.textContent = "All steps shown"; sb.disabled = true; } };
+      const tg = $("[data-tab-go]", box); if (tg) tg.onclick = () => { const b = document.querySelector(`.tabbar [data-tab="${tg.dataset.tabGo}"]`); b && b.click(); };
+      const tk = $("[data-taught]", box); if (tk) tk.onclick = () => { const b = document.querySelector("#done"); if (b) b.click(); tk.outerHTML = `<span class="badge">Marked as taught</span>`; };
+      const ex = $("#lsexp", box); if (ex) { const k2 = `explain:${s}:${l}:${id}`; ex.value = store.get(k2, ""); ex.oninput = e => store.set(k2, e.target.value); }
+      const sim = $(".ls-sim", box); if (sim) { const A = (window.ANIMS || {})[sim.dataset.anim]; if (A) { sim.innerHTML = `<h3>${esc(A.title)}</h3>${A.help ? `<p class="muted small">${esc(A.help)}</p>` : ""}<div class="sim-body"></div>`; try { A.init($(".sim-body", sim)); } catch (e) { sim.remove(); } } }
+      const qb = $("#lsq", box);
+      if (qb) {
+        let items = [];
+        if (st.kind === "starter" && prev) items = take(3, true, prev.id).map(x => ({ ...x, label: prev.t }));
+        else if (st.kind === "check") items = take(1, true);
+        else if (st.kind === "youdo") items = take(5, false).sort((a, b) => (a.q.d || 1) - (b.q.d || 1));
+        else if (st.kind === "exit") items = take(3, true).concat(take(3, false)).slice(0, 3);
+        if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there — have another look at the worked example and the practice tab.</p>` : `<p class="bad">Not secure yet — go back through the lesson or read the Notes tab, then try the Practise tab.</p>`) : "" });
+        else qb.innerHTML = `<p class="muted">No questions for this step yet.</p>`;
+      }
+      const we = $("#lswe", box);
+      if (we) {
+        const it = take(1, true)[0] || take(1, false)[0];
+        if (!it) we.innerHTML = `<p class="muted">No guided question for this topic yet.</p>`;
+        else { const ms = msText(it.q), hint = String(ms).split(/\n|→|;|\. /)[0];
+          we.innerHTML = `<div class="hintbar"><button class="btn small ghost" id="hint1">Show a hint</button><span id="hinttxt" class="muted" hidden><b>Hint:</b> ${fmt(hint)}</span></div><div id="weq"></div>`;
+          $("#hint1", we).onclick = () => { $("#hinttxt", we).hidden = false; $("#hint1", we).remove(); };
+          quiz($("#weq", we), [it]); }
+      }
+    }
+    draw();
+  }
+  window.LEARN = { lesson, topic, review, quiz, ladder, calibration, nextReviews, doNowItems };
 })();
