@@ -1,4 +1,4 @@
-/* Tutoring Hub core: students, storage, questions, flashcard sources, header and the home / subject / topic pages.
+/* Veloce core: students, storage, questions, flashcard sources, header and the home / subject / topic pages.
    Content: js/data/*.js · Animations: js/anims*.js · Questions: js/q-*.js */
 (function(){
 const S=window.SUBJECTS||{};
@@ -154,7 +154,7 @@ function header(active){
   document.body.insertAdjacentHTML("afterbegin",`
   <a class="skip-link" href="#app">Skip to content</a>
   <header class="side-nav">
-    <a class="brand" href="index.html">${LOGO}<span><span class="t1">Tutoring Hub</span><span class="t2">GCSE &amp; A-level</span></span></a>
+    <a class="brand" href="index.html">${LOGO}<span><span class="t1">Veloce</span><span class="t2">GCSE &amp; A-level</span></span></a>
     <div class="head-search"><span class="sico">${ic("search")}</span><input id="hq" placeholder="Search topics" autocomplete="off" aria-label="Search topics"><kbd>Ctrl K</kbd><div class="results" id="hres" hidden></div></div>
     <nav aria-label="Main">
       ${navBtn("index.html","home","Home","home")}
@@ -174,7 +174,7 @@ function header(active){
       <div class="side-row"><label class="stu-sel">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label><button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
     </div>
   </header>
-  <div class="top-bar"><a class="brand" href="index.html">${LOGO}<span><span class="t1">Tutoring Hub</span></span></a><button class="gear" id="msearch" aria-label="Search">${ic("search")}</button><button class="gear" id="gear2" aria-label="Reading settings">${ic("aa")}</button></div>
+  <div class="top-bar"><a class="brand" href="index.html">${LOGO}<span><span class="t1">Veloce</span></span></a><button class="gear" id="msearch" aria-label="Search">${ic("search")}</button><button class="gear" id="gear2" aria-label="Reading settings">${ic("aa")}</button></div>
   <nav class="tab-bar" aria-label="Main">
     <a href="index.html" class="${active==="home"?"on":""}">${ic("home")}<span>Home</span></a>
     <a href="review.html" class="${active==="review"?"on":""}">${ic("review")}<span>Review</span></a>
@@ -270,7 +270,7 @@ function searchBox(input,box){const all=[];ORDER.filter(k=>S[k]).forEach(s=>Obje
 function subject(){
   const s=qs.get("s"),l=qs.get("l")||"gcse";
   if(!S[s]||!S[s].levels[l]){header();$("#app").innerHTML=`<p class="empty">Subject not found. <a href="index.html">Go home</a></p>`;return;}
-  header(s);store.set("lastLevel:"+s,l);const sub=S[s],lv=sub.levels[l];document.title=`${sub.name} ${LEVELS[l]} · Tutoring Hub`;
+  header(s);store.set("lastLevel:"+s,l);const sub=S[s],lv=sub.levels[l];document.title=`${sub.name} ${LEVELS[l]} · Veloce`;
   let board=getBoard(s,l);if(board!=="all"&&!lv.boards.find(b=>b.id===board))board="all";
   const hasGrades=topicsFor(s,l).some(t=>t.g);
   $("#app").innerHTML=`

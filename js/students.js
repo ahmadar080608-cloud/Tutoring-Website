@@ -36,7 +36,7 @@ function render(){const list=students(),c=cur();
     Object.keys(localStorage).filter(k=>k.startsWith(`th:${s.id}:`)).forEach(k=>localStorage.removeItem(k));raw.set("students",l.filter(x=>x.id!==s.id));if(raw.get("cur")===s.id)raw.set("cur",l.find(x=>x.id!==s.id).id);location.reload();});
   $$("[data-exp]").forEach(b=>b.onclick=()=>{const s=students().find(x=>x.id===b.dataset.exp);const data={};Object.keys(localStorage).filter(k=>k.startsWith(`th:${s.id}:`)).forEach(k=>data[k.slice(`th:${s.id}:`.length)]=localStorage.getItem(k));
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({tutoringHub:1,name:s.name,data},null,1)],{type:"application/json"}));a.download=`${s.name.replace(/[^\w ]+/g,"")} tutoring data.json`;a.click();});
-  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.tutoringHub)throw 0;const id="s"+Date.now();Object.entries(j.data).forEach(([k,v])=>localStorage.setItem(`th:${id}:${k}`,v));raw.set("students",[...students(),{id,name:j.name+" (imported)"}]);raw.set("cur",id);location.reload();}catch(_){alert("That file isn't a Tutoring Hub export.");}});};
+  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.tutoringHub)throw 0;const id="s"+Date.now();Object.entries(j.data).forEach(([k,v])=>localStorage.setItem(`th:${id}:${k}`,v));raw.set("students",[...students(),{id,name:j.name+" (imported)"}]);raw.set("cur",id);location.reload();}catch(_){alert("That file isn't a Veloce export.");}});};
 }
 render();
 })();

@@ -1,4 +1,4 @@
-# Tutoring Hub
+# Veloce
 
 A static tutoring website for GCSE and A-level **Maths, Chemistry, Biology and Physics**, covering every major exam board (AQA, Pearson Edexcel, OCR, WJEC Eduqas, Edexcel International GCSE and Cambridge). It runs on GitHub Pages with no build step.
 
