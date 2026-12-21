@@ -2,6 +2,8 @@
 (function(){
 const {S,ORDER,LEVELS,$,$$,esc,raw,store,students,cur,topicsFor,isDone,conf,url,header}=TH;
 header("students");
+const CL=window.CLOUD||{};
+if(CL.me&&CL.me.role==="student"){location.href="homework.html";return;}
 function render(){const list=students(),c=cur();
   const levels=[];ORDER.forEach(s=>Object.keys(S[s].levels).forEach(l=>{const ts=topicsFor(s,l);const done=ts.filter(t=>isDone(s,l,t.id)).length;const rag={r:0,a:0,g:0};ts.forEach(t=>{const v=conf(s,l,t.id);if(v)rag[v]++;});if(done||rag.r+rag.a+rag.g)levels.push({s,l,ts:ts.length,done,rag});}));
   const ex=store.get("exams",[]);
@@ -12,13 +14,7 @@ function render(){const list=students(),c=cur();
   const notes=[];try{Object.keys(localStorage).filter(k=>k.startsWith(`th:${c.id}:notes:`)).forEach(k=>{const [, , ,s,l,t]=k.split(":");const v=JSON.parse(localStorage.getItem(k));const tp=topicsFor(s,l).find(x=>x.id===t);if(v&&tp)notes.push({s,l,t:tp,v});});}catch(e){}
   const tname=(s,l,id)=>{const t=topicsFor(s,l).find(x=>x.id===id);return t?t.t:id;};
   const chart=ex.slice(0,20).reverse();
-  $("#app").innerHTML=`
-  <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Students</div><h1>Students</h1><p>Each student has their own progress, confidence ratings, flashcard schedule, lesson notes and exam results.</p></div></div>
-  <div class="wrap" style="padding-top:20px">
-    <div class="block"><div class="row-between"><h2>Your students</h2><div><button class="btn coral small" id="add">+ Add student</button> <label class="btn ghost small">Import<input type="file" id="imp" accept=".json" hidden></label></div></div>
-      <div class="stu-list">${list.map(s=>`<div class="stu ${s.id===c.id?"on":""}"><button data-pick="${s.id}" class="stu-name">${esc(s.name)}${s.id===c.id?" <span class='badge g'>current</span>":""}</button><span><button class="btn ghost small" data-ren="${s.id}">Rename</button> <button class="btn ghost small" data-exp="${s.id}">Export</button> ${list.length>1?`<button class="btn ghost small" data-del="${s.id}">Delete</button>`:""}</span></div>`).join("")}</div>
-      <p class="muted small">Data is stored in this browser only. Export a student to back them up, or import the file on another device.</p></div>
-    <h2 class="section-title">Dashboard: ${esc(c.name)}</h2>
+  const dash=`    <h2 class="section-title">Dashboard: ${esc(c.name)}</h2>
     <div class="grid two">
       <div class="block"><h2>Progress</h2>${levels.length?levels.map(x=>`<div class="bar-row"><a href="${url(x.s,x.l)}">${S[x.s].icon} ${S[x.s].name} ${LEVELS[x.l]}</a><div class="hbar"><span style="width:${100*x.done/x.ts}%"></span></div><span class="small">${x.done}/${x.ts}</span></div><div class="small muted" style="margin:-4px 0 8px 2px">${x.rag.r} · ${x.rag.a} · ${x.rag.g}</div>`).join(""):`<p class="muted">Nothing yet. Open a topic and press <b>Mark as taught</b>, or rate their confidence.</p>`}</div>
       <div class="block"><h2>Mastery ladder</h2><p class="muted small">Mastered = high accuracy on two different days. <a href="review.html?tab=plan">See what's due for review →</a></p>${(TH.ORDER.flatMap(s=>Object.keys(S[s].levels).map(l=>[s,l]))).map(([s,l])=>{const g=LEARN.ladder(s,l);return g.cnt.slice(1).some(Boolean)?`<div class="lad-row"><span>${S[s].name} ${LEVELS[l]}</span>${g.html}<small class="muted">${g.cnt[4]} / ${g.total}</small></div>`:"";}).join("")||`<p class="muted">No answers recorded yet.</p>`}</div>
@@ -28,7 +24,15 @@ function render(){const list=students(),c=cur();
       <div class="block"><h2>Rated "not yet"</h2>${reds.length?`<ul class="points">${reds.map(x=>`<li><a href="${url(x.s,x.l,x.t.id)}">${esc(x.t.t)}</a> <span class="muted small">${S[x.s].name} ${LEVELS[x.l]}</span></li>`).join("")}</ul><a class="btn small" href="exams.html?mode=mini&s=${reds[0].s}&l=${reds[0].l}">Mini test on weak topics</a>`:`<p class="muted">None. Rate topics on each topic page.</p>`}</div>
     </div>
     <div class="block"><h2>Lesson notes</h2>${notes.length?notes.map(n=>`<div class="note"><a href="${url(n.s,n.l,n.t.id,"notes")}"><b>${esc(n.t.t)}</b></a> <span class="muted small">${S[n.s].name} ${LEVELS[n.l]}</span><div class="small">${esc(n.v).replace(/\n/g,"<br>")}</div></div>`).join(""):`<p class="muted">No notes yet. Use the <b>Lesson notes</b> tab on any topic.</p>`}</div>
-  </div>`;
+`;
+  if(CL.me&&CL.me.role==="tutor"){TUTOR.render(()=>dash);return;}
+  $("#app").innerHTML=`
+  <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Students</div><h1>Students</h1><p>Each student has their own progress, confidence ratings, flashcard schedule, lesson notes and exam results.</p></div></div>
+  <div class="wrap" style="padding-top:20px">
+    <div class="block"><div class="row-between"><h2>Your students</h2><div><button class="btn coral small" id="add">+ Add student</button> <label class="btn ghost small">Import<input type="file" id="imp" accept=".json" hidden></label></div></div>
+      <div class="stu-list">${list.map(s=>`<div class="stu ${s.id===c.id?"on":""}"><button data-pick="${s.id}" class="stu-name">${esc(s.name)}${s.id===c.id?" <span class='badge g'>current</span>":""}</button><span><button class="btn ghost small" data-ren="${s.id}">Rename</button> <button class="btn ghost small" data-exp="${s.id}">Export</button> ${list.length>1?`<button class="btn ghost small" data-del="${s.id}">Delete</button>`:""}</span></div>`).join("")}</div>
+      <p class="muted small">Data is stored in this browser only. Export a student to back them up, or import the file on another device.${CL.on?` Or <a href="login.html?as=tutor">sign in as a tutor</a> to give each student their own login and keep everything synced.`:""}</p></div>
+${dash}  </div>`;
   $("#add").onclick=()=>{const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);location.reload();}};
   $$("[data-pick]").forEach(b=>b.onclick=()=>{raw.set("cur",b.dataset.pick);location.reload();});
   $$("[data-ren]").forEach(b=>b.onclick=()=>{const l=students();const s=l.find(x=>x.id===b.dataset.ren);const n=prompt("New name?",s.name);if(n&&n.trim()){s.name=n.trim();raw.set("students",l);location.reload();}});

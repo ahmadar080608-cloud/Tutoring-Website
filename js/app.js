@@ -12,8 +12,14 @@ const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
-const raw={get(k,d){try{const v=localStorage.getItem("th:"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("th:"+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem("th:"+k);}catch(e){}}};
-function students(){let l=raw.get("students",null);if(!l||!l.length){l=[{id:"s1",name:"My student"}];raw.set("students",l);raw.set("cur","s1");
+const CL=window.CLOUD||{on:false};
+const sidOf=k=>{const m=/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):(.+)$/.exec(k);return m?[m[1],m[2]]:null;};
+const raw={get(k,d){try{const v=localStorage.getItem("th:"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem("th:"+k,JSON.stringify(v));}catch(e){}const p=CL.me&&sidOf(k);if(p)CL.queue(p[0],p[1],v);},
+  del(k){try{localStorage.removeItem("th:"+k);}catch(e){}const p=CL.me&&sidOf(k);if(p)CL.queue(p[0],p[1],null,true);}};
+/* Signed in: a tutor's list is their students (plus "Just me" for their own practice); a student only has themselves. */
+function students(){if(CL.me){if(CL.me.role==="student")return[{id:CL.me.id,name:CL.me.name}];return[...CL.roster.map(s=>({id:s.id,name:s.name})),{id:CL.me.id,name:"Just me (no student)"}];}
+  let l=raw.get("students",null);if(!l||!l.length){l=[{id:"s1",name:"My student"}];raw.set("students",l);raw.set("cur","s1");
   try{Object.keys(localStorage).filter(k=>/^th:(done|board):/.test(k)).forEach(k=>{localStorage.setItem("th:s1:"+k.slice(3),localStorage.getItem(k));});}catch(e){}}return l;}
 const cur=()=>{const l=students();const c=raw.get("cur",l[0].id);return l.find(s=>s.id===c)||l[0];};
 const store={get:(k,d)=>raw.get(cur().id+":"+k,d),set:(k,v)=>raw.set(cur().id+":"+k,v),del:k=>raw.del(cur().id+":"+k)};
@@ -146,7 +152,8 @@ IC.review='<path d="M4 12a8 8 0 1 1 2.3 5.7"/><path d="M4 18v-6h6"/>';
 /* ---------- sidebar / footer ---------- */
 function header(active){
   applyRead();document.body.classList.add("has-side");
-  const l=students(),c=cur(),wd=weekDays(),wg=weekGoal();
+  const l=students(),c=cur(),wd=weekDays(),wg=weekGoal();const role=CL.me?CL.me.role:"";
+  const hwDue=role==="student"?CL.cachedHomework(CL.me.id).filter(h=>h.status!=="done").length:0;
   const openMist=store.get("mistakes",[]).filter(m=>!m.fixed).length;
   const navBtn=(href,icn,label,key,extra="")=>`<a href="${href}" class="nv ${active===key?"on":""}" ${active===key?'aria-current="page"':""}>${ic(icn)}<span>${label}</span>${extra}</a>`;
   const subs=ORDER.filter(k=>S[k]).map(k=>`<a href="${url(k,store.get("lastLevel:"+k,"gcse"))}" class="nv child ${active===k?"on":""}" style="--c:var(--${k})"><i class="dot-s"></i><span>${S[k].name}</span></a>`).join("");
@@ -166,12 +173,14 @@ function header(active){
       <div class="nv-group">More</div>
       ${navBtn("compare.html","swap","GCSE vs A-level","compare")}
       ${navBtn("tools.html","tools","Session tools","tools")}
-      ${navBtn("students.html","users","Students","students")}
+      ${role==="student"?navBtn("homework.html","exam","Homework","homework",hwDue?`<b class="nbadge" title="Homework to do">${hwDue}</b>`:""):navBtn("students.html","users",role==="tutor"?"My students":"Students","students")}
       ${navBtn("about.html","book","About this site","about")}
     </nav>
     <div class="side-foot">
       <a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>
-      <div class="side-row"><label class="stu-sel">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label><button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
+      <div class="side-row">${role==="student"?`<span class="stu-sel me-name">${ic("users")}<span>${esc(CL.me.name)}</span></span>`:`<label class="stu-sel" title="${role==="tutor"?"Work you do now is saved to this student":"Current student"}">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label>`}<button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
+      <div class="acct">${CL.me?`<span>${role==="tutor"?"Tutor: ":""}<b>${esc(CL.me.name||CL.me.username||"")}</b> · <span id="syncState" class="muted">Saved</span></span><button class="more" id="signout">Sign out</button>`:CL.on?`<span class="muted">Progress saved in this browser only.</span><a class="more" href="login.html">Sign in</a>`:""}</div>
+      ${role!=="student"?`<button class="lesson-btn" id="lessonOn" title="Hide the menus for teaching on a shared screen (L)">${ic("play")}<span>Lesson mode</span></button>`:""}
     </div>
   </header>
   <div class="top-bar"><a class="brand" href="index.html">${LOGO}<span><span class="t1">Veloce</span></span></a><button class="gear" id="msearch" aria-label="Search">${ic("search")}</button><button class="gear" id="gear2" aria-label="Reading settings">${ic("aa")}</button></div>
@@ -186,7 +195,13 @@ function header(active){
     <p class="label">Colours</p><div class="theme-grid">${THEMES.map(([k,n,b,a])=>`<button class="theme-opt ${getTheme()===k?"on":""}" data-t="${k}"><span class="sw" style="background:linear-gradient(135deg,${b} 58%,${a} 58%)"></span>${n}</button>`).join("")}</div>
     ${[["size","Text size",[["","Standard"],["l","Large"],["xl","Larger"]]],["font","Font",[["","Atkinson Hyperlegible"],["lexend","Lexend"],["system","System font"]]],["space","Spacing",[["","Normal"],["wide","Wide"]]]].map(([k,lab,o])=>`<p class="label">${lab}</p><div class="seg" data-k="${k}">${o.map(([v,n])=>`<button data-v="${v}" class="${(readPrefs()[k]||"")===v?"on":""}">${n}</button>`).join("")}</div>`).join("")}
     <p class="muted small">Saved on this device. Atkinson Hyperlegible and Lexend are designed for easy reading; wide spacing can help with dyslexia.</p></div></div>`);
-  $("#stuSel").onchange=e=>{if(e.target.value==="__new"){const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);}location.reload();return;}raw.set("cur",e.target.value);location.reload();};
+  if($("#signout"))$("#signout").onclick=async()=>{if(!confirm("Sign out? Your work is saved to your account."))return;await CL.signOut();location.href="index.html";};
+  const lessonSet=v=>{document.body.classList.toggle("lesson-mode",v);try{sessionStorage.setItem("veloce:lesson",v?"1":"")}catch(e){}};
+  if(!$("#lessonOff"))document.body.insertAdjacentHTML("beforeend",`<button class="lesson-off" id="lessonOff">Exit lesson mode</button>`);
+  if($("#lessonOn"))$("#lessonOn").onclick=()=>lessonSet(true);$("#lessonOff").onclick=()=>lessonSet(false);
+  try{if(sessionStorage.getItem("veloce:lesson")&&role!=="student")lessonSet(true);}catch(e){}
+  document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="l"&&!e.ctrlKey&&!e.metaKey&&!/input|textarea|select/i.test(e.target.tagName)&&role!=="student")lessonSet(!document.body.classList.contains("lesson-mode"));});
+  if($("#stuSel"))$("#stuSel").onchange=e=>{if(e.target.value==="__new"){if(CL.me){location.href="students.html#add";return;}const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);}location.reload();return;}raw.set("cur",e.target.value);if(CL.me){e.target.disabled=true;CL.pull(e.target.value).catch(()=>{}).finally(()=>location.reload());}else location.reload();};
   const thm=$("#thm");[$("#gear"),$("#gear2")].forEach(g=>g.onclick=()=>{thm.hidden=false;$(".theme-opt.on",thm)?.focus();});$("#thx").onclick=()=>thm.hidden=true;thm.onclick=e=>{if(e.target===thm)thm.hidden=true;};
   $$(".theme-opt").forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);$$(".theme-opt").forEach(x=>x.classList.toggle("on",x===b));});
   $$("#thm .seg").forEach(g=>$$("button",g).forEach(b=>b.onclick=()=>{setRead(g.dataset.k,b.dataset.v);$$("button",g).forEach(x=>x.classList.toggle("on",x===b));}));
@@ -196,7 +211,7 @@ function header(active){
   const focusSearch=()=>{if(innerWidth<=900)document.body.classList.add("nav-open");$("#hq").focus();};
   $("#msearch").onclick=e=>{e.stopPropagation();focusSearch();};
   document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();focusSearch();}if(e.key==="Escape"){thm.hidden=true;document.body.classList.remove("nav-open");}});
-  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>I made this for the students I tutor. Science topics follow Access Tuition's lists; maths follows the old Maths Genie numbering. <a href="about.html">About this site</a>.</span><span class="muted">Progress is saved in this browser, one record per student. Back it up from <a href="students.html">Students</a>, then Export. Last updated December 2026.</span></div></footer>`);
+  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>I made this for the students I tutor. Science topics follow Access Tuition's lists; maths follows the old Maths Genie numbering. <a href="about.html">About this site</a>.</span><span class="muted">${CL.me?"Your progress is saved to your account, so it's there on any device.":`Progress is saved in this browser, one record per student. ${CL.on?`<a href="login.html">Sign in</a> to keep it on any device.`:`Back it up from <a href="students.html">Students</a>, then Export.`}`} Last updated December 2026.</span></div></footer>`);
 }
 
 /* ---------- HOME ---------- */

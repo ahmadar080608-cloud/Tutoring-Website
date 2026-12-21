@@ -237,6 +237,7 @@
     const nav = (label = "Continue") => `<div class="ls-nav">${at ? `<button class="btn ghost" data-back>← Back</button>` : "<span></span>"}${at < stages.length - 1 ? `<button class="btn" data-next>${label} →</button>` : ""}</div>`;
     function draw() {
       const st = stages[at];
+      if (st.kind === "summary") store.set(`lessonDone:${s}:${l}:${id}`, Date.now());
       const bar = `<div class="ls-top"><div class="ls-steps" role="list">${stages.map((x, k) => `<button role="listitem" class="ls-dot ${k < at ? "past" : ""} ${k === at ? "now" : ""}" data-jump="${k}" title="${esc(x.name)}" aria-label="Stage ${k + 1}: ${esc(x.name)}"></button>`).join("")}</div><span class="muted small">Step ${at + 1} of ${stages.length} · <b>${esc(st.name)}</b></span></div>`;
       let body = "";
       if (st.kind === "goals") body = `<h2>${esc(t.t)}</h2><p class="lede">${esc(t.s || "")}</p>

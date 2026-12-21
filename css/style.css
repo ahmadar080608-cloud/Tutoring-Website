@@ -564,3 +564,49 @@ em.lbl{background:none;padding:0}
 .about .sign{font-family:var(--hand);font-size:2rem;color:var(--pen);margin-top:24px}
 .changelog{list-style:none;padding:0}.changelog li{padding:8px 0;border-bottom:1px dashed var(--line)}.changelog time{font-weight:700;margin-right:10px}
 @media (max-width:760px){.method .cols{grid-template-columns:1fr;gap:12px}}
+
+/* ---------- accounts & lesson mode ---------- */
+.acct{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;flex-wrap:wrap}
+.me-name{font-weight:700}
+.lesson-btn{display:flex;align-items:center;gap:8px;justify-content:center;border:1px dashed var(--line-strong);background:none;border-radius:8px;padding:6px 8px;font-weight:700;color:var(--ink);font-size:.9rem}
+.lesson-btn:hover{border-style:solid;background:var(--surface)}
+.lesson-off{display:none}
+body.lesson-mode .side-nav,body.lesson-mode .top-bar,body.lesson-mode .tab-bar,body.lesson-mode .site-foot,body.lesson-mode .side,body.lesson-mode .crumbs{display:none!important}
+body.lesson-mode{padding:0!important;font-size:1.12em}
+body.lesson-mode #app,body.lesson-mode main{margin-left:0!important}
+body.lesson-mode .wrap{max-width:1180px}
+body.lesson-mode .lesson-off{display:block;position:fixed;top:12px;right:14px;z-index:60;border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:700;opacity:.55}
+body.lesson-mode .lesson-off:hover{opacity:1}
+.auth{max-width:440px;margin:40px auto}
+.auth form{display:grid;gap:12px;margin-top:14px}
+.auth label{display:grid;gap:4px;font-weight:700;font-size:.95rem}
+.auth input,.form-grid input,.form-grid select,.form-grid textarea{padding:10px 12px;border:1px solid var(--line-strong);border-radius:7px;font:inherit;background:var(--surface);color:var(--ink);min-height:44px}
+.auth .msg,.form-msg{min-height:1.4em;font-size:.95rem}
+.msg.bad,.form-msg.bad{color:var(--pen)}.msg.good,.form-msg.good{color:var(--primary)}
+.roster{display:grid;gap:0;border-top:1px solid var(--line)}
+.roster a,.roster button.r{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);text-decoration:none}
+.roster .on{background:var(--surface);box-shadow:inset 3px 0 0 var(--primary)}
+.roster small{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.form-grid label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+.hw{border-top:1px solid var(--line);padding:16px 0}
+.hw h3{margin:0 0 4px;font-family:var(--body-font);font-size:1.08rem}
+.hw .items{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.hw .items li{display:flex;gap:10px;align-items:baseline}
+.hw .tick{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-strong);flex:none;align-self:center}
+.hw .tick.done{background:var(--primary);border-color:var(--primary)}
+.hw-item-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) 80px 40px;gap:8px;align-items:end;margin-bottom:10px}
+.hw-item-row label{display:grid;gap:4px;font-weight:700;font-size:.88rem;min-width:0}.hw-item-row select,.hw-item-row input{width:100%;min-width:0}
+.tgrid{display:grid;grid-template-columns:minmax(200px,270px) minmax(0,1fr);gap:36px;align-items:start}
+.tgrid>*{min-width:0}
+@media (max-width:1000px){.tgrid{grid-template-columns:1fr}}
+.tabs-plain{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:18px 0}
+.tabs-plain button{border:0;background:none;padding:10px 0;font:inherit;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs-plain button.on{color:var(--ink);border-color:var(--pen)}
+@media (max-width:760px){.hw-item-row{grid-template-columns:1fr 1fr}.hw-item-row label:nth-child(3){grid-column:1/-1}}
+
+.side-foot{display:grid;gap:8px}
+.stu-sel select{width:100%;min-width:0;text-overflow:ellipsis}
+.side-row{min-width:0}.side-foot>*{min-width:0}
+.hw-item-row select,.hw-item-row input{padding:8px 8px;font-size:.92rem}
+.hw-item-row label{align-self:end}
