@@ -7,8 +7,8 @@
    supabase/schema.sql decides who can read what. */
 (function(){
 const CONFIG = Object.assign({
-  url: "",            // e.g. https://abcd1234.supabase.co
-  key: "",            // the project's anon / publishable key
+  url: "https://rqnlczcfxrcuvvezunyt.supabase.co",
+  key: "",   // PASTE the publishable (or anon) key between these quotes
   studentDomain: "students.veloce.invalid"   // students' logins are username@this; ".invalid" can never receive mail
 }, window.VELOCE_CONFIG || {});
 const SB = CONFIG.lib || "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
