@@ -7,8 +7,9 @@ const CL = window.CLOUD;
 function render(dashboardHTML, bindDashboard){
   const app = $("#app"), roster = CL.roster, c = cur();
   const sel = roster.find(s => s.id === c.id);
-  let tab = (location.hash.slice(1) || (roster.length ? "homework" : "add"));
-  const tabs = [["homework", "Homework"], ["progress", "Progress"], ["notes", "My notes"], ["login", "Login"]];
+  const sp = sel && PROFILE.shared(sel.id);
+  let tab = (location.hash.slice(1) || (!roster.length ? "add" : sp && PROFILE.filled(sp) ? "homework" : "about"));
+  const tabs = [["about", "About"], ["homework", "Homework"], ["progress", "Progress"], ["notes", "My notes"], ["login", "Login"]];
   app.innerHTML = `<div class="wrap">
     <div class="crumbs top"><a href="index.html">Home</a> / My students</div>
     <h1>My <span class="pen-u">students</span></h1>
@@ -21,14 +22,15 @@ function render(dashboardHTML, bindDashboard){
       <section id="tmain"></section>
     </div></div>`;
   const main = $("#tmain");
-  $$("[data-pick]").forEach(b => b.onclick = async () => { TH.raw.set("cur", b.dataset.pick); b.disabled = true; try { await CL.pull(b.dataset.pick); } catch(e){} location.hash = tab === "add" ? "homework" : tab; location.reload(); });
+  $$("[data-pick]").forEach(b => b.onclick = async () => { TH.raw.set("cur", b.dataset.pick); b.disabled = true; try { await CL.pull(b.dataset.pick); } catch(e){} location.hash = tab === "add" ? "" : tab; location.reload(); });
   $("#addBtn").onclick = () => { location.hash = "add"; showAdd(); };
   if (tab === "add" || !sel){ showAdd(); return; }
 
-  main.innerHTML = `<div class="row-between"><h2 class="m0">${esc(sel.name)}</h2><a class="btn small" href="index.html">Teach ${esc(sel.name.split(" ")[0])} now</a></div>
+  main.innerHTML = `<div class="row-between"><div><h2 class="m0">${esc(sel.name)}</h2>${sp && PROFILE.filled(sp) ? `<p class="muted small m0">${esc(PROFILE.oneLine(sp))}</p>` : ""}</div><a class="btn small" href="index.html">Teach ${esc(sel.name.split(" ")[0])} now</a></div>
     <div class="tabs-plain">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? "on" : ""}">${n}</button>`).join("")}</div><div id="tpane"></div>`;
   $$("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); $$("[data-tab]").forEach(x => x.classList.toggle("on", x === b)); pane(); });
-  const pane = () => ({ homework: hwPane, progress: progPane, notes: notesPane, login: loginPane }[tab] || hwPane)();
+  const pane = () => ({ about: aboutPane, homework: hwPane, progress: progPane, notes: notesPane, login: loginPane }[tab] || hwPane)();
+  function aboutPane(){ PROFILE.form($("#tpane"), sel.id, sel.name, { onSave: () => { const o = $(".roster .on small"); } }); }
   pane();
 
   function progPane(){ $("#tpane").innerHTML = dashboardHTML(); bindDashboard && bindDashboard(); }
@@ -133,12 +135,71 @@ function render(dashboardHTML, bindDashboard){
       m.textContent = "Creating login…"; m.className = "form-msg";
       try { const id = await CL.createStudent(f.n.value.trim(), f.u.value, f.p.value); TH.raw.set("cur", id);
         alert(`${f.n.value.trim()} is ready.\n\nUsername: ${f.u.value.trim().toLowerCase()}\nPassword: ${f.p.value}\n\nWrite these down for them now; you can set a new password later but can't see this one again.`);
-        location.hash = "homework"; location.reload();
+        location.hash = "about"; location.reload();
       } catch(err){ m.textContent = err.message; m.className = "form-msg bad"; }
     };
   }
 }
 const WORDS = "acid atom bond cell coil cube flux gene iron lens mole node orbit prism quark ratio root salt sine star tide vector wave zinc".split(" ");
 function suggestPassword(){ const r = n => crypto.getRandomValues(new Uint32Array(1))[0] % n; return WORDS[r(WORDS.length)] + "-" + WORDS[r(WORDS.length)] + "-" + (10 + r(90)); }
-window.TUTOR = { render };
+
+/* ---------- tutor home: who am I teaching today? ---------- */
+function home(){
+  const app = $("#app"), cloud = !!CL.me;
+  const list = TH.students().filter(s => !(cloud && s.id === CL.me.id));
+  const rec = (sid, k, d) => { try { const v = localStorage.getItem("th:" + sid + ":" + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } };
+  const ago = ts => { if (!ts) return "Active: not yet"; const d = Math.floor((Date.now() - ts) / 864e5); return d <= 0 ? "Active today" : d === 1 ? "Active yesterday" : `Active ${d} days ago`; };
+  const lastLocal = sid => { const a = rec(sid, "act", {}); const ks = Object.keys(a).sort(); return ks.length ? new Date(ks[ks.length - 1] + "T12:00").getTime() : 0; };
+  const hr = new Date().getHours(), greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+  const draw = (ov, hws) => {
+    const hwOf = sid => (hws || []).filter(h => h.student_id === sid);
+    const toCheck = (hws || []).filter(h => h.status === "done" && !(h.result && h.result.checked));
+    const overdue = (hws || []).filter(h => h.status !== "done" && h.due && new Date(h.due + "T23:59") < Date.now());
+    const info = s => { const o = ov[s.id] || {}; const p = o.profile || rec(s.id, "profile", null);
+      const ex = o.examDate || (p && p.examDate) || rec(s.id, "examDate", ""); const days = ex ? Math.ceil((new Date(ex) - Date.now()) / 864e5) : null;
+      return { p, days, last: o.last || lastLocal(s.id), lastTopic: o.lastTopic || rec(s.id, "lastTopic", null) }; };
+    const soonest = list.map(s => [s, info(s).days]).filter(x => x[1] != null && x[1] >= 0).sort((a, b) => a[1] - b[1])[0];
+    const rows = list.map(s => { const I = info(s), h = hwOf(s.id), open = h.filter(x => x.status !== "done").length, chk = h.filter(x => x.status === "done" && !(x.result && x.result.checked)).length;
+      const lt = I.lastTopic && TH.findTopic(I.lastTopic.s, I.lastTopic.l, I.lastTopic.t);
+      return `<div class="trow">
+        <div class="tr-who"><b>${esc(s.name)}</b><small>${I.p && PROFILE.filled(I.p) ? esc(PROFILE.oneLine(I.p)) : `<a class="pen-link" href="students.html#about" data-pick-go="${s.id}" data-to="about">Fill in their profile</a>`}</small>
+          ${I.p && I.p.goal ? `<small class="muted">“${esc(I.p.goal)}”</small>` : ""}</div>
+        <div class="tr-stat"><b>${I.days == null ? "–" : I.days < 0 ? "Exams over" : I.days + " days"}</b><small>${I.days == null ? "No exam date" : I.days < 0 ? "" : "to first exam"}</small></div>
+        <div class="tr-stat">${cloud ? `<b>${open ? open + " set" : "None set"}</b><small>${chk ? `<span class="pen">${chk} to check</span>` : h.length ? "All checked" : ""}</small>` : `<b>${esc(ago(I.last).replace(/^Active:? /, ""))}</b><small>last practice</small>`}</div>
+        <div class="tr-stat">${cloud ? `<b>${esc(ago(I.last).replace(/^Active:? /, ""))}</b><small>${lt ? "Last: " + esc(lt.t) : "last active"}</small>` : `<b>${lt ? esc(lt.t) : "–"}</b><small>last topic</small>`}</div>
+        <div class="tr-act"><button class="btn small" data-teach="${s.id}">Teach</button><button class="more" data-pick-go="${s.id}" data-to="${cloud ? "homework" : ""}">${cloud ? "Homework" : "Progress"}</button><button class="more" data-pick-go="${s.id}" data-to="about">Profile</button></div>
+      </div>`; }).join("");
+    app.innerHTML = `<div class="wrap tutor-home">
+      <p class="eyebrow-t">${greet}${cloud ? ", " + esc(CL.me.name.split(" ")[0]) : ""}</p>
+      <h1>Who are you <span class="pen-u">teaching</span> today?</h1>
+      <p class="lede">${list.length ? `${list.length} student${list.length > 1 ? "s" : ""}.` : "No students yet."}${toCheck.length ? ` ${toCheck.length} piece${toCheck.length > 1 ? "s" : ""} of homework handed in to check.` : ""}${overdue.length ? ` ${overdue.length} overdue.` : ""}${soonest ? ` ${esc(soonest[0].name.split(" ")[0])}'s first exam is in ${soonest[1]} days.` : ""}</p>
+      <section class="sec"><div class="sec-head"><h2>Your students</h2><a class="more" href="students.html#add">+ Add a student</a></div>
+        ${list.length ? `<div class="ttable"><div class="trow head"><span>Student</span><span>Exams</span><span>${cloud ? "Homework" : "Practised"}</span><span>${cloud ? "Last active" : "Last topic"}</span><span></span></div>${rows}</div>` : `<p class="empty">Add your first student, then fill in their profile so the site is set up for them.</p>`}
+      </section>
+      ${cloud && toCheck.length ? `<section class="sec"><div class="sec-head"><h2>Handed in, to check</h2></div>${toCheck.map(h => { const s = list.find(x => x.id === h.student_id); const r = h.result || {};
+        return `<div class="hw row-between"><span><b>${esc(s ? s.name : "")}</b>: ${esc(h.title)} <span class="muted small">· ${r.done != null ? `${r.done} of ${r.total} done` : ""} · handed in ${new Date(h.done_at).toLocaleDateString("en-GB")}</span></span><span class="row2" style="gap:12px"><button class="more" data-pick-go="${h.student_id}" data-to="homework">Look at it</button><button class="btn ghost small" data-checked="${h.id}">Mark as checked</button></span></div>`; }).join("")}</section>` : ""}
+      ${cloud && overdue.length ? `<section class="sec"><div class="sec-head"><h2>Overdue</h2></div>${overdue.map(h => { const s = list.find(x => x.id === h.student_id); const sm = HW.summary(h, h.student_id);
+        return `<div class="hw row-between"><span><b>${esc(s ? s.name : "")}</b>: ${esc(h.title)} <span class="muted small">· ${HW.due(h.due)} · ${sm.done} of ${sm.total} done so far</span></span><button class="more" data-pick-go="${h.student_id}" data-to="homework">Open</button></div>`; }).join("")}</section>` : ""}
+      <section class="sec method"><div class="cols"><div><h2>For the lesson</h2><p class="muted">Pick who you're teaching first (Teach, or the box at the bottom of the menu). Everything you do is then saved to their record.</p></div>
+        <ul class="tlinks"><li><a href="tools.html"><b>Whiteboard, timer and graph plotter</b></a><span class="muted">for working through questions together</span></li>
+          <li><a href="exams.html?mode=full"><b>Build a paper</b></a><span class="muted">choose topics, marks and tier, then print it or do it on screen</span></li>
+          <li><a href="exams.html?mode=topic"><b>Exam questions by topic</b></a><span class="muted">with mark schemes</span></li>
+          <li><b>Lesson mode</b><span class="muted">press L on any page to hide the menus while you share your screen</span></li>
+          ${cloud ? `<li><button class="more" id="teachMe">Teach without a student</button><span class="muted">nothing is saved to anyone's record</span></li>` : ""}</ul></div></section>
+      <section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${ORDER.filter(k => S[k]).map(k => `<li style="--c:var(--${k})"><i class="dot-s"></i><b>${S[k].name}</b>${Object.keys(S[k].levels).map(l => `<a href="${TH.url(k, l)}">${LEVELS[l]}</a>`).join(`<span class="muted">·</span>`)}</li>`).join("")}</ul></section>
+    </div>`;
+    const pick = async (sid) => { TH.raw.set("cur", sid); if (cloud){ try { await CL.pull(sid); } catch(e){} } };
+    $$("[data-teach]").forEach(b => b.onclick = async e => { e.preventDefault(); b.disabled = true; const sid = b.dataset.teach; await pick(sid);
+      const I = info({ id: sid }), lt = I.lastTopic, c0 = I.p && I.p.courses && I.p.courses[0];
+      location.href = lt && TH.findTopic(lt.s, lt.l, lt.t) ? TH.url(lt.s, lt.l, lt.t) : c0 ? TH.url(c0.s, c0.l) : "index.html#subjects"; });
+    $$("[data-pick-go]").forEach(b => b.onclick = async e => { e.preventDefault(); await pick(b.dataset.pickGo); location.href = "students.html" + (b.dataset.to ? "#" + b.dataset.to : ""); });
+    $$("[data-checked]").forEach(b => b.onclick = async () => { const h = hws.find(x => x.id === b.dataset.checked); b.disabled = true;
+      try { await CL.updateHomework(h.id, { result: Object.assign({}, h.result || {}, { checked: true }) }); h.result = Object.assign({}, h.result || {}, { checked: true }); draw(ov, hws); } catch(err){ alert(err.message); b.disabled = false; } });
+    if ($("#teachMe")) $("#teachMe").onclick = () => { TH.raw.set("cur", CL.me.id); location.href = "index.html#subjects"; };
+  };
+  if (!cloud){ draw({}, null); return; }
+  draw(CL.cachedOverview(), CL.cachedHomework(CL.me.id + ":all"));
+  Promise.all([CL.overview(), CL.homework()]).then(([ov, hws]) => { try { localStorage.setItem("veloce:hw:" + CL.me.id + ":all", JSON.stringify(hws)); } catch(e){} draw(ov, hws); }).catch(() => {});
+}
+window.TUTOR = { render, home };
 })();

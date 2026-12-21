@@ -18,6 +18,9 @@ const raw={get(k,d){try{const v=localStorage.getItem("th:"+k);return v===null?d:
   set(k,v){try{localStorage.setItem("th:"+k,JSON.stringify(v));}catch(e){}const p=CL.me&&sidOf(k);if(p)CL.queue(p[0],p[1],v);},
   del(k){try{localStorage.removeItem("th:"+k);}catch(e){}const p=CL.me&&sidOf(k);if(p)CL.queue(p[0],p[1],null,true);}};
 /* Signed in: a tutor's list is their students (plus "Just me" for their own practice); a student only has themselves. */
+/* Tutor view: signed-in tutors always; without accounts, whoever switches it on in this browser. */
+const tutorView=()=>CL.me?CL.me.role==="tutor":!!raw.get("tutorView",false);
+const teachingSomeone=()=>tutorView()&&!(CL.me&&cur().id===CL.me.id);
 function students(){if(CL.me){if(CL.me.role==="student")return[{id:CL.me.id,name:CL.me.name}];return[...CL.roster.map(s=>({id:s.id,name:s.name})),{id:CL.me.id,name:"Just me (no student)"}];}
   let l=raw.get("students",null);if(!l||!l.length){l=[{id:"s1",name:"My student"}];raw.set("students",l);raw.set("cur","s1");
   try{Object.keys(localStorage).filter(k=>/^th:(done|board):/.test(k)).forEach(k=>{localStorage.setItem("th:s1:"+k.slice(3),localStorage.getItem(k));});}catch(e){}}return l;}
@@ -152,7 +155,7 @@ IC.review='<path d="M4 12a8 8 0 1 1 2.3 5.7"/><path d="M4 18v-6h6"/>';
 /* ---------- sidebar / footer ---------- */
 function header(active){
   applyRead();document.body.classList.add("has-side");
-  const l=students(),c=cur(),wd=weekDays(),wg=weekGoal();const role=CL.me?CL.me.role:"";
+  const l=students(),c=cur(),wd=weekDays(),wg=weekGoal();const role=CL.me?CL.me.role:"";const tv=tutorView();document.body.classList.toggle("tutor-view",tv);
   const hwDue=role==="student"?CL.cachedHomework(CL.me.id).filter(h=>h.status!=="done").length:0;
   const openMist=store.get("mistakes",[]).filter(m=>!m.fixed).length;
   const navBtn=(href,icn,label,key,extra="")=>`<a href="${href}" class="nv ${active===key?"on":""}" ${active===key?'aria-current="page"':""}>${ic(icn)}<span>${label}</span>${extra}</a>`;
@@ -164,6 +167,19 @@ function header(active){
     <a class="brand" href="index.html">${LOGO}<span><span class="t1">Veloce</span><span class="t2">GCSE &amp; A-level</span></span></a>
     <div class="head-search"><span class="sico">${ic("search")}</span><input id="hq" placeholder="Search topics" autocomplete="off" aria-label="Search topics"><kbd>Ctrl K</kbd><div class="results" id="hres" hidden></div></div>
     <nav aria-label="Main">
+      ${tv?`
+      ${navBtn("index.html","home","Teaching","home")}
+      ${navBtn("students.html","users","My students","students")}
+      ${teachingSomeone()?navBtn("review.html","review",esc(c.name.split(" ")[0])+"'s review","review",openMist?`<b class="nbadge" title="Mistakes to fix">${openMist}</b>`:""):""}
+      <div class="nv-group">Subjects</div>${subs}
+      <div class="nv-group">Teaching resources</div>
+      ${navBtn("exams.html","exam","Exams and papers","exams")}
+      ${navBtn("flashcards.html","cards","Flashcards","flash")}
+      ${navBtn("tools.html","tools","Whiteboard and tools","tools")}
+      <div class="nv-group">More</div>
+      ${navBtn("compare.html","swap","GCSE vs A-level","compare")}
+      ${navBtn("about.html","book","About this site","about")}
+`:`
       ${navBtn("index.html","home","Home","home")}
       ${navBtn("review.html","review","Review","review",openMist?`<b class="nbadge" title="Mistakes to fix">${openMist}</b>`:"")}
       <div class="nv-group">Subjects</div>${subs}
@@ -175,18 +191,19 @@ function header(active){
       ${navBtn("tools.html","tools","Session tools","tools")}
       ${role==="student"?navBtn("homework.html","exam","Homework","homework",hwDue?`<b class="nbadge" title="Homework to do">${hwDue}</b>`:""):navBtn("students.html","users",role==="tutor"?"My students":"Students","students")}
       ${navBtn("about.html","book","About this site","about")}
+`}
     </nav>
     <div class="side-foot">
-      <a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>
-      <div class="side-row">${role==="student"?`<span class="stu-sel me-name">${ic("users")}<span>${esc(CL.me.name)}</span></span>`:`<label class="stu-sel" title="${role==="tutor"?"Work you do now is saved to this student":"Current student"}">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label>`}<button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
-      <div class="acct">${CL.me?`<span>${role==="tutor"?"Tutor: ":""}<b>${esc(CL.me.name||CL.me.username||"")}</b> · <span id="syncState" class="muted">Saved</span></span><button class="more" id="signout">Sign out</button>`:CL.on?`<span class="muted">Progress saved in this browser only.</span><a class="more" href="login.html">Sign in</a>`:""}</div>
+      ${tv?`<span class="label teach-lbl">Teaching</span>`:`<a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>`}
+      <div class="side-row">${role==="student"?`<span class="stu-sel me-name">${ic("users")}<span>${esc(CL.me.name)}</span></span>`:`<label class="stu-sel" title="${tv?"Work you do now is saved to this student":"Current student"}">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label>`}<button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
+      <div class="acct">${CL.me?`<span>${role==="tutor"?"Tutor: ":""}<b>${esc(CL.me.name||CL.me.username||"")}</b> · <span id="syncState" class="muted">Saved</span></span><button class="more" id="signout">Sign out</button>`:`<span class="muted">${tv?"Tutor view":"Saved in this browser"}</span><span class="row2" style="gap:10px">${CL.on?`<a class="more" href="login.html">Sign in</a>`:""}<button class="more" id="tvSwitch">${tv?"Student view":"I'm a tutor"}</button></span>`}</div>
       ${role!=="student"?`<button class="lesson-btn" id="lessonOn" title="Hide the menus for teaching on a shared screen (L)">${ic("play")}<span>Lesson mode</span></button>`:""}
     </div>
   </header>
   <div class="top-bar"><a class="brand" href="index.html">${LOGO}<span><span class="t1">Veloce</span></span></a><button class="gear" id="msearch" aria-label="Search">${ic("search")}</button><button class="gear" id="gear2" aria-label="Reading settings">${ic("aa")}</button></div>
   <nav class="tab-bar" aria-label="Main">
-    <a href="index.html" class="${active==="home"?"on":""}">${ic("home")}<span>Home</span></a>
-    <a href="review.html" class="${active==="review"?"on":""}">${ic("review")}<span>Review</span></a>
+    <a href="index.html" class="${active==="home"?"on":""}">${ic("home")}<span>${tv?"Teaching":"Home"}</span></a>
+    ${tv?`<a href="students.html" class="${active==="students"?"on":""}">${ic("users")}<span>Students</span></a>`:`<a href="review.html" class="${active==="review"?"on":""}">${ic("review")}<span>Review</span></a>`}
     <button id="tbsub" class="${ORDER.includes(active)?"on":""}">${ic("book")}<span>Subjects</span></button>
     <a href="flashcards.html" class="${active==="flash"?"on":""}">${ic("cards")}<span>Cards</span></a>
     <button id="tbmore">${ic("menu")}<span>More</span></button>
@@ -195,6 +212,7 @@ function header(active){
     <p class="label">Colours</p><div class="theme-grid">${THEMES.map(([k,n,b,a])=>`<button class="theme-opt ${getTheme()===k?"on":""}" data-t="${k}"><span class="sw" style="background:linear-gradient(135deg,${b} 58%,${a} 58%)"></span>${n}</button>`).join("")}</div>
     ${[["size","Text size",[["","Standard"],["l","Large"],["xl","Larger"]]],["font","Font",[["","Atkinson Hyperlegible"],["lexend","Lexend"],["system","System font"]]],["space","Spacing",[["","Normal"],["wide","Wide"]]]].map(([k,lab,o])=>`<p class="label">${lab}</p><div class="seg" data-k="${k}">${o.map(([v,n])=>`<button data-v="${v}" class="${(readPrefs()[k]||"")===v?"on":""}">${n}</button>`).join("")}</div>`).join("")}
     <p class="muted small">Saved on this device. Atkinson Hyperlegible and Lexend are designed for easy reading; wide spacing can help with dyslexia.</p></div></div>`);
+  if($("#tvSwitch"))$("#tvSwitch").onclick=()=>{raw.set("tutorView",!tv);location.href=tv?"index.html":"index.html";};
   if($("#signout"))$("#signout").onclick=async()=>{if(!confirm("Sign out? Your work is saved to your account."))return;await CL.signOut();location.href="index.html";};
   const lessonSet=v=>{document.body.classList.toggle("lesson-mode",v);try{sessionStorage.setItem("veloce:lesson",v?"1":"")}catch(e){}};
   if(!$("#lessonOff"))document.body.insertAdjacentHTML("beforeend",`<button class="lesson-off" id="lessonOff">Exit lesson mode</button>`);
@@ -224,6 +242,7 @@ function courseStats(s,l){
   return {att:lg.length,avg,seen,due,lad,total:ts.length,done:ts.filter(t=>isDone(s,l,t.id)).length};}
 const defaultCourses=()=>ORDER.filter(k=>S[k]).map(s=>({s,l:store.get("homeLevel","gcse")}));
 function home(){
+  if(tutorView()&&window.TUTOR&&TUTOR.home){header("home");TUTOR.home();return;}
   header("home");const c=cur();
   const last=store.get("lastTopic",null);
   const lastT=last&&S[last.s]&&findTopic(last.s,last.l,last.t);
@@ -237,9 +256,10 @@ function home(){
   const mist=store.get("mistakes",[]).filter(m=>!m.fixed).length;
   const rev=window.LEARN?LEARN.nextReviews():{due:[],weak:[]};
   const wkMsg=wd>=wg?"Weekly goal reached. Anything more is a bonus.":wd?`${wg-wd} more day${wg-wd>1?"s":""} to reach this week's goal.`:"A short session today starts this week's goal.";
-  const rows=courses.filter(x=>S[x.s]&&S[x.s].levels[x.l]).map(({s,l})=>{const k=courseStats(s,l),bd=getBoard(s,l),b=S[s].levels[l].boards.find(x=>x.id===bd);
+  const prof=store.get("profile",null);const focus=((prof&&prof.focus)||[]).map(f=>({...f,T:findTopic(f.s,f.l,f.t)})).filter(f=>f.T&&S[f.s]);
+  const rows=courses.filter(x=>S[x.s]&&S[x.s].levels[x.l]).map(({s,l})=>{const k=courseStats(s,l),bd=getBoard(s,l),b=S[s].levels[l].boards.find(x=>x.id===bd);const pc0=prof&&(prof.courses||[]).find(x=>x.s===s&&x.l===l);
     const pc=k.avg==null?"":k.avg>=70?"good":k.avg>=40?"mid":"low";
-    return `<a class="course-row" href="${url(s,l)}" style="--c:var(--${s})"><span class="cr-sub">${S[s].icon}<span><b>${S[s].name}</b><small>${LEVELS[l]} · ${b?esc(b.short||b.name):"All boards"}</small></span></span>
+    return `<a class="course-row" href="${url(s,l)}" style="--c:var(--${s})"><span class="cr-sub">${S[s].icon}<span><b>${S[s].name}</b><small>${LEVELS[l]} · ${b?esc(b.short||b.name):"All boards"}${pc0&&pc0.tier?` · ${pc0.tier==="h"?"Higher":"Foundation"}`:""}${pc0&&pc0.target?` · aiming for ${esc(pc0.target)}`:""}</small></span></span>
       <span class="cr-lad"><em class="lbl">Mastery</em>${window.LEARN?LEARN.ladder(s,l).html:""}<small>${k.lad[4]} of ${k.total} mastered</small></span>
       <span class="cr-num"><em class="lbl">Recent accuracy</em>${k.avg==null?`<span class="tilde">Not started</span>`:`<span class="score ${pc}">${k.avg}%</span><small class="muted">${k.att} answers</small>`}</span>
       <span class="cr-num hide-sm"><span>${k.due?`<b>${k.due}</b> cards due`:`<span class="muted">${k.seen} cards seen</span>`}</span></span><span class="chev">${ic("chev")}</span></a>`;}).join("");
@@ -262,6 +282,8 @@ function home(){
         <div class="week-row"><span class="label">This week</span><div class="week">${week}</div><small class="muted">${wd} of ${wg} days</small></div>
       </aside>
     </section>
+    ${prof&&(prof.goal||focus.length)?`<section class="sec from-tutor"><div class="tutor-note">${prof.goal?`<span class="hand">Your goal</span><p class="m0">${esc(prof.goal)}</p>`:""}
+      ${focus.length?`<p class="${prof.goal?"":"m0"}" style="margin-top:${prof.goal?"14px":"0"}"><b>Your tutor wants you to work on:</b> ${focus.map(f=>`<a href="${url(f.s,f.l,f.t)}">${esc(f.T.t)}</a>`).join(", ")}.</p>`:""}</div></section>`:""}
     <section class="sec"><div class="sec-head"><h2>Your courses</h2><button class="more" id="manage">Manage courses →</button></div>
       <div class="card flush course-table"><div class="course-row head"><span>Course</span><span>Mastery</span><span>Recent accuracy</span><span class="hide-sm">Flashcards</span><span></span></div>
       ${rows||`<p class="empty">No courses yet. Use <b>Manage courses</b> to add some.</p>`}</div></section>
@@ -329,6 +351,7 @@ function subject(){
       return `${gh}<div class="unit"><h2>${esc(u.name)} <span class="count">${ts.length} topic${ts.length>1?"s":""}</span></h2><div class="grid topics">${cards}</div></div>`;}).join("")+(lastGrp!==null?"</div>":"")||`<p class="empty">No topics match these filters.</p>`;
     $("#bar").style.width=total?(100*done/total)+"%":"0";$("#barlab").textContent=`${done} of ${total} shown topics taught for ${cur().name}`;};
   $$(".board-tabs button").forEach(x=>x.onclick=()=>{board=x.dataset.b;setBoard(s,l,board);$$(".board-tabs button").forEach(y=>y.classList.toggle("on",y===x));render();});
+  if($("#grade")){const tr=store.get(`tier:${s}:${l}`,"");if(tr)$("#grade").value=tr;}
   ["#filter","#show","#grade"].forEach(id=>{const e=$(id);if(e)e.oninput=e.onchange=render;});render();
 }
 
@@ -352,6 +375,11 @@ function topic(){
       <div class="rag-pick"><span class="small">${esc(cur().name)}'s confidence:</span>${[["r","Not yet"],["a","Getting there"],["g","Confident"]].map(([k,lab])=>`<button data-c="${k}" class="rag-btn ${k} ${conf(s,l,id)===k?"on":""}">${lab}</button>`).join("")}</div>
     </div>
   </div></div>
+  ${tutorView()?(()=>{const who=cur(),me=teachingSomeone(),p=me&&window.PROFILE?PROFILE.shared(who.id):null,cc=p&&PROFILE.courseOf(p,s,l);
+    const bits=cc?[cc.tier==="h"?"Higher":cc.tier==="f"?"Foundation":"",cc.current?"working at "+cc.current:"",cc.target?"target "+cc.target:""].filter(Boolean).join(", "):"";
+    return `<div class="teach-bar no-print"><div class="wrap">${me?`<span>Teaching <b>${esc(who.name)}</b>${bits?` · ${esc(bits)}`:""}. Answers, ticks and notes save to their record.</span>`:`<span>Not teaching anyone: <a href="index.html">pick a student</a> to save to their record.</span>`}
+      <span class="row2" style="gap:10px">${me&&CL.me?`<button class="btn ghost small" id="setHw">Set as homework</button>`:""}<button class="btn ghost small" id="lessonOn2">Lesson mode (L)</button></span></div>
+      ${me&&CL.me?`<form class="wrap hw-quick" id="hwq" hidden><label>Task<select class="sel" name="k">${Object.entries(HW.KINDS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("")}</select></label><label>How many<input name="n" type="number" min="1" max="200" value="10"></label><label>Due<input name="due" type="date"></label><button class="btn small">Set for ${esc(who.name.split(" ")[0])}</button><span class="form-msg" id="hwqm"></span></form>`:""}</div>`;})():""}
   <div class="wrap topic-layout">
     <main>
       <div class="tabbar no-print">${tabs.map(([k,lab])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${lab}</button>`).join("")}</div>
@@ -380,6 +408,11 @@ function topic(){
     </main>
     <aside class="side"><div class="block"><h3>${sub.name} ${LEVELS[l]}</h3><ol>${side}</ol></div></aside>
   </div>`;
+  if($("#lessonOn2"))$("#lessonOn2").onclick=()=>$("#lessonOn")?$("#lessonOn").click():0;
+  if($("#setHw")){const f=$("#hwq");const kind=()=>{const K=HW.KINDS[f.k.value];f.n.parentElement.style.display=K.needN?"":"none";if(K.needN)f.n.value=K.def;};f.k.onchange=kind;kind();
+    $("#setHw").onclick=()=>{f.hidden=!f.hidden;};
+    f.onsubmit=async e=>{e.preventDefault();const m=$("#hwqm");const K=HW.KINDS[f.k.value];m.textContent="Saving…";m.className="form-msg";
+      try{await CL.setHomework({student_id:cur().id,title:t.t,note:"",items:[{kind:f.k.value,s,l,t:id,...(K.needN?{n:Math.max(1,+f.n.value||1)}:{})}],due:f.due.value||null});m.textContent="Set.";m.className="form-msg good";}catch(err){m.textContent=err.message;m.className="form-msg bad";}};}
   const btn=$("#done");const paint=()=>{const d=isDone(s,l,id);btn.textContent=d?"✓ Taught":"Mark as taught";btn.className="btn "+(d?"light":"coral");};
   btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();const li=$(".side li.cur");li&&li.classList.toggle("done",isDone(s,l,id));};paint();
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
@@ -411,5 +444,5 @@ function topic(){
   show(tab);
 }
 
-window.TH={recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
+window.TH={tutorView,teachingSomeone,recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
 })();

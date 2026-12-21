@@ -151,9 +151,11 @@ create table if not exists public.tutor_notes (
   tutor_id   uuid not null references public.profiles(id) on delete cascade,
   student_id uuid not null references public.profiles(id) on delete cascade,
   body       text not null default '',
+  answers    jsonb not null default '{}',   -- private answers to the "About this student" questions
   updated_at timestamptz not null default now(),
   primary key (tutor_id, student_id)
 );
+alter table public.tutor_notes add column if not exists answers jsonb not null default '{}';
 alter table public.tutor_notes enable row level security;
 drop policy if exists "tutor only" on public.tutor_notes;
 create policy "tutor only" on public.tutor_notes for all

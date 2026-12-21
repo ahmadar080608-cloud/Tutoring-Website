@@ -27,12 +27,14 @@ function render(){const list=students(),c=cur();
 `;
   if(CL.me&&CL.me.role==="tutor"){TUTOR.render(()=>dash);return;}
   $("#app").innerHTML=`
-  <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / Students</div><h1>Students</h1><p>Each student has their own progress, confidence ratings, flashcard schedule, lesson notes and exam results.</p></div></div>
+  <div class="page-head"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / ${TH.tutorView()?"My students":"Students"}</div><h1>${TH.tutorView()?"My students":"Students"}</h1><p>${TH.tutorView()?"Pick a student, fill in their profile, and see how they're getting on.":"Each student has their own progress, confidence ratings, flashcard schedule, lesson notes and exam results."}</p></div></div>
   <div class="wrap" style="padding-top:20px">
     <div class="block"><div class="row-between"><h2>Your students</h2><div><button class="btn coral small" id="add">+ Add student</button> <label class="btn ghost small">Import<input type="file" id="imp" accept=".json" hidden></label></div></div>
       <div class="stu-list">${list.map(s=>`<div class="stu ${s.id===c.id?"on":""}"><button data-pick="${s.id}" class="stu-name">${esc(s.name)}${s.id===c.id?" <span class='badge g'>current</span>":""}</button><span><button class="btn ghost small" data-ren="${s.id}">Rename</button> <button class="btn ghost small" data-exp="${s.id}">Export</button> ${list.length>1?`<button class="btn ghost small" data-del="${s.id}">Delete</button>`:""}</span></div>`).join("")}</div>
       <p class="muted small">Data is stored in this browser only. Export a student to back them up, or import the file on another device.${CL.on?` Or <a href="login.html?as=tutor">sign in as a tutor</a> to give each student their own login and keep everything synced.`:""}</p></div>
+${TH.tutorView()&&window.PROFILE?`<div class="block" id="about"><h2>About ${esc(c.name)}</h2><div id="aboutBox"></div></div>`:""}
 ${dash}  </div>`;
+  if($("#aboutBox")){PROFILE.form($("#aboutBox"),c.id,c.name);if(location.hash==="#about")setTimeout(()=>$("#about").scrollIntoView(),50);}
   $("#add").onclick=()=>{const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);location.reload();}};
   $$("[data-pick]").forEach(b=>b.onclick=()=>{raw.set("cur",b.dataset.pick);location.reload();});
   $$("[data-ren]").forEach(b=>b.onclick=()=>{const l=students();const s=l.find(x=>x.id===b.dataset.ren);const n=prompt("New name?",s.name);if(n&&n.trim()){s.name=n.trim();raw.set("students",l);location.reload();}});

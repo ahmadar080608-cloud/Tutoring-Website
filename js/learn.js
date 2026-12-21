@@ -94,11 +94,17 @@
     return out;
   }
   function doNowItems(filterS) {
-    const tops = touchedTopics(filterS); if (!tops.length) return [];
+    const tops = touchedTopics(filterS);
+    // Topics the tutor asked them to focus on come up even if they haven't touched them yet.
+    const prof = store.get("profile", null), focus = ((prof && prof.focus) || []).filter(f => S[f.s] && (!filterS || f.s === filterS));
+    const fts = focus.map(f => { const t = TH.findTopic(f.s, f.l, f.t); return t && (tops.find(y => y.s === f.s && y.l === f.l && y.t.id === f.t) || { s: f.s, l: f.l, t, m: 0, last: 0 }); }).filter(Boolean);
+    fts.forEach(x => { if (!tops.includes(x)) tops.push(x); });
+    if (!tops.length) return [];
     const now = Date.now(), wk = 7 * 864e5, lastT = store.get("lastTopic", null);
     const recent = tops.filter(x => now - x.last < wk), older = tops.filter(x => now - x.last >= wk).sort((a, b) => a.m - b.m || a.last - b.last);
     const plan = [];
     if (lastT) { const x = tops.find(y => y.s === lastT.s && y.l === lastT.l && y.t.id === lastT.t); if (x) plan.push(x, x); }
+    shuffle(fts.slice()).slice(0, 2).forEach(x => plan.push(x));
     shuffle(recent).slice(0, 3).forEach(x => plan.push(x));
     older.slice(0, 3).forEach(x => plan.push(x));
     while (plan.length < 8) plan.push(tops[Math.floor(Math.random() * tops.length)]);

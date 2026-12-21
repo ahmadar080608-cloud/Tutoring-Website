@@ -171,7 +171,20 @@ async function deleteHomework(id){ const c = await client(); const { error } = a
 const handIn = (id, result) => rpc("hand_in", { hid: id, res: result });
 
 /* ---------- tutor notes ---------- */
-async function getNote(sid){ const c = await client(); const { data, error } = await c.from("tutor_notes").select("body,updated_at").eq("student_id", sid).maybeSingle(); if (error) throw error; return data; }
+async function getNote(sid){ const c = await client(); const { data, error } = await c.from("tutor_notes").select("body,answers,updated_at").eq("student_id", sid).maybeSingle(); if (error) throw error; return data; }
+async function saveAnswers(sid, answers){ const c = await client(); const { error } = await c.from("tutor_notes").upsert({ tutor_id: me.id, student_id: sid, answers, updated_at: new Date().toISOString() }); if (error) throw error; }
+/* Tutor overview: every student's shared profile, last topic and when they last did anything. */
+async function overview(){
+  const c = await client(); const ids = roster.map(s => s.id); if (!ids.length) return {};
+  const [a, b] = await Promise.all([
+    c.from("kv").select("student_id,k,v,updated_at").in("student_id", ids).in("k", ["profile", "lastTopic", "examDate"]),
+    c.from("kv").select("student_id,updated_at").in("student_id", ids).in("k", ["log", "sr", "act"])]);
+  if (a.error) throw a.error; if (b.error) throw b.error;
+  const out = {}; ids.forEach(id => out[id] = { last: 0 });
+  a.data.forEach(r => { out[r.student_id][r.k] = r.v; });
+  b.data.forEach(r => { const t = new Date(r.updated_at).getTime(); if (t > out[r.student_id].last) out[r.student_id].last = t; });
+  LS.set("veloce:overview", out); return out;
+}
 async function saveNote(sid, body){ const c = await client(); const { error } = await c.from("tutor_notes").upsert({ tutor_id: me.id, student_id: sid, body, updated_at: new Date().toISOString() }); if (error) throw error; }
 
 /* ---------- start-up: check the session, refresh this student's data ---------- */
@@ -185,7 +198,8 @@ async function start(){
     await flush();
     if (me.role === "tutor") await loadRoster(c);
     const sid = me.role === "student" ? me.id : (curId() || me.id);
-    const changed = await pull(sid);
+    let changed = await pull(sid);
+    if (me.role === "tutor" && sid !== me.id) changed = (await pull(me.id)) || changed;   // the tutor's own settings, e.g. their extra questions
     const guard = "veloce:pulled:" + location.pathname + location.search;
     if (changed && !sessionStorage.getItem(guard)){ sessionStorage.setItem(guard, "1"); location.reload(); return; }
     sessionStorage.removeItem(guard);
@@ -197,7 +211,8 @@ async function start(){
 window.CLOUD = { on, get me(){ return me; }, get roster(){ return roster; }, inScope, queue, flush, pull, start,
   signIn, signInStudent, signUpTutor, signOut, resetTutorPassword, setOwnPassword,
   createStudent, renameStudent, setStudentPassword, deleteStudent, loadRoster,
-  homework, setHomework, updateHomework, deleteHomework, handIn, getNote, saveNote,
+  homework, setHomework, updateHomework, deleteHomework, handIn, getNote, saveNote, saveAnswers, overview,
+  cachedOverview: () => LS.get("veloce:overview", {}),
   cachedHomework: sid => LS.get("veloce:hw:" + sid, []), studentDomain: CONFIG.studentDomain, client };
 if (on && me) addEventListener("load", () => setTimeout(start, 0));
 })();
