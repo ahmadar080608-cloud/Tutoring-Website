@@ -8,7 +8,7 @@
 (function(){
 const CONFIG = Object.assign({
   url: "https://rqnlczcfxrcuvvezunyt.supabase.co",
-  key: "sb_publishable_Nk1TCEijEYFGBjaePE9lKg_e8j_46Lw",   // PASTE the publishable (or anon) key between these quotes
+  key: "sb_publishable_Nk1TCEijEYFGBjaePE9lKg_e8j_46Lw",   // publishable key: public by design
   studentDomain: "students.veloce.invalid"   // students' logins are username@this; ".invalid" can never receive mail
 }, window.VELOCE_CONFIG || {});
 const SB = CONFIG.lib || "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
