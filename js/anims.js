@@ -175,7 +175,7 @@ o.redraw=()=>{clear(o);const {mu,s}=v;const lo=Math.min(v.lo,v.hi),hi=Math.max(v
 /* ---------------- PHYSICS / MECHANICS ---------------- */
 A.projectile={title:"Projectile motion",help:"Choose a launch speed and angle, then fire. Horizontal velocity stays constant; vertical velocity changes because of gravity.",
 init(el){const o=canvas(el,320);const v=controls(el,[{id:"u",label:"Launch speed",min:5,max:30,step:1,value:20,unit:" m/s"},{id:"th",label:"Angle",min:5,max:85,step:1,value:45,unit:"°"},{id:"g",label:"g",min:1.6,max:20,step:.1,value:9.8,unit:" m/s²"}],()=>{t=0;run=false;o.redraw();});const r=readout(el);
-let t=0,run=false,trails=[];buttons(el,[["🚀 Launch",()=>{t=0;run=true;}, "coral"],["Clear trails",()=>{trails=[];o.redraw();}]]);
+let t=0,run=false,trails=[];buttons(el,[["Launch",()=>{t=0;run=true;}, "coral"],["Clear trails",()=>{trails=[];o.redraw();}]]);
 const calc=()=>{const th=v.th*Math.PI/180,ux=v.u*Math.cos(th),uy=v.u*Math.sin(th);const T=2*uy/v.g;return{ux,uy,T,R:ux*T,Hm:uy*uy/(2*v.g)};};
 o.redraw=()=>{clear(o);const k=calc();const xm=Math.max(95,k.R*1.08),ym=Math.max(48,k.Hm*1.15);const P=plot(o,0,xm,0,ym,34);P.axes("x / m","y / m");
  const ctx=o.ctx;trails.forEach(tr=>{ctx.strokeStyle=C.g3;ctx.lineWidth=1.5;ctx.beginPath();tr.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.stroke();});

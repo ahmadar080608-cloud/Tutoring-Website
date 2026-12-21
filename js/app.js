@@ -167,6 +167,7 @@ function header(active){
       ${navBtn("compare.html","swap","GCSE vs A-level","compare")}
       ${navBtn("tools.html","tools","Session tools","tools")}
       ${navBtn("students.html","users","Students","students")}
+      ${navBtn("about.html","book","About this site","about")}
     </nav>
     <div class="side-foot">
       <a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>
@@ -195,7 +196,7 @@ function header(active){
   const focusSearch=()=>{if(innerWidth<=900)document.body.classList.add("nav-open");$("#hq").focus();};
   $("#msearch").onclick=e=>{e.stopPropagation();focusSearch();};
   document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();focusSearch();}if(e.key==="Escape"){thm.hidden=true;document.body.classList.remove("nav-open");}});
-  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>Tutoring Hub · GCSE &amp; A-level Maths, Chemistry, Biology and Physics, organised by exam board.</span><span class="muted">Progress is saved in this browser for each student. Back it up from <a href="students.html">Students → Export</a>.</span></div></footer>`);
+  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>I made this for the students I tutor. Science topics follow Access Tuition's lists; maths follows the old Maths Genie numbering. <a href="about.html">About this site</a>.</span><span class="muted">Progress is saved in this browser, one record per student. Back it up from <a href="students.html">Students</a>, then Export. Last updated December 2026.</span></div></footer>`);
 }
 
 /* ---------- HOME ---------- */
@@ -227,15 +228,15 @@ function home(){
       <span class="cr-lad"><em class="lbl">Mastery</em>${window.LEARN?LEARN.ladder(s,l).html:""}<small>${k.lad[4]} of ${k.total} mastered</small></span>
       <span class="cr-num"><em class="lbl">Recent accuracy</em>${k.avg==null?`<span class="tilde">Not started</span>`:`<span class="score ${pc}">${k.avg}%</span><small class="muted">${k.att} answers</small>`}</span>
       <span class="cr-num hide-sm"><span>${k.due?`<b>${k.due}</b> cards due`:`<span class="muted">${k.seen} cards seen</span>`}</span></span><span class="chev">${ic("chev")}</span></a>`;}).join("");
-  const subjCards=ORDER.filter(k=>S[k]).map((k,i)=>`<div class="card subj-card ${i===0?"wide":""}" style="--c:var(--${k})">${S[k].icon}<div><h3>${S[k].name}</h3><p>${esc(S[k].blurb)}</p><div class="levels">${Object.keys(S[k].levels).map(l=>`<a class="btn ${l==="gcse"?"":"ghost"} small" href="${url(k,l)}">${LEVELS[l]}</a>`).join("")}</div></div></div>`).join("");
+  const subjCards=ORDER.filter(k=>S[k]).map(k=>`<li style="--c:var(--${k})"><i class="dot-s"></i><b>${S[k].name}</b>${Object.keys(S[k].levels).map(l=>`<a href="${url(k,l)}">${LEVELS[l]}</a>`).join(`<span class="muted">·</span>`)}</li>`).join("");
   $("#app").innerHTML=`
   <div class="wrap home">
     <section class="hero">
       <div class="hero-main">
         <p class="eyebrow-t">${greet}, ${esc(c.name)}</p>
-        <h1>${lastT?`Pick up <em>${esc(lastT.t)}</em> where you left off.`:"Start with one topic. Ten focused minutes is enough."}</h1>
+        <h1>${lastT?`Pick up <em class="pen-u">${esc(lastT.t)}</em> where you left off.`:`What are we <span class="pen-u">working on</span> today?`}</h1>
         <p class="lede">${wkMsg}${dte!=null&&dte>=0?` <b>${dte} days</b> until your exam.`:""}</p>
-        <div class="hero-act">${lastT?`<a class="btn big" href="${url(last.s,last.l,last.t)}">Continue: ${esc(lastT.t)}</a>`:`<a class="btn big" href="${url(ORDER[0],"gcse")}">Choose a topic</a>`}${next?`<a class="btn ghost" href="${url(last.s,last.l,next.id)}">Next: ${esc(next.t)}</a>`:""}</div>
+        <div class="hero-act">${lastT?`<a class="btn big" href="${url(last.s,last.l,last.t)}">Continue: ${esc(lastT.t)}</a>`:`<a class="btn big" href="${url(ORDER[0],"gcse")}">Open GCSE Maths</a><a class="btn ghost" href="#subjects">Pick another subject</a>`}${next?`<a class="btn ghost" href="${url(last.s,last.l,next.id)}">Next: ${esc(next.t)}</a>`:""}</div>
       </div>
       <aside class="today card">
         <div class="row-between"><span class="label">Today</span><a class="more" href="review.html?tab=plan">Plan →</a></div>
@@ -252,9 +253,9 @@ function home(){
     <div class="modal-bg" id="mdlg" hidden><div class="modal"><div class="row-between"><h2 class="m0">Manage courses</h2><button class="gear" id="mx" aria-label="Close">✕</button></div><p class="muted small">Pick what ${esc(c.name)} studies and the exam board for each. Topics are then grouped the way that board's specification does it.</p>
       ${ORDER.filter(k=>S[k]).map(s=>Object.keys(S[s].levels).map(l=>{const on=courses.some(x=>x.s===s&&x.l===l),bd=getBoard(s,l);return `<div class="mrow"><label class="chk"><input type="checkbox" data-c="${s}:${l}" ${on?"checked":""}> ${S[s].name} ${LEVELS[l]}</label><select class="sel" data-b="${s}:${l}"><option value="all">All boards</option>${S[s].levels[l].boards.map(b=>`<option value="${b.id}" ${b.id===bd?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`;}).join("")).join("")}
       <div class="row-center"><button class="btn" id="msave">Save</button></div></div></div>
-    <section class="sec"><div class="sec-head"><h2>Subjects</h2></div><div class="subj-grid">${subjCards}</div></section>
-    <section class="sec method"><div class="method-txt"><h2>How to use this site</h2><p class="lede">Rereading notes feels productive but fades fast. What lasts is pulling ideas out of your memory, spread over days, and fixing what you get wrong.</p></div>
-      <ol class="method-steps"><li><b>Learn it</b> — short lesson, worked example step by step, then two quick checks.</li><li><b>Test it</b> — practise questions and say how sure you are before checking.</li><li><b>Space it</b> — come back for Do Now and flashcards over the next days and weeks.</li><li><b>Fix it</b> — clear your mistake log; a topic counts as mastered after you get it right on two different days.</li></ol></section>
+    <section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${subjCards}</ul></section>
+    <section class="sec method"><div class="cols"><div class="method-txt"><h2>How I'd use this site</h2><p class="lede">When I revised, rereading my notes felt like work but most of it was gone a week later. What actually stuck was testing myself, coming back a few days later, and going over what I got wrong.</p></div>
+      <ol class="method-steps"><li><b>Do the lesson.</b> It takes about 20 minutes and ends with a few questions.</li><li><b>Answer questions before you feel ready.</b> Say how sure you are first, so you find the things you only think you know.</li><li><b>Come back in a few days.</b> Do Now and the flashcards bring old topics back for you.</li><li><b>Clear your mistake log.</b> A topic only counts as mastered once you've got it right on two different days.</li></ol></div></section>
   </div>`;
   const dlg=$("#mdlg");$("#manage").onclick=()=>dlg.hidden=false;$("#mx").onclick=()=>dlg.hidden=true;dlg.onclick=e=>{if(e.target===dlg)dlg.hidden=true;};
   $("#msave").onclick=()=>{const sel=$$("[data-c]").filter(x=>x.checked).map(x=>{const [s,l]=x.dataset.c.split(":");return {s,l};});store.set("courses",sel);$$("[data-b]").forEach(x=>{const [s,l]=x.dataset.b.split(":");setBoard(s,l,x.value);});location.reload();};
@@ -277,17 +278,9 @@ function subject(){
     <div class="crumbs top"><a href="index.html">Home</a> / ${sub.name} / ${LEVELS[l]}</div>
     <div class="subject-hub" style="--c:var(--${s})">
       <div class="hub-title">${sub.icon}<div><span class="label">${LEVELS[l]}</span><h1>${sub.name}</h1></div><div class="tabs lvl-tabs">${Object.keys(sub.levels).map(k=>`<a class="${k===l?"on":""}" href="${url(s,k)}">${LEVELS[k]}</a>`).join("")}</div></div>
-      <span class="label choose">Choose your exam board</span>
+      <span class="label choose">Exam board</span>
       <div class="board-tabs"><button data-b="all" class="${board==="all"?"on":""}">All boards</button>${lv.boards.map(b=>`<button data-b="${b.id}" class="${b.id===board?"on":""}" title="${esc(b.name)}">${esc(b.short||b.name)}</button>`).join("")}</div>
-      <span class="label choose" id="reslab"></span>
-      <div class="grid tiles">
-        <a class="tile" href="#units">${ic("notes","t-ic")}<span><b>Revision Notes</b><small>Every topic, with worked examples</small></span>${ic("chev","end")}</a>
-        <a class="tile" href="exams.html?mode=topic&s=${s}&l=${l}">${ic("q","t-ic")}<span><b>Exam Questions</b><small>Topic questions by difficulty</small></span>${ic("chev","end")}</a>
-        <a class="tile" href="flashcards.html?s=${s}&l=${l}">${ic("cards","t-ic")}<span><b>Flashcards</b><small>Spaced repetition</small></span>${ic("chev","end")}</a>
-        <a class="tile" href="exams.html?mode=mini&s=${s}&l=${l}">${ic("target","t-ic")}<span><b>Target Test</b><small>10-question mini test</small></span>${ic("chev","end")}</a>
-        <a class="tile" href="exams.html?mode=full&s=${s}&l=${l}">${ic("clock","t-ic")}<span><b>Mock Exams</b><small>Timed full paper</small></span>${ic("chev","end")}</a>
-        <a class="tile" href="compare.html#${s}">${ic("swap","t-ic")}<span><b>GCSE vs A-level</b><small>How the topics link up</small></span>${ic("chev","end")}</a>
-      </div>
+      <p class="also"><span>Also for ${sub.name} ${LEVELS[l]}:</span><a href="exams.html?mode=topic&s=${s}&l=${l}">Questions by topic</a><a href="exams.html?mode=mini&s=${s}&l=${l}">A 10-question test</a><a href="exams.html?mode=full&s=${s}&l=${l}">A full timed paper</a><a href="flashcards.html?s=${s}&l=${l}">Flashcards</a><a href="compare.html#${s}">How it links to ${l==="gcse"?"A-level":"GCSE"}</a></p>
     </div>
     <div class="toolbar">
       ${hasGrades?`<select id="grade" class="sel" aria-label="Grade"><option value="">All grades</option><option value="f">Foundation (grades 1–5)</option><option value="h">Higher (grades 4–9)</option><option value="7">Grade 7+ topics</option></select>`:""}
@@ -299,7 +292,7 @@ function subject(){
   </div>`;
   const qCount={};topicsFor(s,l).forEach(t=>qCount[t.id]=questionsFor(s,l,t.id,{gen:1}).length);
   const render=()=>{const f=$("#filter").value.trim().toLowerCase(),show=$("#show").value,gr=$("#grade")?$("#grade").value:"";const b=lv.boards.find(x=>x.id===board);
-    $("#reslab").textContent=(b?(b.short||b.name):"All boards")+" resources";
+    
     $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.</p>`;
     let total=0,done=0;
     let lastGrp=null;const seenT=new Set();
@@ -359,7 +352,7 @@ function topic(){
         ${t.ex?(()=>{const st=t.ex.split("\n").filter(x=>x.trim());return `<div class="block example"><div class="row-between"><h2>Worked example</h2>${st.length>1?`<button class="btn small ghost no-print" data-step>Show next step</button>`:""}</div><p class="muted small no-print" style="margin:.2em 0 .6em">Before each reveal, try to say what the next step will be.</p><ol class="steps mono">${st.map((x,i)=>`<li ${i>1?"hidden":""}>${fmt(x)}</li>`).join("")}</ol></div>`;})():""}
         ${t.x?`<div class="block explain no-print" id="explain"><h2>Explain it back</h2><p class="muted small" style="margin:.2em 0 .6em">In your own words, explain the big idea of this topic as if teaching a friend. Then compare with the notes. Spotting what you left out is where the learning happens.</p><textarea id="exta" class="notes" rows="4" placeholder="Type your explanation…"></textarea><div class="row2"><button class="btn small" id="exgo">Compare with the notes</button></div><div id="excmp" class="rc-a" hidden>${t.x.split("\n").map(x=>`<p>${fmt(x)}</p>`).join("")}</div></div>`:""}
         ${revisionCards(s,l,id)}
-        ${t.mis?`<div class="block"><h2>Common mistakes</h2><ul class="points">${t.mis.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
+        ${t.mis?`<div class="block mist-block"><h2>Mistakes I see a lot</h2><ul class="points">${t.mis.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${bnotes.length?`<div class="block"><h2>Exam board notes</h2><ul class="points">${bnotes.map(([k,v])=>`<li><b>${esc((lv.boards.find(b=>b.id===k)||{short:k}).short)}:</b> ${fmt(v)}</li>`).join("")}</ul></div>`:""}
         ${an.length?`<div class="block cta no-print"><b>See it move:</b> ${an.length} interactive animation${an.length>1?"s":""} for this topic. <button class="btn coral" data-go="animate">Open animations ▶</button></div>`:""}
         <div class="block cta no-print"><b>Ready to test it?</b> <button class="btn" data-go="practise">Practise questions</button> <a class="btn ghost" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">Mini test on this topic</a> <button class="btn ghost" onclick="print()">Print notes</button></div>

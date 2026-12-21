@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("th-theme"),r=JSON.parse(localStorage.getItem("th-read")||"{}"),d=document.documentElement;d.dataset.theme=/^(paper|night|sepia|contrast)$/.test(t)?t:(matchMedia("(prefers-color-scheme: dark)").matches&&t==="system"?"night":"paper");if(r.size)d.dataset.size=r.size;if(r.font)d.dataset.font=r.font;if(r.space)d.dataset.space=r.space}catch(e){document.documentElement.dataset.theme="paper"}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About this site · Tutoring Hub</title>
+<meta name="description" content="Who made this GCSE and A-level Maths, Chemistry, Biology and Physics site, where the topic orders come from, and what each exam board gets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="author" href="humans.txt">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=12">
+</head><body>
+<div id="app"></div>
+<script src="js/data/boards.js?v=12"></script>
+<script src="js/data/maths.js?v=12"></script>
+<script src="js/data/chemistry.js?v=12"></script>
+<script src="js/data/biology.js?v=12"></script>
+<script src="js/data/physics.js?v=12"></script>
+<script src="js/data/notes-maths.js?v=12"></script>
+<script src="js/data/notes-chemistry.js?v=12"></script>
+<script src="js/data/notes-biology.js?v=12"></script>
+<script src="js/data/notes-physics.js?v=12"></script>
+<script src="js/data/notes-merge.js?v=12"></script>
+<script src="js/data/my-cards.js?v=12"></script>
+<script src="js/data/layouts.js?v=12"></script>
+<script src="js/anims.js?v=12"></script>
+<script src="js/anims-maths1.js?v=12"></script>
+<script src="js/anims-maths2.js?v=12"></script>
+<script src="js/anims-maths3.js?v=12"></script>
+<script src="js/anims-chem.js?v=12"></script>
+<script src="js/anims-bio.js?v=12"></script>
+<script src="js/anims-phys.js?v=12"></script>
+<script src="js/data/sci-anims.js?v=12"></script>
+<script src="js/q-maths.js?v=12"></script>
+<script src="js/q-science.js?v=12"></script>
+<script src="js/q-science2.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/learn.js?v=12"></script>
+<script>TH.header("about");document.getElementById("app").innerHTML=`
+<div class="wrap about">
+<div class="crumbs top"><a href="index.html">Home</a> / About this site</div>
+<h1>About <span class="pen-u">this site</span></h1>
+<p class="lede">I tutor GCSE and A-level Maths, Chemistry, Biology and Physics. I built this site so my students and I have everything for a session in one place: the topics in the order their exam board teaches them, a lesson and notes for each, animations, questions with mark schemes, flashcards and practice papers.</p>
+<p>It started because I kept opening the same five tabs in every lesson. Now when a student says "we did moles in class today", I can open moles, teach it, set five questions and see next week whether it stuck.</p>
+
+<h2>Where the content comes from</h2>
+<ul class="points">
+<li>The science topic order follows Access Tuition's topic lists: Paper 1 and Paper 2 at GCSE, Year 12 and Year 13 at A-level, and Physical, Inorganic and Organic for AQA A-level Chemistry.</li>
+<li>The maths follows the numbering from the old Maths Genie revision pages: Grade 1 to Grade 8/9 at GCSE (1.1 to 8.11), and Core 1 to 4, Statistics 1 and Mechanics 1 at A-level. Proof, hypothesis testing and projectiles came in with the 2017 specification, so they have their own group.</li>
+<li>The A-level revision cards (AQA Biology, AQA Chemistry and Edexcel Maths, about 2,300 of them) are my own, made in RemNote while I was doing my A-levels. They got me three A*s, so they're in here for my students to use.</li>
+<li>The notes, animations and questions are written for this site and checked against the specifications. If you spot a mistake, tell me in our next session and I'll fix it.</li>
+</ul>
+
+<h2>What each exam board gets</h2>
+<p>Every topic page lists the boards that cover it, and picking a board hides the topics it doesn't. Only some boards have their own topic order so far:</p>
+<ul class="points">
+<li>At GCSE, AQA and Edexcel have their own layout for Biology, Chemistry and Physics.</li>
+<li>At A-level, Biology and Physics have an AQA layout.</li>
+<li>A-level Chemistry has AQA, Edexcel and OCR A layouts.</li>
+<li>Maths uses the Maths Genie order for every board.</li>
+</ul>
+<p class="muted">The other boards (OCR, Eduqas, Edexcel International GCSE, Cambridge) use the AQA order for now. The content is still there; it's just grouped the AQA way.</p>
+
+<h2>Your data</h2>
+<p>Your progress never leaves your device. Progress, flashcards and notes are saved in this browser, one record for each student. Clearing your browser data removes them, so back them up from <a href="students.html">Students</a>, then Export.</p>
+
+<h2>How it's made</h2>
+<p>Plain HTML, CSS and JavaScript, hosted free on GitHub Pages. Headings are set in Fraunces, body text in Atkinson Hyperlegible (made by the Braille Institute to be easy to read), and my margin notes in Caveat. You can switch to Lexend or bigger text with the <b>Aa</b> button.</p>
+
+<h2>Changes</h2>
+<ul class="changelog">
+<li><time>21 Dec 2026</time>Maths put in the old Maths Genie order. Every topic now opens on a full lesson. Cleaner, plainer look.</li>
+<li><time>15 Dec 2026</time>Added my 2,340 A-level revision cards to flashcards, lessons and exams. Science topics regrouped to match Access Tuition.</li>
+<li><time>Dec 2026</time>Review page: Do Now, mistake log, blurting and a revision plan.</li>
+<li><time>Dec 2026</time>First version: four subjects, GCSE and A-level, all the main exam boards.</li>
+</ul>
+<p class="sign">See you next session.</p>
+</div>`;</script>
+</body></html>

@@ -1,0 +1,12 @@
+/* TEAM */
+Tutor and site owner: GitHub @ahmadar080608-cloud
+
+/* THANKS */
+Access Tuition (science topic order)
+Maths Genie (maths topic numbering)
+
+/* SITE */
+Last update: 2026/12/21
+Language: English (UK)
+Fonts: Fraunces, Atkinson Hyperlegible, Lexend, Caveat
+Software: plain HTML, CSS and JavaScript on GitHub Pages

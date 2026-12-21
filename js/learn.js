@@ -42,7 +42,7 @@
           $$("[data-self]", v).forEach(b => b.onclick = () => { const ok = b.dataset.self === "1"; v.innerHTML = ok ? `<span class="ok">✓ Got it</span>` : `<span class="bad">✗ Added to your mistake log</span>`; finish(ok, ok ? q.m : 0); });
           return;
         }
-        v.innerHTML = m ? `<span class="ok">✓ Correct</span>` : `<span class="bad">✗ Not quite — read the mark scheme, it's saved to your mistake log</span>`; finish(!!m, m || 0);
+        v.innerHTML = m ? `<span class="ok">✓ Correct</span>` : `<span class="bad">✗ Not quite. Read the mark scheme; this one's saved to your mistake log</span>`; finish(!!m, m || 0);
       };
     };
     draw();
@@ -120,7 +120,7 @@
       <p class="muted small">Questions come from your last lesson, the past week and older topics, mixed together and without topic labels until you answer. Mixing makes you work out <i>which</i> method to use, the skill exams test.</p><div id="dn"></div><div class="row-center"><button class="btn big" id="dnGo">Start Do Now</button></div></div>`;
     $("#dnGo").onclick = () => {
       const items = doNowItems($("#dnS").value);
-      if (!items.length) { $("#dn").innerHTML = `<p class="empty">Nothing to review yet. Open a topic and answer some questions, or mark topics as taught — they'll start appearing here.</p>`; return; }
+      if (!items.length) { $("#dn").innerHTML = `<p class="empty">Nothing to review yet. Open a topic and answer some questions, or mark topics as taught, and they'll start appearing here.</p>`; return; }
       $("#dnGo").parentElement.remove(); quiz($("#dn"), items, { hideTopic: true, after: () => `<p class="muted small">Anything you got wrong is in your <a href="review.html?tab=mistakes">mistake log</a>. Come back tomorrow for another set: spacing it out is what makes it stick.</p>` });
     };
   }
@@ -140,7 +140,7 @@
     const opts = ORDER.map(s => Object.keys(S[s].levels).map(l => `<optgroup label="${S[s].name} ${LEVELS[l]}">${topicsFor(s, l, "all").filter(t => t.p && t.p.length).map(t => `<option value="${s}|${l}|${t.id}" ${last && last.s === s && last.l === l && last.t === t.id ? "selected" : ""}>${esc(t.t)}</option>`).join("")}</optgroup>`).join("")).join("");
     p.innerHTML = `<div class="block"><h2>Blurt · brain dump</h2><p class="muted small">Pick a topic, start the timer and write down <b>everything</b> you remember without looking. Then check your page against the key points and see what's missing. It's harder than rereading, which is exactly why it works.</p>
       <div class="row2"><select id="bt" class="sel">${opts}</select><select id="bm" class="sel"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><button class="btn" id="bgo">Start</button></div>
-      <div id="bz" hidden><div class="row-between"><b id="btime" class="timer"></b><button class="btn small ghost" id="bstop">I'm done — check it</button></div><textarea id="bta" class="notes" rows="12" placeholder="Write everything you can remember: definitions, equations, diagrams in words, examples…"></textarea></div><div id="bres"></div></div>`;
+      <div id="bz" hidden><div class="row-between"><b id="btime" class="timer"></b><button class="btn small ghost" id="bstop">I'm done, check it</button></div><textarea id="bta" class="notes" rows="12" placeholder="Write everything you can remember: definitions, equations, diagrams in words, examples…"></textarea></div><div id="bres"></div></div>`;
     let tm = null;
     $("#bgo").onclick = () => {
       const [s, l, t] = $("#bt").value.split("|"); let left = +$("#bm").value * 60; $("#bz").hidden = false; $("#bres").innerHTML = ""; $("#bta").value = ""; $("#bta").focus();
@@ -149,7 +149,7 @@
       const stop = () => {
         clearInterval(tm); const tp = findTopic(s, l, t), text = $("#bta").value.toLowerCase();
         const pts = tp.p.map(x => { const key = (x.match(/\*\*(.+?)\*\*/g) || []).map(y => y.replace(/\*\*/g, "").toLowerCase()); const hit = key.length ? key.some(k => text.includes(k.split(/[ (]/)[0])) : false; return { x, hit }; });
-        $("#bres").innerHTML = `<h3 style="margin-top:16px">Tick what you included</h3><p class="muted small">Ones that look covered are pre-ticked from key words — adjust honestly.</p>
+        $("#bres").innerHTML = `<h3 style="margin-top:16px">Tick what you included</h3><p class="muted small">Ones that look covered are pre-ticked from key words, so adjust them honestly.</p>
           <div class="blurt-list">${pts.map((o, i) => `<label class="chk"><input type="checkbox" data-b="${i}" ${o.hit ? "checked" : ""}> ${fmt(o.x)}</label>`).join("")}</div>
           <div class="row2"><button class="btn" id="bsave">Save result</button><a class="btn ghost" href="${url(s, l, t)}">Reread the missing points</a></div><p id="bsum" class="muted"></p>`;
         $("#bsave").onclick = () => { const n = $$("[data-b]").filter(x => x.checked).length; const all = store.get("blurts", []); all.unshift({ s, l, t, n, of: pts.length, ts: Date.now() }); store.set("blurts", all.slice(0, 100));
@@ -172,7 +172,7 @@
   function calibration() {
     const lg = store.get("log", []).filter(x => x.c != null), b = [0, 1, 2].map(c => { const a = lg.filter(x => x.c === c); return { n: a.length, acc: a.length ? Math.round(100 * a.reduce((s, x) => s + x.ok, 0) / a.length) : null }; });
     return `<div class="calib">${[["Sure", 2], ["Unsure", 1], ["Guessing", 0]].map(([n, c]) => `<div class="cb"><span>${n}</span><div class="hbar"><span style="width:${b[c].acc || 0}%"></span></div><b>${b[c].acc == null ? "–" : b[c].acc + "%"}</b><small class="muted">${b[c].n} answers</small></div>`).join("")}</div>
-      <p class="muted small">If “Sure” isn't near 100%, some things feel known but aren't yet — those are the ones to test, not reread.</p>`;
+      <p class="muted small">If “Sure” isn't near 100%, some things feel known but aren't yet. Those are the ones to test, not reread.</p>`;
   }
   function panePlan() {
     const p = $("#pane"), r = nextReviews(), dte = T.daysToExam(), wd = T.weekDays(), wg = T.weekGoal();
@@ -184,15 +184,15 @@
         <label class="mini-label">Next exam date<input type="date" id="ed" class="sel" value="${T.examDate()}"></label>
         <label class="mini-label">Days a week to practise<select id="wg" class="sel">${[2, 3, 4, 5, 6, 7].map(n => `<option ${n === wg ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <p>${dte != null ? `<b>${dte} days</b> to go. ` : ""}This week: <b>${wd} of ${wg} days</b> done, ${T.attemptsThisWeek()} questions answered.</p>
-        <p class="muted small">Short sessions on most days beat one long cram. Missing a day is fine — the goal is weekly, not a streak.</p></div>
+        <p class="muted small">Short sessions on most days beat one long cram. Missing a day is fine: the goal is weekly, not a streak.</p></div>
       <div class="block"><h2>Today</h2><ul class="points">
-        <li><a href="review.html?tab=now">Do Now</a> — 8 mixed questions (about 10 minutes)</li>
+        <li><a href="review.html?tab=now">Do Now</a>: 8 mixed questions (about 10 minutes)</li>
         <li><a href="flashcards.html">${dueCards} flashcard${dueCards === 1 ? "" : "s"} due</a></li>
         <li><a href="review.html?tab=mistakes">${store.get("mistakes", []).filter(m => !m.fixed).length} mistakes to fix</a></li></ul>
         <p class="muted small">Review gap right now: about every ${r.gap} day${r.gap > 1 ? "s" : ""}${dte ? ", shrinking as the exam gets closer" : ""}.</p></div></div>
       <div class="grid two"><div class="block"><h2>Due for review (spacing)</h2>${r.due.length ? `<ol class="points">${r.due.slice(0, 10).map(row).join("")}</ol>` : `<p class="muted">Nothing due yet.</p>`}</div>
       <div class="block"><h2>Weakest topics</h2>${r.weak.length ? `<ol class="points">${r.weak.slice(0, 10).map(row).join("")}</ol>` : `<p class="muted">No weak topics yet.</p>`}</div></div>
-      <div class="block"><h2>Mastery by course</h2><p class="muted small">A topic is <b>Mastered</b> only after high accuracy on <b>two different days</b> — remembering it later is what counts, not getting it right straight after reading.</p>
+      <div class="block"><h2>Mastery by course</h2><p class="muted small">A topic is <b>Mastered</b> only after high accuracy on <b>two different days</b>, because remembering it later is what counts, not getting it right straight after reading.</p>
         ${ORDER.map(s => Object.keys(S[s].levels).map(l => { const g = ladder(s, l); return g.cnt.slice(1).some(Boolean) ? `<div class="lad-row"><span>${S[s].name} ${LEVELS[l]}</span>${g.html}<small class="muted">${g.cnt[4]} mastered / ${g.total}</small></div>` : ""; }).join("")).join("") || `<p class="muted">Answer some questions to start your ladder.</p>`}
         <div class="lad-key">${[4, 3, 2, 1, 0].map(i => `<span><i class="lv${i}"></i>${T.LEVELS_M[i]}</span>`).join("")}</div></div>
       <div class="block"><h2>How well do you know what you know?</h2>${calibration()}</div>`;
@@ -240,18 +240,18 @@
       const bar = `<div class="ls-top"><div class="ls-steps" role="list">${stages.map((x, k) => `<button role="listitem" class="ls-dot ${k < at ? "past" : ""} ${k === at ? "now" : ""}" data-jump="${k}" title="${esc(x.name)}" aria-label="Stage ${k + 1}: ${esc(x.name)}"></button>`).join("")}</div><span class="muted small">Step ${at + 1} of ${stages.length} · <b>${esc(st.name)}</b></span></div>`;
       let body = "";
       if (st.kind === "goals") body = `<h2>${esc(t.t)}</h2><p class="lede">${esc(t.s || "")}</p>
-        ${goals.length ? `<p class="label">By the end of this lesson you can</p><ul class="goals">${goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
+        ${goals.length ? `<p class="label">In this lesson</p><ul class="goals">${goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
         ${terms.length ? `<p class="label">Words you'll meet</p><div class="term-chips">${terms.map(k => `<span class="term">${esc(k)}</span>`).join("")}</div>` : ""}
-        <p class="muted small">About ${Math.max(15, Math.round(stages.length * 3))} minutes. Keep a pen and paper ready — writing working out helps it stick.</p>${nav("Start the lesson")}
+        <p class="muted small">About ${Math.max(15, Math.round(stages.length * 3))} minutes. Keep a pen and paper ready; writing working out helps it stick.</p>${nav("Start the lesson")}
         <p class="small"><button class="more" data-jumpkind="exit">Know this already? Go straight to the exit ticket →</button></p>`;
-      else if (st.kind === "starter") body = prev ? `<h2>Starter: what do you remember?</h2><p>Three quick questions on <b>${esc(prev.t)}</b>, from memory. Getting some wrong is fine — trying to remember is what strengthens it.</p><div id="lsq"></div>${nav()}`
+      else if (st.kind === "starter") body = prev ? `<h2>Starter: what do you remember?</h2><p>Three quick questions on <b>${esc(prev.t)}</b>, from memory. Getting some wrong is fine. Trying to remember is what strengthens it.</p><div id="lsq"></div>${nav()}`
         : `<h2>Starter: what do you already know?</h2><p>Before we begin, jot down anything you already know about <b>${esc(t.t)}</b>, or a question you'd like answered.</p><textarea class="notes" rows="3" placeholder="Anything you know…"></textarea>${nav()}`;
       else if (st.kind === "teach") body = `<h2>${esc(st.c.h)}</h2>${st.c.body}${st.c.anim ? `<div class="sim ls-sim" data-anim="${st.c.anim}"></div>` : ""}${nav()}`;
       else if (st.kind === "check") body = `<h2>Quick check</h2><p class="muted">Cover what you've just read and answer from memory.</p><div id="lsq"></div>${nav()}`;
       else if (st.kind === "ido") { const steps = t.ex.split("\n").filter(x => x.trim());
         body = `<h2>Worked example</h2><p class="muted">Watch how it's done. Before each step appears, say what you think comes next.</p><ol class="steps mono">${steps.map((x, k) => `<li ${k > 0 ? "hidden" : ""}>${fmt(x)}</li>`).join("")}</ol>
           ${steps.length > 1 ? `<button class="btn small ghost" data-step>Show next step</button>` : ""}${t.mis ? `<div class="warnbox"><b>Watch out for</b><ul>${t.mis.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>` : ""}${nav()}`; }
-      else if (st.kind === "wedo") body = `<h2>Your turn, with help</h2><p class="muted">Try this one. If you get stuck, take a hint — then check against the full method.</p><div id="lswe"></div>${nav()}`;
+      else if (st.kind === "wedo") body = `<h2>Your turn, with help</h2><p class="muted">Try this one. If you get stuck, take a hint, then check against the full method.</p><div id="lswe"></div>${nav()}`;
       else if (st.kind === "youdo") body = `<h2>Practice</h2><p class="muted">Now on your own. Say how sure you are before checking each answer.</p><div id="lsq"></div>${nav()}`;
       else if (st.kind === "exit") body = `<h2>Exit ticket</h2><p class="muted">Three final questions to see how secure this is.</p><div id="lsq"></div>${nav("Finish")}`;
       else if (st.kind === "summary") body = `<h2>Summary</h2><p class="label">Key points</p><ul class="points">${pts.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>
@@ -275,7 +275,7 @@
         else if (st.kind === "check") items = take(1, true);
         else if (st.kind === "youdo") items = take(5, false).sort((a, b) => (a.q.d || 1) - (b.q.d || 1));
         else if (st.kind === "exit") items = take(3, true).concat(take(3, false)).slice(0, 3);
-        if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there — have another look at the worked example and the practice tab.</p>` : `<p class="bad">Not secure yet — go back through the lesson or read the Notes tab, then try the Practise tab.</p>`) : "" });
+        if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there. Have another look at the worked example and the practice tab.</p>` : `<p class="bad">Not secure yet. Go back through the lesson or read the Notes tab, then try the Practise tab.</p>`) : "" });
         else qb.innerHTML = `<p class="muted">No questions for this step yet.</p>`;
       }
       const we = $("#lswe", box);
