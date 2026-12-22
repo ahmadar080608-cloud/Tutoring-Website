@@ -48,6 +48,7 @@ function mount(box, s, l, id){
         <h2>${esc(p.t)}</h2>
         <p class="label">By the end you should be able to</p><ul class="points">${p.goals.map(g => `<li>${fmt(g)}</li>`).join("")}</ul>
         <h3>The explanation</h3>${p.body.map(block).join("")}
+        ${p.ms ? `<div class="fl-ms"><h4>Words the mark scheme wants</h4><ul>${p.ms.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>` : ""}
         ${p.an ? `<div class="tutor-note"><span class="hand">Think of it like this</span>${fmt(p.an)}</div>` : ""}
         <h3>Worked example</h3><p class="fl-q">${fmt(p.eg.q)}</p>
         <ol class="fl-steps">${p.eg.steps.map(([a, w], i) => `<li ${i ? "hidden" : ""}><b>${fmt(a)}</b><span>${fmt(w)}</span></li>`).join("")}</ol>${p.eg.steps.length > 1 ? `<button class="btn ghost small" id="flstep">Show the next step</button>` : ""}
