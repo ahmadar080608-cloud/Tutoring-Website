@@ -696,3 +696,7 @@ label.pq{font-weight:700;font-size:.95rem}
 /* give the lesson the room on laptops; topic list moves away below 1240px */
 @media (max-width:1240px){.topic-layout{grid-template-columns:minmax(0,1fr)}.topic-layout>.side{display:none}}
 .tabbar{overflow-y:hidden;scrollbar-width:none}.tabbar::-webkit-scrollbar{display:none}
+
+.reading{background:var(--surface-2);border-radius:8px;padding:12px 16px;margin:18px 0}
+.fig .gq{fill:var(--primary)}.fig .at{font-size:21px;font-weight:700;fill:var(--ink)}
+.fl-t td,.fl-t th{min-width:84px}

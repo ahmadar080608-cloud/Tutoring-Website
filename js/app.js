@@ -124,7 +124,7 @@ const IC={
  physics:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>'};
 const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 ORDER.forEach(k=>{if(S[k])S[k].icon=`<span class="subj-ic" style="--c:var(--${k})">${ic(k)}</span>`;});
-const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0F5C5C"/><g transform="translate(10.97 36.60)"><path d="M17.59 -24.37Q17.59 -24.77 17.86 -24.98Q18.13 -25.2 18.68 -25.2H24.41Q24.98 -25.2 25.25 -24.98Q25.52 -24.77 25.52 -24.39Q25.52 -24.1 25.34 -23.91Q25.16 -23.72 24.75 -23.54L24.08 -23.31Q23.51 -23.06 23.14 -22.57Q22.77 -22.09 22.41 -21.01L16.49 -3.55Q16.27 -2.92 16.18 -2.52Q16.09 -2.12 16.09 -1.71V-0.88Q16.09 -0.47 15.84 -0.23Q15.59 0 15.19 0H10.76Q10.35 0 10.12 -0.23Q9.88 -0.47 9.88 -0.92V-1.75Q9.88 -2.03 9.78 -2.38Q9.68 -2.72 9.54 -3.17L2.95 -22.05Q2.77 -22.61 2.55 -22.86Q2.32 -23.11 1.93 -23.27L1.22 -23.51Q0.54 -23.78 0.54 -24.37Q0.54 -24.77 0.82 -24.98Q1.1 -25.2 1.66 -25.2H10.26Q10.84 -25.2 11.11 -24.98Q11.38 -24.77 11.38 -24.37Q11.38 -24.05 11.18 -23.86Q10.98 -23.67 10.58 -23.54L9.41 -23.29Q8.95 -23.13 8.84 -22.79Q8.73 -22.45 9 -21.71L14.78 -4.9L20.32 -21.17Q20.61 -22.03 20.42 -22.52Q20.23 -23 19.39 -23.31L18.36 -23.54Q17.98 -23.69 17.78 -23.87Q17.59 -24.05 17.59 -24.37Z" fill="#FBF8F3"/></g></svg>`;
+const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0F5C5C"/><path transform="translate(23.5 25) rotate(48) scale(0.78)" d="M0 -18C2 -17 3 -15 3.2 -12C8 -14 18 -12 28 1C20 -2.5 12 -3 4 -1.5C4.2 3 3.5 7 2.8 10C4 15 6.5 21 9.5 27C5.5 22 2 17 0 13.5C-2 17 -5.5 22 -9.5 27C-6.5 21 -4 15 -2.8 10C-3.5 7 -4.2 3 -4 -1.5C-12 -3 -20 -2.5 -28 1C-18 -12 -8 -14 -3.2 -12C-3 -15 -2 -17 0 -18z" fill="#FFFFFF"/></svg>`;
 
 /* ---------- learning record: attempts, mastery, mistakes, weekly goal ----------
    Mastery ladder (Khan-style): Attempted → Familiar → Proficient → Mastered.
@@ -391,7 +391,7 @@ function topic(){
     <main>
       <div class="tabbar no-print">${tabs.map(([k,lab])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${lab}</button>`).join("")}</div>
       <section data-pane="lesson" class="no-print"><div id="lessonBox"></div></section>
-      <section data-pane="learn">
+      <section data-pane="learn">${window.FULL?FULL.reading(s,l,id):""}
         <div class="lesson-bar no-print"><span class="muted small">Lesson · about ${Math.max(5,Math.round(((t.x||"").length+(t.p||[]).join(" ").length+(t.ex||"").length)/180))} min</span><button class="more" id="skip">Know this already? Skip to practice →</button></div>
         <div id="warmup" class="no-print"></div>
         ${(()=>{const kt=[...new Set((t.p||[]).flatMap(x=>(x.match(/\*\*(.+?)\*\*/g)||[]).map(y=>y.replace(/\*\*/g,""))))];return kt.length?`<div class="block terms"><h2>Key terms</h2><div class="term-chips">${kt.map(k=>`<span class="term">${esc(k)}</span>`).join("")}</div></div>`:"";})()}
