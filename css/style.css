@@ -693,3 +693,6 @@ label.pq{font-weight:700;font-size:.95rem}
 #flws{display:none}
 @media print{body.print-ws>*:not(#flws){display:none!important}body.print-ws{padding:0!important;background:#fff}body.print-ws #flws{display:block;color:#000;font-size:11.5pt}
 #flws header{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:10px;font-size:12pt}#flws .wq{break-inside:avoid;margin:0 0 10px}#flws .wq p{margin:0 0 4px}#flws .wm{float:right}#flws .wo{display:grid;grid-template-columns:1fr 1fr;gap:3px 20px;padding-left:20px}#flws .wl{background:repeating-linear-gradient(transparent 0 27px,#bbb 27px 28px);-webkit-print-color-adjust:exact;print-color-adjust:exact}#flws .wa{break-before:page}}
+/* give the lesson the room on laptops; topic list moves away below 1240px */
+@media (max-width:1240px){.topic-layout{grid-template-columns:minmax(0,1fr)}.topic-layout>.side{display:none}}
+.tabbar{overflow-y:hidden;scrollbar-width:none}.tabbar::-webkit-scrollbar{display:none}
