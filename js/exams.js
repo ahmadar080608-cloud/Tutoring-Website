@@ -18,7 +18,7 @@ function stop(){clearInterval(timer);timer=null;}
 
 /* ---------- setup ---------- */
 function topicPicker(){const board=getBoard(st.s,st.l);const ts=topicsFor(st.s,st.l,board);
-  return `<div class="row2"><label class="mini-label">Subject<select id="es" class="sel">${ORDER.map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].icon} ${S[k].name}</option>`).join("")}</select></label>
+  return `<div class="row2"><label class="mini-label">Subject<select id="es" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].icon} ${S[k].name}</option>`).join("")}</select></label>
   <label class="mini-label">Level<select id="el" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label></div>
   <p class="muted small">Exam board: <b>${board==="all"?"all boards":esc((S[st.s].levels[st.l].boards.find(b=>b.id===board)||{name:board}).name)}</b> (change it on the <a href="${url(st.s,st.l)}">subject page</a>).</p>
   <div class="seg" id="pk">${[["all","All topics"],["taught","Taught topics"],["weak","Not-yet-confident topics"],["pick","Choose topics"]].map(([k,l])=>`<button data-v="${k}" class="${st.pick===k?"on":""}">${l}</button>`).join("")}</div>
@@ -110,7 +110,7 @@ function results(used){const p=paper;const got=p.items.reduce((a,q)=>a+(q.got||0
 /* ---------- topic questions ---------- */
 function topicPane(){const ts=topicsFor(st.s,st.l,getBoard(st.s,st.l));const t=st.sel.size?[...st.sel][0]:ts[0].id;
   $("#pane").innerHTML=`<div class="block"><h2>Topic questions</h2><p class="muted">Pick a topic and difficulty. Each question has a mark scheme; maths ones are new every time you press refresh.</p>
-  <div class="row3"><label class="mini-label">Subject<select id="es" class="sel">${ORDER.map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].name}</option>`).join("")}</select></label>
+  <div class="row3"><label class="mini-label">Subject<select id="es" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].name}</option>`).join("")}</select></label>
   <label class="mini-label">Level<select id="el" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label>
   <label class="mini-label">Topic<select id="et" class="sel">${ts.map(x=>`<option value="${x.id}" ${x.id===t?"selected":""}>${esc(x.t)}</option>`).join("")}</select></label>
   <label class="mini-label">Difficulty<select id="ed" class="sel"><option value="">All</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label></div>

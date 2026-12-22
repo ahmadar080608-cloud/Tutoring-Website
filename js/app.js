@@ -8,7 +8,7 @@ const qs=new URLSearchParams(location.search);
 const $=(sel,el=document)=>el.querySelector(sel);
 const $$=(sel,el=document)=>[...el.querySelectorAll(sel)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\n/g,"<br>");
+const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\n/g,"<br>");
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
@@ -56,6 +56,7 @@ function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)r
   const per=s==="maths"?Math.max(1,Math.ceil(gen/Math.max(1,G.length))):1;
   G.forEach((f,i)=>{for(let k=0;k<per;k++){try{const q=f();q.src="gen";q.fid=i;out.push(q);}catch(e){}}});
   (((window.QBANK||{})[s]||{})[t]||[]).forEach(b=>{const [d,q,right,...rest]=b;const ex=rest.pop();out.push({q,type:"mcq",opts:[right,...rest],ans:0,ms:ex,m:1,d,src:"bank"});});
+  if(window.FULL)out.push(...FULL.questions(s,l,t));
   if(topic.q)out.push({q:topic.q,type:"text",ms:topic.a,m:2,d:2,src:"check"});
   myCards(s,l,t).forEach((c,i)=>{const [kind,f,b,,src,m,d]=c;if(kind==="q")out.push({q:f,type:"text",ms:b,m,d,src:"cards",from:src,cid:i});});
   return out.map(q=>({...q,s,l,t,topic:topic.t}));}
@@ -123,7 +124,7 @@ const IC={
  physics:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>'};
 const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 ORDER.forEach(k=>{if(S[k])S[k].icon=`<span class="subj-ic" style="--c:var(--${k})">${ic(k)}</span>`;});
-const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0F5C5C"/><path d="M20.2 38.5C25 26.5 31.5 16 42 8.5 36 18 30.8 27.8 26.6 38.5z" fill="#FF8D6B"/><path d="M8 12.5h9.6l7.3 17.3-3.5 8.700h-2.2z" fill="#FBF8F3"/></svg>`;
+const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0F5C5C"/><g transform="translate(10.97 36.60)"><path d="M17.59 -24.37Q17.59 -24.77 17.86 -24.98Q18.13 -25.2 18.68 -25.2H24.41Q24.98 -25.2 25.25 -24.98Q25.52 -24.77 25.52 -24.39Q25.52 -24.1 25.34 -23.91Q25.16 -23.72 24.75 -23.54L24.08 -23.31Q23.51 -23.06 23.14 -22.57Q22.77 -22.09 22.41 -21.01L16.49 -3.55Q16.27 -2.92 16.18 -2.52Q16.09 -2.12 16.09 -1.71V-0.88Q16.09 -0.47 15.84 -0.23Q15.59 0 15.19 0H10.76Q10.35 0 10.12 -0.23Q9.88 -0.47 9.88 -0.92V-1.75Q9.88 -2.03 9.78 -2.38Q9.68 -2.72 9.54 -3.17L2.95 -22.05Q2.77 -22.61 2.55 -22.86Q2.32 -23.11 1.93 -23.27L1.22 -23.51Q0.54 -23.78 0.54 -24.37Q0.54 -24.77 0.82 -24.98Q1.1 -25.2 1.66 -25.2H10.26Q10.84 -25.2 11.11 -24.98Q11.38 -24.77 11.38 -24.37Q11.38 -24.05 11.18 -23.86Q10.98 -23.67 10.58 -23.54L9.41 -23.29Q8.95 -23.13 8.84 -22.79Q8.73 -22.45 9 -21.71L14.78 -4.9L20.32 -21.17Q20.61 -22.03 20.42 -22.52Q20.23 -23 19.39 -23.31L18.36 -23.54Q17.98 -23.69 17.78 -23.87Q17.59 -24.05 17.59 -24.37Z" fill="#FBF8F3"/></g></svg>`;
 
 /* ---------- learning record: attempts, mastery, mistakes, weekly goal ----------
    Mastery ladder (Khan-style): Attempted → Familiar → Proficient → Mastered.
@@ -159,7 +160,7 @@ function header(active){
   const hwDue=role==="student"?CL.cachedHomework(CL.me.id).filter(h=>h.status!=="done").length:0;
   const openMist=store.get("mistakes",[]).filter(m=>!m.fixed).length;
   const navBtn=(href,icn,label,key,extra="")=>`<a href="${href}" class="nv ${active===key?"on":""}" ${active===key?'aria-current="page"':""}>${ic(icn)}<span>${label}</span>${extra}</a>`;
-  const subs=ORDER.filter(k=>S[k]).map(k=>`<a href="${url(k,store.get("lastLevel:"+k,"gcse"))}" class="nv child ${active===k?"on":""}" style="--c:var(--${k})"><i class="dot-s"></i><span>${S[k].name}</span></a>`).join("");
+  const subs=mySubjects().map(k=>`<a href="${url(k,myLevel(k))}" class="nv child ${active===k?"on":""}" style="--c:var(--${k})"><i class="dot-s"></i><span>${S[k].name}</span></a>`).join("");
   const dots=Array.from({length:7},(_,i)=>`<i class="${i<wd?"on":""} ${i===wg-1?"goal":""}"></i>`).join("");
   document.body.insertAdjacentHTML("afterbegin",`
   <a class="skip-link" href="#app">Skip to content</a>
@@ -187,7 +188,7 @@ function header(active){
       ${navBtn("flashcards.html","cards","Flashcards","flash")}
       ${navBtn("exams.html","exam","Exams","exams")}
       <div class="nv-group">More</div>
-      ${navBtn("compare.html","swap","GCSE vs A-level","compare")}
+      ${myCourses()?"":navBtn("compare.html","swap","GCSE vs A-level","compare")}
       ${navBtn("tools.html","tools","Session tools","tools")}
       ${role==="student"?navBtn("homework.html","exam","Homework","homework",hwDue?`<b class="nbadge" title="Homework to do">${hwDue}</b>`:""):navBtn("students.html","users",role==="tutor"?"My students":"Students","students")}
       ${navBtn("about.html","book","About this site","about")}
@@ -240,6 +241,12 @@ function courseStats(s,l){
   const sr=store.get("sr",{});const seen=Object.keys(sr).filter(k=>k.startsWith(`b:${s}:${l}:`)).length;
   const due=Object.entries(sr).filter(([k,v])=>k.startsWith(`b:${s}:${l}:`)&&v.due<=Date.now()).length;
   return {att:lg.length,avg,seen,due,lad,total:ts.length,done:ts.filter(t=>isDone(s,l,t.id)).length};}
+/* Students only see the courses they study. Tutors, and anyone who hasn't picked courses, see everything. */
+function myCourses(){if(tutorView())return null;const c=(store.get("courses",null)||[]).filter(x=>S[x.s]&&S[x.s].levels[x.l]);return c.length?c:null;}
+const studies=(s,l)=>{const c=myCourses();return !c||c.some(x=>x.s===s&&(!l||x.l===l));};
+const mySubjects=()=>ORDER.filter(k=>S[k]&&studies(k));
+const myLevels=s=>Object.keys(S[s].levels).filter(l=>studies(s,l));
+const myLevel=s=>{const v=myLevels(s),last=store.get("lastLevel:"+s,"gcse");return v.includes(last)?last:v[0]||last;};
 const defaultCourses=()=>ORDER.filter(k=>S[k]).map(s=>({s,l:store.get("homeLevel","gcse")}));
 function home(){
   if(tutorView()&&window.TUTOR&&TUTOR.home){header("home");TUTOR.home();return;}
@@ -271,7 +278,7 @@ function home(){
         <p class="eyebrow-t">${greet}${c.name==="My student"?"":", "+esc(c.name.split(" ")[0])}</p>
         <h1>${lastT?`Pick up <em class="pen-u">${esc(lastT.t)}</em> where you left off.`:`What are we <span class="pen-u">working on</span> today?`}</h1>
         <p class="lede">${wkMsg}${dte!=null&&dte>=0?` <b>${dte} days</b> until your exam.`:""}</p>
-        <div class="hero-act">${lastT?`<a class="btn big" href="${url(last.s,last.l,last.t)}">Continue: ${esc(lastT.t)}</a>`:`<a class="btn big" href="${url(ORDER[0],"gcse")}">Open GCSE Maths</a><a class="btn ghost" href="#subjects">Pick another subject</a>`}${next?`<a class="btn ghost" href="${url(last.s,last.l,next.id)}">Next: ${esc(next.t)}</a>`:""}</div>
+        <div class="hero-act">${lastT?`<a class="btn big" href="${url(last.s,last.l,last.t)}">Continue: ${esc(lastT.t)}</a>`:`<a class="btn big" href="${url(courses[0].s,courses[0].l)}">Open ${LEVELS[courses[0].l]} ${S[courses[0].s].name}</a>${myCourses()?"":`<a class="btn ghost" href="#subjects">Pick another subject</a>`}`}${next?`<a class="btn ghost" href="${url(last.s,last.l,next.id)}">Next: ${esc(next.t)}</a>`:""}</div>
       </div>
       <aside class="today card">
         <div class="row-between"><span class="label">Today</span><a class="more" href="review.html?tab=plan">Plan →</a></div>
@@ -290,14 +297,14 @@ function home(){
     <div class="modal-bg" id="mdlg" hidden><div class="modal"><div class="row-between"><h2 class="m0">Manage courses</h2><button class="gear" id="mx" aria-label="Close">✕</button></div><p class="muted small">Pick what ${esc(c.name)} studies and the exam board for each. Topics are then grouped the way that board's specification does it.</p>
       ${ORDER.filter(k=>S[k]).map(s=>Object.keys(S[s].levels).map(l=>{const on=courses.some(x=>x.s===s&&x.l===l),bd=getBoard(s,l);return `<div class="mrow"><label class="chk"><input type="checkbox" data-c="${s}:${l}" ${on?"checked":""}> ${S[s].name} ${LEVELS[l]}</label><select class="sel" data-b="${s}:${l}"><option value="all">All boards</option>${S[s].levels[l].boards.map(b=>`<option value="${b.id}" ${b.id===bd?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`;}).join("")).join("")}
       <div class="row-center"><button class="btn" id="msave">Save</button></div></div></div>
-    <section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${subjCards}</ul></section>
+    ${myCourses()?"":`<section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${subjCards}</ul></section>`}
     <section class="sec method"><div class="cols"><div class="method-txt"><h2>How I'd use this site</h2><p class="lede">When I revised, rereading my notes felt like work but most of it was gone a week later. What actually stuck was testing myself, coming back a few days later, and going over what I got wrong.</p></div>
       <ol class="method-steps"><li><b>Do the lesson.</b> It's in short steps, and ends with a few questions to check it went in.</li><li><b>Answer questions before you feel ready.</b> Say how sure you are first, so you find the things you only think you know.</li><li><b>Come back in a few days.</b> Do Now and the flashcards bring old topics back for you.</li><li><b>Clear your mistake log.</b> A topic only counts as mastered once you've got it right on two different days.</li></ol></div></section>
   </div>`;
   const dlg=$("#mdlg");$("#manage").onclick=()=>dlg.hidden=false;$("#mx").onclick=()=>dlg.hidden=true;dlg.onclick=e=>{if(e.target===dlg)dlg.hidden=true;};
   $("#msave").onclick=()=>{const sel=$$("[data-c]").filter(x=>x.checked).map(x=>{const [s,l]=x.dataset.c.split(":");return {s,l};});store.set("courses",sel);$$("[data-b]").forEach(x=>{const [s,l]=x.dataset.b.split(":");setBoard(s,l,x.value);});location.reload();};
 }
-function searchBox(input,box){const all=[];ORDER.filter(k=>S[k]).forEach(s=>Object.keys(S[s].levels).forEach(l=>topicsFor(s,l).forEach(t=>all.push({s,l,t}))));
+function searchBox(input,box){const all=[];mySubjects().forEach(s=>myLevels(s).forEach(l=>topicsFor(s,l).forEach(t=>all.push({s,l,t}))));
   input.addEventListener("input",()=>{const q=input.value.trim().toLowerCase();if(q.length<2){box.hidden=true;return;}
     const hits=all.filter(x=>(x.t.t+" "+(x.t.s||"")+" "+x.t.unit+" "+(x.t.p||[]).join(" ")).toLowerCase().includes(q)).slice(0,25);
     box.innerHTML=hits.length?hits.map(x=>`<a href="${url(x.s,x.l,x.t.id)}">${S[x.s].icon} ${esc(x.t.t)}<br><small>${S[x.s].name} · ${LEVELS[x.l]} · ${esc(x.t.unit)}</small></a>`).join(""):`<a>No topics found</a>`;box.hidden=false;});
@@ -314,10 +321,10 @@ function subject(){
   <div class="wrap">
     <div class="crumbs top"><a href="index.html">Home</a> / ${sub.name} / ${LEVELS[l]}</div>
     <div class="subject-hub" style="--c:var(--${s})">
-      <div class="hub-title">${sub.icon}<div><span class="label">${LEVELS[l]}</span><h1>${sub.name}</h1></div><div class="tabs lvl-tabs">${Object.keys(sub.levels).map(k=>`<a class="${k===l?"on":""}" href="${url(s,k)}">${LEVELS[k]}</a>`).join("")}</div></div>
+      <div class="hub-title">${sub.icon}<div><span class="label">${LEVELS[l]}</span><h1>${sub.name}</h1></div>${myLevels(s).length>1?`<div class="tabs lvl-tabs">${myLevels(s).map(k=>`<a class="${k===l?"on":""}" href="${url(s,k)}">${LEVELS[k]}</a>`).join("")}</div>`:""}</div>
       <span class="label choose">Exam board</span>
       <div class="board-tabs"><button data-b="all" class="${board==="all"?"on":""}">All boards</button>${lv.boards.map(b=>`<button data-b="${b.id}" class="${b.id===board?"on":""}" title="${esc(b.name)}">${esc(b.short||b.name)}</button>`).join("")}</div>
-      <p class="also"><span>Also for ${sub.name} ${LEVELS[l]}:</span><a href="exams.html?mode=topic&s=${s}&l=${l}">Questions by topic</a><a href="exams.html?mode=mini&s=${s}&l=${l}">A 10-question test</a><a href="exams.html?mode=full&s=${s}&l=${l}">A full timed paper</a><a href="flashcards.html?s=${s}&l=${l}">Flashcards</a><a href="compare.html#${s}">How it links to ${l==="gcse"?"A-level":"GCSE"}</a></p>
+      <p class="also"><span>Also for ${sub.name} ${LEVELS[l]}:</span><a href="exams.html?mode=topic&s=${s}&l=${l}">Questions by topic</a><a href="exams.html?mode=mini&s=${s}&l=${l}">A 10-question test</a><a href="exams.html?mode=full&s=${s}&l=${l}">A full timed paper</a><a href="flashcards.html?s=${s}&l=${l}">Flashcards</a>${myLevels(s).length>1?`<a href="compare.html#${s}">How it links to ${l==="gcse"?"A-level":"GCSE"}</a>`:""}</p>
     </div>
     <div class="toolbar">
       ${hasGrades?`<select id="grade" class="sel" aria-label="Grade"><option value="">All grades</option><option value="f">Foundation (grades 1–5)</option><option value="h">Higher (grades 4–9)</option><option value="7">Grade 7+ topics</option></select>`:""}
@@ -444,5 +451,5 @@ function topic(){
   show(tab);
 }
 
-window.TH={tutorView,teachingSomeone,recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
+window.TH={myCourses,studies,mySubjects,myLevels,myLevel,getBoard,tutorView,teachingSomeone,recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
 })();

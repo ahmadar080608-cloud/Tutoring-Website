@@ -122,7 +122,7 @@
   }
   function paneNow() {
     const p = $("#pane");
-    p.innerHTML = `<div class="block"><div class="row-between"><h2>Do Now · 8 mixed questions</h2><select id="dnS" class="sel"><option value="">All subjects</option>${ORDER.map(k => `<option value="${k}">${S[k].name}</option>`).join("")}</select></div>
+    p.innerHTML = `<div class="block"><div class="row-between"><h2>Do Now · 8 mixed questions</h2><select id="dnS" class="sel"><option value="">All subjects</option>${T.mySubjects().map(k => `<option value="${k}">${S[k].name}</option>`).join("")}</select></div>
       <p class="muted small">Questions come from your last lesson, the past week and older topics, mixed together and without topic labels until you answer. Mixing makes you work out <i>which</i> method to use, the skill exams test.</p><div id="dn"></div><div class="row-center"><button class="btn big" id="dnGo">Start Do Now</button></div></div>`;
     $("#dnGo").onclick = () => {
       const items = doNowItems($("#dnS").value);
@@ -143,7 +143,7 @@
   }
   function paneBlurt() {
     const p = $("#pane"), last = store.get("lastTopic", null);
-    const opts = ORDER.map(s => Object.keys(S[s].levels).map(l => `<optgroup label="${S[s].name} ${LEVELS[l]}">${topicsFor(s, l, "all").filter(t => t.p && t.p.length).map(t => `<option value="${s}|${l}|${t.id}" ${last && last.s === s && last.l === l && last.t === t.id ? "selected" : ""}>${esc(t.t)}</option>`).join("")}</optgroup>`).join("")).join("");
+    const opts = T.mySubjects().map(s => T.myLevels(s).map(l => `<optgroup label="${S[s].name} ${LEVELS[l]}">${topicsFor(s, l, "all").filter(t => t.p && t.p.length).map(t => `<option value="${s}|${l}|${t.id}" ${last && last.s === s && last.l === l && last.t === t.id ? "selected" : ""}>${esc(t.t)}</option>`).join("")}</optgroup>`).join("")).join("");
     p.innerHTML = `<div class="block"><h2>Blurt · brain dump</h2><p class="muted small">Pick a topic, start the timer and write down <b>everything</b> you remember without looking. Then check your page against the key points and see what's missing. It's harder than rereading, which is exactly why it works.</p>
       <div class="row2"><select id="bt" class="sel">${opts}</select><select id="bm" class="sel"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><button class="btn" id="bgo">Start</button></div>
       <div id="bz" hidden><div class="row-between"><b id="btime" class="timer"></b><button class="btn small ghost" id="bstop">I'm done, check it</button></div><textarea id="bta" class="notes" rows="12" placeholder="Write everything you can remember: definitions, equations, diagrams in words, examples…"></textarea></div><div id="bres"></div></div>`;
@@ -209,6 +209,7 @@
   /* ---------- the lesson player: a full lesson in stages (Rosenshine / I do – we do – you do) ---------- */
   function lesson(box, s, l, id) {
     const t = findTopic(s, l, id); if (!t) return;
+    if (window.FULL && FULL.get(s, l, id)) { FULL.mount(box, s, l, id); return; }
     const ts = topicsFor(s, l), i = ts.findIndex(x => x.id === id), prev = i > 0 ? ts[i - 1] : null, next = i >= 0 && i + 1 < ts.length ? ts[i + 1] : null;
     const plain = x => String(x || "").replace(/\*\*/g, "");
     const pts = t.p || [], terms = [...new Set(pts.flatMap(x => (x.match(/\*\*(.+?)\*\*/g) || []).map(y => y.replace(/\*\*/g, ""))))].filter(k => k.length > 3 && !/^(add|subtract|multiply|divide|always|never|only|not|same|both|must|more|less|half|double|equal|different)$/i.test(k));
