@@ -123,7 +123,7 @@ const IC={
  physics:'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>'};
 const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
 ORDER.forEach(k=>{if(S[k])S[k].icon=`<span class="subj-ic" style="--c:var(--${k})">${ic(k)}</span>`;});
-const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="var(--primary)"/><path d="M24 15.5c-3.6-2.6-8-3.2-12-2.6v18.4c4-.6 8.4 0 12 2.6 3.6-2.6 8-3.2 12-2.6V12.9c-4-.6-8.4 0-12 2.6z" fill="none" stroke="var(--paper)" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 15.5v18.4" stroke="var(--paper)" stroke-width="2.6"/><circle cx="35.5" cy="36" r="4.5" fill="var(--pen)"/></svg>`;
+const LOGO=`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#0F5C5C"/><path d="M20.2 38.5C25 26.5 31.5 16 42 8.5 36 18 30.8 27.8 26.6 38.5z" fill="#FF8D6B"/><path d="M8 12.5h9.6l7.3 17.3-3.5 8.700h-2.2z" fill="#FBF8F3"/></svg>`;
 
 /* ---------- learning record: attempts, mastery, mistakes, weekly goal ----------
    Mastery ladder (Khan-style): Attempted → Familiar → Proficient → Mastered.
@@ -268,7 +268,7 @@ function home(){
   <div class="wrap home">
     <section class="hero">
       <div class="hero-main">
-        <p class="eyebrow-t">${greet}, ${esc(c.name)}</p>
+        <p class="eyebrow-t">${greet}${c.name==="My student"?"":", "+esc(c.name.split(" ")[0])}</p>
         <h1>${lastT?`Pick up <em class="pen-u">${esc(lastT.t)}</em> where you left off.`:`What are we <span class="pen-u">working on</span> today?`}</h1>
         <p class="lede">${wkMsg}${dte!=null&&dte>=0?` <b>${dte} days</b> until your exam.`:""}</p>
         <div class="hero-act">${lastT?`<a class="btn big" href="${url(last.s,last.l,last.t)}">Continue: ${esc(lastT.t)}</a>`:`<a class="btn big" href="${url(ORDER[0],"gcse")}">Open GCSE Maths</a><a class="btn ghost" href="#subjects">Pick another subject</a>`}${next?`<a class="btn ghost" href="${url(last.s,last.l,next.id)}">Next: ${esc(next.t)}</a>`:""}</div>
@@ -292,7 +292,7 @@ function home(){
       <div class="row-center"><button class="btn" id="msave">Save</button></div></div></div>
     <section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${subjCards}</ul></section>
     <section class="sec method"><div class="cols"><div class="method-txt"><h2>How I'd use this site</h2><p class="lede">When I revised, rereading my notes felt like work but most of it was gone a week later. What actually stuck was testing myself, coming back a few days later, and going over what I got wrong.</p></div>
-      <ol class="method-steps"><li><b>Do the lesson.</b> It takes about 20 minutes and ends with a few questions.</li><li><b>Answer questions before you feel ready.</b> Say how sure you are first, so you find the things you only think you know.</li><li><b>Come back in a few days.</b> Do Now and the flashcards bring old topics back for you.</li><li><b>Clear your mistake log.</b> A topic only counts as mastered once you've got it right on two different days.</li></ol></div></section>
+      <ol class="method-steps"><li><b>Do the lesson.</b> It's in short steps, and ends with a few questions to check it went in.</li><li><b>Answer questions before you feel ready.</b> Say how sure you are first, so you find the things you only think you know.</li><li><b>Come back in a few days.</b> Do Now and the flashcards bring old topics back for you.</li><li><b>Clear your mistake log.</b> A topic only counts as mastered once you've got it right on two different days.</li></ol></div></section>
   </div>`;
   const dlg=$("#mdlg");$("#manage").onclick=()=>dlg.hidden=false;$("#mx").onclick=()=>dlg.hidden=true;dlg.onclick=e=>{if(e.target===dlg)dlg.hidden=true;};
   $("#msave").onclick=()=>{const sel=$$("[data-c]").filter(x=>x.checked).map(x=>{const [s,l]=x.dataset.c.split(":");return {s,l};});store.set("courses",sel);$$("[data-b]").forEach(x=>{const [s,l]=x.dataset.b.split(":");setBoard(s,l,x.value);});location.reload();};
@@ -363,7 +363,7 @@ function topic(){
   header(s);store.set("lastTopic",{s,l,t:id});store.set("lastLevel:"+s,l);document.title=`${t.t} · ${sub.name} ${LEVELS[l]}`;
   const board=getBoard(s,l);const bnotes=t.board?Object.entries(t.board).filter(([k])=>board==="all"||k===board):[];
   const an=anims(t);const prev=i>0?list[i-1]:null,next=i>=0?list[i+1]:null;
-  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`▶ Animation${an.length>1?"s":""} (${an.length})`]:null,["practise","Practise"],["cards","Flashcards"],["notes","Lesson notes"]].filter(Boolean);
+  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`▶ Animation${an.length>1?"s":""} (${an.length})`]:null,["practise","Practise"],["cards","Flashcards"],["notes",CL.me&&CL.me.role==="student"?"Notes from lessons":"Write a note"]].filter(Boolean);
   let tab=qs.get("tab")||"lesson";if(!tabs.find(x=>x[0]===tab))tab="lesson";
   const side=list.map(x=>`<li class="${x.id===id?"cur":""} ${isDone(s,l,x.id)?"done":""}"><a href="${url(s,l,x.id)}">${esc(x.t)}</a>${conf(s,l,x.id)?` <span class="rag ${conf(s,l,x.id)}"></span>`:""}</li>`).join("");
   $("#app").innerHTML=`
@@ -403,7 +403,7 @@ function topic(){
       <section data-pane="animate">${an.map((a,k)=>`<div class="sim" id="sim${k}" data-anim="${a}"></div>`).join("")}</section>
       <section data-pane="practise"><div class="block"><div class="row-between"><h2>Practice questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]||myCards(s,l,id).some(c=>c[0]==="q")?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
       <section data-pane="cards"><div class="block"><div class="row-between"><h2>Flashcards for this topic</h2><a class="btn ghost" href="flashcards.html?s=${s}&l=${l}&t=${id}">Open in flashcard trainer →</a></div><div id="fcmini"></div></div></section>
-      <section data-pane="notes"><div class="block"><h2>Lesson notes for ${esc(cur().name)}</h2><p class="muted small">Private notes for this topic, e.g. what you covered, mistakes to revisit or homework set. Saved automatically in this browser.</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: Maths Genie Q3–6."></textarea><div class="muted small" id="saved"></div></div></section>
+      <section data-pane="notes"><div class="block"><h2>${CL.me&&CL.me.role==="student"?"Notes on this topic":`Notes on this topic for ${esc(cur().name)}`}</h2><p class="muted small">${CL.me?(CL.me.role==="student"?"You and your tutor can both read and edit these.":teachingSomeone()?`<b>${esc(cur().name)} can read these.</b> For notes only you can see, use <a href="students.html#notes">My notes</a>.`:"Saved to your account."):"What you covered, mistakes to go back to, homework set. Saved in this browser."}</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: Maths Genie Q3–6."></textarea><div class="muted small" id="saved"></div></div></section>
       <div class="prevnext no-print">${prev?`<a class="btn ghost" href="${url(s,l,prev.id)}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="${url(s,l,next.id)}">${esc(next.t)} →</a>`:"<span></span>"}</div>
     </main>
     <aside class="side"><div class="block"><h3>${sub.name} ${LEVELS[l]}</h3><ol>${side}</ol></div></aside>

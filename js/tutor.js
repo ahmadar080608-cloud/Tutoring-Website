@@ -51,7 +51,7 @@ function render(dashboardHTML, bindDashboard){
         <p><button class="more" type="button" id="addRow">+ Add another task</button></p>
         <div class="form-grid"><label>Title (optional)<input name="title" maxlength="80" placeholder="e.g. Pythagoras practice"></label>
           <label>Due<input name="due" type="date"></label></div>
-        <label style="display:grid;gap:4px;font-weight:700;margin:12px 0">Note to ${esc(sel.name.split(" ")[0])} (optional)<textarea name="note" rows="2" maxlength="600" class="notes" placeholder="e.g. Show every step on the 4-mark ones."></textarea></label>
+        <label class="pq">Note to ${esc(sel.name.split(" ")[0])} (optional)<textarea name="note" rows="2" maxlength="600" class="notes" placeholder="e.g. Show every step on the 4-mark ones."></textarea></label>
         <button class="btn">Set homework</button> <span class="form-msg" id="hwmsg"></span>
       </form>
       <div id="hwlist"><p class="muted">Loading homework…</p></div>`;
@@ -75,7 +75,7 @@ function render(dashboardHTML, bindDashboard){
       try { msg.textContent = "Saving…"; msg.className = "form-msg";
         await CL.setHomework({ student_id: sel.id, title, note: f.note.value.trim(), items, due: f.due.value || null });
         TH.raw.set("lastHwCourse", items[0].s + ":" + items[0].l);
-        msg.textContent = `Set. ${sel.name.split(" ")[0]} will see it next time they open Veloce.`; msg.className = "form-msg good"; f.reset(); loadList();
+        msg.textContent = `Set. ${sel.name.split(" ")[0]} will see it next time they open Veloce.`; msg.className = "form-msg good"; f.reset(); $$("[data-row]").slice(1).forEach(r => r.remove()); const r0 = $("[data-row]"); delete r0.dataset.touched; $("[data-c]", r0).value = items[0].s + ":" + items[0].l; $("[data-c]", r0).onchange(); $("[data-k]", r0).onchange(); loadList();
       } catch(err){ msg.textContent = err.message; msg.className = "form-msg bad"; }
     };
     const loadList = () => CL.homework(sel.id).then(list => {

@@ -643,3 +643,29 @@ body.lesson-mode .lesson-off:hover{opacity:1}
 @media (max-width:760px){.pc-row{grid-template-columns:1fr 1fr}.pc-row label:first-child{grid-column:1/-1}}
 
 .btn{white-space:nowrap}
+
+/* ---------- tidy-up, 22 Dec 2026 ---------- */
+.wrap.topic-layout{padding:24px 32px 60px}
+@media (max-width:960px){.wrap.topic-layout{padding:18px 18px 50px}}
+.term-chips{display:flex;flex-wrap:wrap;gap:8px}
+.row2>input[type=checkbox],.chk input[type=checkbox],input[type=checkbox]{flex:none;width:18px;height:18px;min-height:0;padding:0}
+.toolbar .chk{flex:1 1 auto;align-items:center}.toolbar .chk input{margin:0}
+/* sidebar: nothing gets squashed or cut off; the student picker stays in view */
+.side-nav>*{flex:none}.side-nav{gap:10px;padding-bottom:0}
+.side-foot{position:sticky;bottom:0;background:var(--sidebar);padding:10px 0 12px;z-index:1}
+.acct .row2{margin:0;flex:none}.acct .row2>*{flex:none}
+@media (min-width:901px) and (max-height:980px){.nv{min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}.nv-group{padding-top:6px;margin-top:3px}}
+/* tutor's student table: headings share the rows' columns */
+.trow{grid-template-columns:minmax(0,2.4fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr) 230px}
+@media (max-width:860px){.trow{grid-template-columns:1fr 1fr}}
+/* forms: labels bold, what you type is not */
+label input,label select,label textarea{font-weight:400!important}
+.hw-item-row input{border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);min-height:44px}
+.hw-item-row{grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,1.5fr) 84px 40px}
+.roster .on{padding-left:14px}
+label.pq{font-weight:700;font-size:.95rem}
+@media (max-width:760px){.hw-item-row{grid-template-columns:1fr 1fr}}
+.toolbar .chk input[type=checkbox]{flex:0 0 18px!important;width:18px!important;min-width:0!important}
+.tutor-home{padding-top:40px}
+.tlinks .more{justify-self:start;text-align:left;padding-left:0}
+.roster button.r.on{padding-left:14px}

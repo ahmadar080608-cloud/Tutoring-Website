@@ -5,8 +5,9 @@ header("flash");
 const BOX=[0,1,3,7,14,30];const DAY=864e5;
 const sr=()=>store.get("sr",{});const setSr=v=>store.set("sr",v);
 const decks=()=>store.get("decks",[]);const setDecks=v=>store.set("decks",v);
-let src=qs.get("deck")?"mine":"built",subj=qs.get("s")||"maths",lvl=qs.get("l")||"gcse",sel=new Set(qs.get("t")?[qs.get("t")]:[]),deckId=qs.get("deck")||"";
-if(!qs.get("t")&&qs.get("s"))topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
+const C0=(store.get("courses",null)||[])[0]||{s:"maths",l:"gcse"};
+let src=qs.get("deck")?"mine":"built",subj=qs.get("s")||C0.s,lvl=qs.get("l")||(qs.get("s")?"gcse":C0.l),sel=new Set(qs.get("t")?[qs.get("t")]:[]),deckId=qs.get("deck")||"";
+if(!qs.get("t"))topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
 let cset=qs.get("set")||"all",inOrder=true,mode="flip",dueOnly=false,queue=[],card=null,flipped=false,stats={seen:0,good:0};
 
 $("#app").innerHTML=`
@@ -25,7 +26,7 @@ $("#app").innerHTML=`
         <button class="btn coral" id="start">▶ Start studying</button>
         <span class="muted small" id="qinfo"></span>
       </div>
-      <div id="study"><p class="muted">Choose cards on the left, then press <b>Start studying</b>.</p></div>
+      <div id="study"><p class="muted">Every topic is picked to start with. Untick any you don't want, then press <b>Start studying</b>.</p></div>
     </div>
   </main>
 </div>`;

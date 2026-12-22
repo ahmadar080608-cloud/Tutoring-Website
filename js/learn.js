@@ -211,7 +211,7 @@
     const t = findTopic(s, l, id); if (!t) return;
     const ts = topicsFor(s, l), i = ts.findIndex(x => x.id === id), prev = i > 0 ? ts[i - 1] : null, next = i >= 0 && i + 1 < ts.length ? ts[i + 1] : null;
     const plain = x => String(x || "").replace(/\*\*/g, "");
-    const pts = t.p || [], terms = [...new Set(pts.flatMap(x => (x.match(/\*\*(.+?)\*\*/g) || []).map(y => y.replace(/\*\*/g, ""))))];
+    const pts = t.p || [], terms = [...new Set(pts.flatMap(x => (x.match(/\*\*(.+?)\*\*/g) || []).map(y => y.replace(/\*\*/g, ""))))].filter(k => k.length > 3 && !/^(add|subtract|multiply|divide|always|never|only|not|same|both|must|more|less|half|double|equal|different)$/i.test(k));
     const used = new Set();
     const take = (n, onlyAuto, from) => { const pool = shuffle(questionsFor(s, l, from || id, { gen: 4 }).map(prepare)).filter(q => !used.has(q.q) && (!onlyAuto || autoQ(q)));
       const out = pool.slice(0, n); out.forEach(q => used.add(q.q)); return out.map(q => ({ q, s, l, t: from || id, label: t.t })); };
@@ -249,7 +249,7 @@
       if (st.kind === "goals") body = `<h2>${esc(t.t)}</h2><p class="lede">${esc(t.s || "")}</p>
         ${goals.length ? `<p class="label">In this lesson</p><ul class="goals">${goals.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}
         ${terms.length ? `<p class="label">Words you'll meet</p><div class="term-chips">${terms.map(k => `<span class="term">${esc(k)}</span>`).join("")}</div>` : ""}
-        <p class="muted small">About ${Math.max(15, Math.round(stages.length * 3))} minutes. Keep a pen and paper ready; writing working out helps it stick.</p>${nav("Start the lesson")}
+        <p class="muted small">${stages.length} short steps. Your place is saved if you stop. Keep a pen and paper ready; writing working out helps it stick.</p>${nav("Start the lesson")}
         <p class="small"><button class="more" data-jumpkind="exit">Know this already? Go straight to the exit ticket →</button></p>`;
       else if (st.kind === "starter") body = prev ? `<h2>Starter: what do you remember?</h2><p>Three quick questions on <b>${esc(prev.t)}</b>, from memory. Getting some wrong is fine. Trying to remember is what strengthens it.</p><div id="lsq"></div>${nav()}`
         : `<h2>Starter: what do you already know?</h2><p>Before we begin, jot down anything you already know about <b>${esc(t.t)}</b>, or a question you'd like answered.</p><textarea class="notes" rows="3" placeholder="Anything you know…"></textarea>${nav()}`;
