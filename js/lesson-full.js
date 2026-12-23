@@ -65,7 +65,7 @@ const block = b => typeof b === "string" ? `<p>${fmt(b)}</p>`
   : b.key ? `<p class="fl-key">${fmt(b.key)}</p>`
   : b.list ? `<ul class="points">${b.list.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>`
   : b.table ? `<div class="fl-tw"><table class="fl-t"><thead><tr>${b.table[0].map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>${b.table.slice(1).map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
-  : b.svg ? SVG[b.svg]() : b.anim ? `<div class="sim fl-sim" data-anim="${b.anim}"></div>` : "";
+  : b.svg ? (SVG[b.svg] || window.LSVG[b.svg])() : b.anim ? `<div class="sim fl-sim" data-anim="${b.anim}"></div>` : "";
 
 const short = (s, l, b) => ((T.S[s].levels[l].boards.find(x => x.id === b) || {}).short || b).replace("Pearson ", "");
 const names = (s, l, bs) => bs.map(b => short(s, l, b)).join(" and ");

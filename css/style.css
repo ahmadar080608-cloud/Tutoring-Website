@@ -706,3 +706,5 @@ label.pq{font-weight:700;font-size:.95rem}
 .fig .gf{fill:var(--pen);opacity:.35}.fig .gl2{fill:none;stroke:var(--pen);stroke-width:3}.fig .hs{font-size:14px;font-weight:700;fill:var(--ink)}
 
 .fl-extra{border-left:4px solid var(--pen);padding:.2rem 0 .2rem 1.1rem;margin:1.4rem 0}.fl-extra h4{margin:.2rem 0 .6rem}.fl-skip{border:2px solid var(--pen);border-radius:8px;padding:.6rem .9rem}.fig .gw{fill:var(--pen);opacity:.1}.fig .gg{fill:none;stroke:currentColor;opacity:.25;stroke-dasharray:3 4}
+
+.fig.mech svg{max-width:640px}.fig .ma{font-size:17px;font-weight:700;fill:var(--ink)}.fig .ms{font-size:13px;font-weight:700;fill:var(--pen)}.fig .mt{font-size:14px;fill:var(--ink)}.fig .mc{fill:none;stroke:var(--pen);stroke-width:2.2}
