@@ -127,13 +127,15 @@ window.LAYOUTS = (function () {
     ["Year 13", "Topic 13 – Energetics 2", ["al-thermo"]],
     ["Year 13", "Topic 15 – Transition Metals", ["al-transition"]],
     ["Year 13", "Topic 17 – Organic Chemistry 2", ["al-acids-esters"]],
-    ["Year 13", "Topic 18 – Organic Chemistry 3", ["al-aromatic", "al-nitrogen", "al-synthesis"]]]);
+    ["Year 13", "Topic 18 – Organic Chemistry 3", ["al-aromatic", "al-nitrogen", "al-synthesis"]],
+    ["Practical skills", "Core Practicals", ["al-chem-practicals"]]]);
   set("chemistry", "alevel", ["ocrA"], [
     ["OCR A", "Topic 1 – Foundations in Chemistry", ["al-atomic", "al-amount", "al-bonding"]],
     ["OCR A", "Topic 2 – Periodic Table and Energy", ["al-periodicity", "al-group2", "al-group7", "al-energetics", "al-kinetics", "al-equilibria"]],
     ["OCR A", "Topic 3 – Core Organic Chemistry", ["al-organic-basics", "al-alkanes", "al-alkenes", "al-alcohols"]],
     ["OCR A", "Topic 4 – Physical Chemistry and Transition Elements", ["al-acids", "al-thermo", "al-redox", "al-transition"]],
-    ["OCR A", "Topic 5 – Organic Chemistry and Analysis", ["al-aromatic", "al-acids-esters", "al-nitrogen", "al-synthesis", "al-analysis"]]]);
+    ["OCR A", "Topic 5 – Organic Chemistry and Analysis", ["al-aromatic", "al-acids-esters", "al-nitrogen", "al-synthesis", "al-analysis"]],
+    ["OCR A", "Practical Skills (PAGs)", ["al-chem-practicals"]]]);
 
   /* ---------- A-level Physics (AQA) ---------- */
   set("physics", "alevel", ["default", "aqa"], [

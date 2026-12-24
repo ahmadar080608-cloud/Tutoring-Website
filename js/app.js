@@ -33,9 +33,11 @@ const getBoard=(s,l)=>store.get(`board:${s}:${l}`,"all");
 const setBoard=(s,l,b)=>store.set(`board:${s}:${l}`,b);
 
 /* ---------- content helpers ---------- */
+/* Boards with their own version of a topic (title, notes and quick questions) get that version. */
+const fitT=(s,l,t)=>window.FIT?window.FIT.topic(s,l,getBoard(s,l),t):t;
 /* topics grouped and ordered for a board (js/data/layouts.js); anything not placed goes to "Other topics" */
 function unitsFor(s,l,board){const lv=S[s]&&S[s].levels[l];if(!lv)return[];
-  const all={};lv.units.forEach(u=>u.topics.forEach(t=>all[t.id]=t));
+  const all={};lv.units.forEach(u=>u.topics.forEach(t=>all[t.id]=fitT(s,l,t)));
   const lay=((window.LAYOUTS||{})[s]||{})[l]||{};const rows=lay[board]||lay.default;
   if(!rows)return lv.units.map(u=>({grp:"",name:u.name,topics:u.topics}));
   const used=new Set();const out=rows.map(([grp,name,ids])=>{const labelled=ids.some(x=>Array.isArray(x));
@@ -57,7 +59,8 @@ function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)r
   G.forEach((f,i)=>{for(let k=0;k<per;k++){try{const q=f();q.src="gen";q.fid=i;out.push(q);}catch(e){}}});
   (((window.QBANK||{})[s]||{})[t]||[]).forEach(b=>{const [d,q,right,...rest]=b;const ex=rest.pop();out.push({q,type:"mcq",opts:[right,...rest],ans:0,ms:ex,m:1,d,src:"bank"});});
   if(window.FULL)out.push(...FULL.questions(s,l,t));
-  if(topic.q)out.push({q:topic.q,type:"text",ms:topic.a,m:2,d:2,src:"check"});
+  if(window.FIT&&window.FIT.has(s,l,getBoard(s,l))){const b=getBoard(s,l);for(let i=out.length-1;i>=0;i--)if((out[i].src==="gen"||out[i].src==="bank")&&!window.FIT.question(s,l,b,out[i]))out.splice(i,1);}
+  if(topic.q&&!(window.FIT&&!window.FIT.question(s,l,getBoard(s,l),{q:topic.q,ms:topic.a})))out.push({q:topic.q,type:"text",ms:topic.a,m:2,d:2,src:"check"});
   myCards(s,l,t).forEach((c,i)=>{const [kind,f,b,,src,m,d]=c;if(kind==="q")out.push({q:f,type:"text",ms:b,m,d,src:"cards",from:src,cid:i});});
   return out.map(q=>({...q,s,l,t,topic:topic.t}));}
 function prepare(q){if(q.type!=="mcq"||q._ready)return q;const idx=shuffle(q.opts.map((_,i)=>i));return{...q,opts:idx.map(i=>q.opts[i]),ans:idx.indexOf(q.ans),_ready:true};}
