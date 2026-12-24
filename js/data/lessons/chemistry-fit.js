@@ -1,4 +1,5 @@
-/* Turns the A-level Chemistry lessons (written for AQA) into Edexcel and OCR A versions.
+/* Turns the A-level Chemistry lessons (written for AQA) into Edexcel and OCR A versions, and holds the code that
+   does it. Cambridge's changes are in chemistry-cie.js, and its extra lessons in chemistry-cie-1.js to -3.js.
    Checked against Chemrevise's Edexcel and OCR A revision guides, 24 December 2026.
    For each lesson and board:
      cut   remove any paragraph, bullet, table row, key word, goal, mistake or question containing this text
@@ -6,9 +7,9 @@
      swap  [find, replace]
      add   teaching added at the end; ins: [text to add it after, blocks]
      qs, ms, goals, mis   added to what's there;  t, an, eg, tryit   replace what's there
-   words = changes made everywhere for that board. A lesson with no[board] isn't shown to that board at all. */
+   words = changes made everywhere for that board. A lesson with no[board] isn't shown to that board at all. A lesson with only: [boards] is shown to those boards and to "all boards". */
 (function(){
-const fit = { edexcel: {}, ocrA: {} };
+const fit = { edexcel: {}, ocrA: {}, cie: {} };
 const F = (boards, where, x) => boards.split(" ").forEach(b => { const o = fit[b][where] = fit[b][where] || {}; for (const k in x) o[k] = Array.isArray(x[k]) && Array.isArray(o[k]) ? [...o[k], ...x[k]] : x[k]; });
 const E = "edexcel", O = "ocrA", EO = "edexcel ocrA";
 
@@ -16,7 +17,7 @@ const ranges = [[/1680–1750/g, "1640–1750"], [/3230–3550/g, "3200–3550"]
 const london = [[/[Vv]an der Waals'? forces/g, "London forces"], [/[Vv]an der Waals/g, "London forces"]];
 const lat = n => [[/enthalpy of lattice formation/g, `lattice ${n}`], [/([Ll])attice formation/g, `$1attice ${n}`], [/lattice dissociation/g, `−(lattice ${n})`], [/([Ll])attice enthalpies/g, `$1attice ${n === "energy" ? "energies" : "enthalpies"}`], [/([Ll])attice enthalpy/g, `$1attice ${n}`]];
 const rp = [[/ \(RPs? ?\d+\)/g, ""], [/You'll meet seven mechanisms in the course/g, "You'll meet several mechanisms in the course"]];
-const words = { edexcel: [...rp, ...london, ...ranges, ...lat("energy")], ocrA: [...rp, ...london, ...ranges, ...lat("enthalpy"), [/halogenoalkane/g, "haloalkane"], [/Halogenoalkane/g, "Haloalkane"], [/data booklet/g, "data sheet"]] };
+const words = { edexcel: [...rp, ...london, ...ranges, ...lat("energy")], ocrA: [...rp, ...london, ...ranges, ...lat("enthalpy"), [/halogenoalkane/g, "haloalkane"], [/Halogenoalkane/g, "Haloalkane"], [/data booklet/g, "data sheet"]], cie: [...rp, ...london, ...lat("energy")] };
 
 /* ---------- physical ---------- */
 F(EO, "al-amount/gas", { add: ["**The quick way at room temperature.** At **room temperature and pressure (RTP)**, one mole of any gas takes up **24.0 dm³**:", { key: "moles of gas = volume in dm³ ÷ 24.0" }, "Only use it when the question says RTP. For any other conditions, use pV = nRT.", "**Gases reacting together.** At the same temperature and pressure, equal volumes of gas hold equal numbers of moles. So the volumes react in the same ratio as the equation. In CH₄ + 2O₂ → CO₂ + 2H₂O, 10 cm³ of methane needs 20 cm³ of oxygen."],
@@ -171,10 +172,25 @@ F(EO, "al-chem-practicals/inorganicorganic", { ...unk, cut: ["AlCl₃(aq)", "tur
 F(E, "al-chem-practicals/inorganicorganic", { cut: ["block:**RP4**"], ins: [["**Finding out what an unknown is.**", []]], add: ["**Your core practicals in this part:**", { table: [["Core practical", "What you do", "Key points"], ["**4** Hydrolysis of halogenoalkanes", "Warm with AgNO₃ in ethanol, and time the precipitates", "C–I is fastest, because it's the weakest bond"], ["**5** Oxidation of ethanol", "Distil off ethanal, or reflux to ethanoic acid", "Orange to green"], ["**6** Making 2-chloro-2-methylpropane", "Shake the alcohol with concentrated HCl", "Separate, wash with NaHCO₃, dry and distil"], ["**7 and 15** Unknowns", "Tests for ions and functional groups", "Colours before and after"], ["**12** A transition metal complex", "Make tetraamminecopper(II) sulfate crystals", "Add ethanol so that it crystallises. Dry without heating"], ["**16** Aspirin", "Reflux, then recrystallise", "Check the melting point"]] }] });
 F(O, "al-chem-practicals/inorganicorganic", { cut: ["block:**RP4**"], add: ["**The PAGs in this part:**", { table: [["PAG", "Typical experiment", "Key points"], ["**4** Tests for ions", "Identify anions and cations", "Test in the order carbonate, sulfate, halide"], ["**5** Making an organic liquid", "A haloalkane, or cyclohexene", "Separate, wash, dry and distil"], ["**6** Making an organic solid", "Aspirin, or a benzoic acid derivative", "Recrystallise and check the melting point"], ["**7** Tests for functional groups", "Alkene, haloalkane, carbonyl, acid, phenol", "Colours before and after"]] }] });
 
+/* ---------- added after reading the rest of the Edexcel and OCR A guides, 24 December 2026 ---------- */
+F(EO, "al-redox/states", { goals: ["Explain disproportionation"], add: [{ key: "Disproportionation: the same element is oxidised and reduced in the same reaction." }, "**Copper(I)** does this in solution: 2Cu⁺ → Cu²⁺ + Cu. One Cu⁺ goes up to +2 and the other goes down to 0.", "**Metals with acids are redox too.** In Mg + 2HCl → MgCl₂ + H₂, magnesium goes from 0 to +2 and hydrogen goes from +1 to 0. The chlorine doesn't change.", "**Names with more than one possibility.** The numeral shows the oxidation state of the element that isn't oxygen:", { table: [["Formula", "Full name"], ["Na₂SO₄ and Na₂SO₃", "Sodium sulfate(VI) and sodium sulfate(IV)"], ["NaNO₃ and NaNO₂", "Sodium nitrate(V) and sodium nitrate(III)"], ["NaClO and NaClO₃", "Sodium chlorate(I) and sodium chlorate(V)"]] }],
+  ms: ["**the same element** is both **oxidised and reduced**"], qs: [["t", 2, 2, "Explain, using oxidation states, why 2Cu⁺ → Cu²⁺ + Cu is disproportionation.", "Copper is oxidised from +1 to +2 (1), and reduced from +1 to 0 (1)."], ["m", 1, 2, "What is the full name of KNO₂?", "Potassium nitrate(III)", "Potassium nitrate(V)", "Potassium nitrate(II)", "Potassium nitride", "+1 + N + 2(−2) = 0, so N is +3."]] });
+F(E, "al-kinetics/factors", { goals: ["Explain what happens on the surface of a solid catalyst"], add: ["**How a solid catalyst works.** Reactants **adsorb** onto **active sites** on its surface. That weakens their bonds, or holds them in a good position to react. The products then leave.", "**Pressure and solid catalysts.** Raising the pressure has little effect on the rate of a reaction on a catalyst's surface. The **active sites are already full**, so more gas can't get on any faster.", "**Good for the environment.** A catalyst can also open up a different route with a **higher atom economy**, so there's less waste and fewer raw materials are used."],
+  ms: ["**adsorption** at **active sites**"], qs: [["t", 2, 3, "Explain why increasing the pressure has little effect on the rate of a reaction that uses a heterogeneous catalyst.", "The reaction happens at active sites on the surface of the catalyst (1), and these are already full of reactant molecules (1)."]] });
+F(E, "al-alkanes/radical", { cut: ["so it's a **catalyst**"] });
+F(E, "al-chem-practicals/physical", { add: ["**Core Practical 1 in more detail.** Add a weighed amount of CaCO₃ to excess ethanoic acid, put the bung in quickly, and record the total volume of CO₂. Repeat with more CaCO₃. Plot **volume against mass** and draw a line of best fit. Read off the volume for a mass, and work out moles of CO₂ = mass ÷ 100.1. Then **molar volume = volume ÷ moles**, which should be about 24 dm³ mol⁻¹.", "**Core Practical 14 in more detail.** Bromide and bromate(V) ions react in acid to make bromine. A fixed amount of **phenol** uses up the bromine as it forms. Once the phenol has gone, the bromine **bleaches methyl red**, and that's when you stop the clock. Do it at several temperatures between about 20 and 60 °C. Rate is proportional to 1 ÷ time."],
+  qs: [["n", 2, 2, "In Core Practical 1, a graph shows that 0.250 g of CaCO₃ (Mr = 100.1) gives 59.0 cm³ of CO₂. Calculate the molar volume in dm³ mol⁻¹.", 23.6, 0.1, "0.250 ÷ 100.1 = 0.002498 mol. 0.0590 ÷ 0.002498 = 23.6 dm³ mol⁻¹."], ["m", 1, 2, "In Core Practical 14, what is the phenol for?", "To use up a fixed amount of bromine before the indicator bleaches", "To catalyse the reaction", "To make the solution acidic", "To show the end point by its colour", "It works like the thiosulfate in an iodine clock."]] });
+F(O, "al-amount/reacting", { t: "Reacting masses, equations and acids", goals: ["Write equations for the reactions of acids"], add: ["**Acids, bases and salts.** OCR A wants these definitions:", { list: ["An **acid** releases **H⁺ ions** in aqueous solution. HCl, H₂SO₄ and HNO₃ are **strong**: they dissociate **completely**. CH₃COOH is **weak**: it only dissociates **partly**.", "A **base** neutralises an acid. Metal oxides, metal hydroxides, carbonates and ammonia are bases.", "An **alkali** is a **soluble base** that releases **OH⁻ ions** in water, such as NaOH, KOH and NH₃.", "A **salt** forms when the H⁺ of an acid is replaced by a **metal ion or NH₄⁺**."] }, "**The three patterns:**", { list: ["Acid + metal oxide or hydroxide → salt + **water**: 2HCl + CaO → CaCl₂ + H₂O", "Acid + carbonate → salt + **water + CO₂**: 2HCl + CaCO₃ → CaCl₂ + H₂O + CO₂", "Acid + ammonia → **ammonium salt** only: HCl + NH₃ → NH₄Cl"] }],
+  ms: ["**completely dissociates** / **partially dissociates**", "**soluble base**", "H⁺ **replaced** by a **metal ion** or **NH₄⁺**"], qs: [["t", 2, 1, "Explain the difference between a base and an alkali.", "A base neutralises an acid (1). An alkali is a base that dissolves in water and releases OH⁻ ions (1)."], ["t", 1, 2, "Write the equation for the reaction of ammonia with sulfuric acid to make ammonium sulfate.", "2NH₃ + H₂SO₄ → (NH₄)₂SO₄ (1)."], ["m", 1, 1, "Which is a weak acid?", "CH₃COOH", "HNO₃", "H₂SO₄", "HCl", "It only partly dissociates."]] });
+F(O, "al-analysis/msir", { add: ["**How much a gas warms the planet** depends on three things: its **concentration** in the atmosphere, how well it **absorbs infrared**, and its **residence time** (how long it stays there)."], qs: [["t", 2, 2, "Apart from its concentration, state two things that affect how much a gas contributes to global warming.", "How strongly it absorbs infrared radiation (1), and how long it stays in the atmosphere, its residence time (1)."]] });
+F(O, "al-transition/aqueous", { add: ["**Mn²⁺** follows the same pattern as the others: Mn²⁺(aq) + 2OH⁻(aq) → Mn(OH)₂(s). It's a **pale brown** precipitate that doesn't dissolve in excess."] });
+
 /* ---------- topic titles, and the older notes and quick questions ---------- */
 const titles = { "al-periodicity": { t: "Periodicity", s: "Trends across Periods 2 and 3." }, "al-nitrogen": { t: "Amines, amino acids & polymers", s: "Amines as bases, zwitterions, condensation polymers." } };
 const drop = { edexcel: /time.of.flight|\bTOF\b|\bDNA\b|titanium|TiCl₄|flue gas|barium meal|soap|saponif|surfactant|period 3 (oxide|chloride)|P₄O₁₀|Na₂O|SO₃ \+ H₂O|hν|plasticis/i, ocrA: /time.of.flight|\bTOF\b|\bDNA\b|titanium|TiCl₄|flue gas|barium meal|soap|saponif|surfactant|biodiesel|period 3 (oxide|chloride)|P₄O₁₀|Na₂O|hν|plasticis|ethanolic|chelate|autocatal|vanadium|fermentation|perfect ionic/i };
-const code = { edexcel: "9CH0", ocrA: "H432" };
+const code = { edexcel: "9CH0", ocrA: "H432", cie: "9701" };
+const ownT = { cie: {} }; /* titles for one board, used before the shared ones */
+const title = (b, id) => (ownT[b] || {})[id] || titles[id];
 
 /* ---------- the engine ---------- */
 const rx = (b, s) => words[b].reduce((x, [a, c]) => x.replace(a, c), s);
@@ -205,10 +221,12 @@ const cache = {};
 window.FIT = {
   has: (s, l, b) => s === "chemistry" && l === "alevel" && !!fit[b],
   words: (b, s) => fit[b] ? rx(b, s) : s,
-  lesson(s, l, id, b, L){ if (!L || !this.has(s, l, b)) return L; const k = b + id; return cache[k] = cache[k] || { ...L, board: b, code: code[b], unit: "", parts: L.parts.filter(p => !(p.no && p.no[b])).map(p => part(p, b, id + "/" + p.id)) }; },
-  topic(s, l, b, t){ if (!t || !this.has(s, l, b)) return t; const re = drop[b], o = { ...t, ...(titles[t.id] || {}) }, w = x => rx(b, x);
-    if (Array.isArray(o.p)) o.p = o.p.filter(x => !re.test(x)).map(w); if (typeof o.x === "string") o.x = w(o.x.split(/(?<=[.!?]) /).filter(x => !re.test(x)).join(" ")); if (!titles[t.id]) { o.t = w(o.t); if (o.s) o.s = w(o.s); } return o; },
+  lesson(s, l, id, b, L){ if (!L) return L; const k = b + id;
+    if (!this.has(s, l, b)) return !L.parts.some(p => p.only) ? L : cache[k] = cache[k] || { ...L, parts: L.parts.filter(p => !p.only || b === "all" || p.only.includes(b)).map(p => p.only ? { ...p, ref: Object.values(p.at)[0] } : p) };
+    return cache[k] = cache[k] || { ...L, board: b, code: code[b], unit: "", parts: L.parts.filter(p => !(p.no && p.no[b]) && !(p.only && !p.only.includes(b))).map(p => part(p, b, id + "/" + p.id)) }; },
+  topic(s, l, b, t){ if (!t || !this.has(s, l, b)) return t; const re = drop[b], o = { ...t, ...(title(b, t.id) || {}) }, w = x => rx(b, x);
+    if (Array.isArray(o.p)) o.p = o.p.filter(x => !re.test(x)).map(w); if (typeof o.x === "string") o.x = w(o.x.split(/(?<=[.!?]) /).filter(x => !re.test(x)).join(" ")); if (!title(b, t.id)) { o.t = w(o.t); if (o.s) o.s = w(o.s); } return o; },
   question(s, l, b, q){ return !this.has(s, l, b) || !drop[b].test(q.q + " " + (q.opts || []).join(" ") + " " + (q.ms || "")); },
-  drop, fit
+  drop, fit, F, own: ownT, wordsFor: words
 };
 })();

@@ -136,6 +136,29 @@ window.LAYOUTS = (function () {
     ["OCR A", "Topic 4 – Physical Chemistry and Transition Elements", ["al-acids", "al-thermo", "al-redox", "al-transition"]],
     ["OCR A", "Topic 5 – Organic Chemistry and Analysis", ["al-aromatic", "al-acids-esters", "al-nitrogen", "al-synthesis", "al-analysis"]],
     ["OCR A", "Practical Skills (PAGs)", ["al-chem-practicals"]]]);
+  set("chemistry", "alevel", ["cie"], [
+    ["Physical chemistry", "Topic 1 – Atomic Structure", ["al-atomic"]],
+    ["Physical chemistry", "Topics 2 & 4 – Stoichiometry and Gases", ["al-amount"]],
+    ["Physical chemistry", "Topics 3 & 4 – Bonding and Solids", ["al-bonding"]],
+    ["Physical chemistry", "Topic 5 – Chemical Energetics", ["al-energetics"]],
+    ["Physical chemistry", "Topics 6 & 24 – Electrochemistry", ["al-redox"]],
+    ["Physical chemistry", "Topics 7 & 25 – Equilibria", ["al-equilibria", "al-acids"]],
+    ["Physical chemistry", "Topics 8 & 26 – Reaction Kinetics", ["al-kinetics"]],
+    ["Physical chemistry", "Topic 23 – Chemical Energetics (A Level)", ["al-thermo"]],
+    ["Inorganic chemistry", "Topic 9 – Chemical Periodicity", ["al-periodicity"]],
+    ["Inorganic chemistry", "Topics 10 & 27 – Group 2", ["al-group2"]],
+    ["Inorganic chemistry", "Topic 11 – Group 17", ["al-group7"]],
+    ["Inorganic chemistry", "Topic 12 – Nitrogen and Sulfur", ["al-nitrogen-sulfur"]],
+    ["Inorganic chemistry", "Topic 28 – Transition Elements", ["al-transition"]],
+    ["Organic chemistry", "Topics 13 & 29 – Introduction to Organic Chemistry", ["al-organic-basics"]],
+    ["Organic chemistry", "Topics 14, 15 & 20 – Hydrocarbons and Halogenoalkanes", ["al-alkanes", "al-alkenes"]],
+    ["Organic chemistry", "Topics 16 & 17 – Alcohols and Carbonyls", ["al-alcohols"]],
+    ["Organic chemistry", "Topics 18 & 33 – Carboxylic Acids and Derivatives", ["al-acids-esters"]],
+    ["Organic chemistry", "Topics 30, 31 & 32 – Arenes and Phenol", ["al-aromatic"]],
+    ["Organic chemistry", "Topics 19, 34 & 35 – Nitrogen Compounds and Polymers", ["al-nitrogen"]],
+    ["Organic chemistry", "Topics 21 & 36 – Organic Synthesis", ["al-synthesis"]],
+    ["Analysis", "Topics 22 & 37 – Analytical Techniques", ["al-analysis"]],
+    ["Practical skills", "Papers 3 & 5", ["al-chem-practicals"]]]);
 
   /* ---------- A-level Physics (AQA) ---------- */
   set("physics", "alevel", ["default", "aqa"], [
