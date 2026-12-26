@@ -421,7 +421,7 @@ MG("5.15", { t: "Equation of a line", ref: "A9, A10", mg: "equation-of-a-line.ph
     ["a", 3, 3, "Find the equation of the line through (2, −1) and (6, 7).", "y = 2x − 5", "m = 8 ÷ 4 = 2, and −1 = 4 + c."],
     ["a", 3, 3, "Find the equation of the line parallel to 2y = 6x + 1 that goes through (1, −2).", "y = 3x − 5", "The gradient is 3, and −2 = 3 + c."]] });
 
-const cone = (r, h, s, half) => geo({ w: 230, maxh: 280, pad: 26, items: [{ ell: [[0, 0], r, r * .25], back: true }, { line: [[-r, 0], [0, h]] }, { line: [[0, h], [r, 0]], label: s[2] || "", side: 1 }, { line: [[0, 0], [0, h]], dash: true, label: s[1] || "", side: 1 }, { line: [[0, 0], [r, 0]], label: s[0], side: -1 }, ...(half ? [{ arc: [[0, 0], r, 180, 360] }] : [])], alt: `A cone with ${s.filter(Boolean).join(", ")}${half ? " on top of a hemisphere" : ""}` });
+const cone = (r, h, s, half) => geo({ w: 230, maxh: 280, pad: 26, items: [{ ell: [[0, 0], r, r * .25], back: true }, { line: [[-r, 0], [0, h]] }, { line: [[0, h], [r, 0]], label: s[2] || "", side: 1 }, { line: [[0, 0], [0, h]], dash: true }, { text: [-r * .33, h * .27], s: s[1] || "" }, { line: [[0, 0], [r, 0]] }, { text: [r * .5, -r * .25 - .75], s: s[0] }, ...(half ? [{ arc: [[0, 0], r, 180, 360] }] : [])], alt: `A cone with ${s.filter(Boolean).join(", ")}${half ? " on top of a hemisphere" : ""}` });
 MG("5.16", { t: "Spheres, cones and pyramids", ref: "G17", mg: "spheresandcones.php", pdf: "5-spheres-and-cones.pdf",
   goals: ["Use the volume and surface area formulas", "Work with hemispheres and joined shapes", "Work backwards to find a length"],
   body: [

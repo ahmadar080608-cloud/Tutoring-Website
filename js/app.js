@@ -8,7 +8,7 @@ const qs=new URLSearchParams(location.search);
 const $=(sel,el=document)=>el.querySelector(sel);
 const $$=(sel,el=document)=>[...el.querySelectorAll(sel)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{\^([^{}]+)\}/g,"<sup>$1</sup>").replace(/\{v:([^{},]+),([^{},]+)\}/g,'<span class="cv"><span>$1</span><i>,</i><span>$2</span></span>').replace(/\{_([^{}]+)\}/g,"<sub>$1</sub>").replace(/\{([^{}]+?)\/\/([^{}]+?)\}/g,'<span class="fr"><span>$1</span><i>/</i><span>$2</span></span>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\[\[mf:(\w+)\]\]/g,(_,k)=>`<span class="mfig">${(window.MF||{})[k]||""}</span>`).replace(/\n/g,"<br>");
+const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{\^([^{}]+)\}/g,"<sup>$1</sup>").replace(/(\d)\^([−-]?\d+|[a-z](?![a-z]))/g,"$1<sup>$2</sup>").replace(/\{v:([^{},]+),([^{},]+)\}/g,'<span class="cv"><span>$1</span><i>,</i><span>$2</span></span>').replace(/\{_([^{}]+)\}/g,"<sub>$1</sub>").replace(/\{([^{}]+?)\/\/([^{}]+?)\}/g,'<span class="fr"><span>$1</span><i>/</i><span>$2</span></span>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\[\[mf:(\w+)\]\]/g,(_,k)=>`<span class="mfig">${(window.MF||{})[k]||""}</span>`).replace(/\n/g,"<br>");
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
@@ -62,6 +62,7 @@ function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)r
   if(window.FULL)out.push(...FULL.questions(s,l,t));
   if(window.FIT&&window.FIT.has(s,l,getBoard(s,l))){const b=getBoard(s,l);for(let i=out.length-1;i>=0;i--)if((out[i].src==="gen"||out[i].src==="bank")&&!window.FIT.question(s,l,b,out[i]))out.splice(i,1);}
   if(topic.q&&!(window.FIT&&!window.FIT.question(s,l,getBoard(s,l),{q:topic.q,ms:topic.a})))out.push({q:topic.q,type:"text",ms:topic.a,m:2,d:2,src:"check"});
+  const mix=window.FULL?FULL.mix(s,l,t):"";if(mix)for(let i=out.length-1;i>=0;i--)if(out[i].src!=="spec"){if(mix==="cut")out.splice(i,1);else out[i].hi=true;}
   myCards(s,l,t).forEach((c,i)=>{const [kind,f,b,,src,m,d]=c;if(kind==="q")out.push({q:f,type:"text",ms:b,m,d,src:"cards",from:src,cid:i});});
   return out.map(q=>({...q,s,l,t,topic:topic.t}));}
 function prepare(q){if(q.type!=="mcq"||q._ready)return q;const idx=shuffle(q.opts.map((_,i)=>i));return{...q,opts:idx.map(i=>q.opts[i]),ans:idx.indexOf(q.ans),_ready:true};}
@@ -72,7 +73,7 @@ function questionHTML(q,i,{showMarks=true,name="q"+i}={}){
   const head=`<div class="qhead"><span class="qnum">${i+1}</span><span class="badge ${["","g","","r"][q.d]||""}">${DIFF[q.d]||""}</span>${showMarks?`<span class="marks">[${q.m} mark${q.m>1?"s":""}]</span>`:""}</div>`;
   let body=`<p class="qtext">${fmt(q.q)}</p>`;
   if(q.type==="mcq")body+=`<div class="opts">${q.opts.map((o,k)=>`<label class="opt"><input type="radio" name="${name}" value="${k}"><span>${fmt(o)}</span></label>`).join("")}</div>`;
-  else if(q.type==="num")body+=q.acc?`<input class="ansbox" name="${name}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${/[²³⁴-⁹{^]/.test(q.ans)&&!/^\{[^^]*\/\/[^^]*\}$/.test(q.ans)?"Type a power with ^, so x² is x^2":/√/.test(q.ans)?"Type a root as sqrt, so √2 is sqrt2":/\/\//.test(q.ans)?"Type a fraction with /, so ¾ is 3/4":"Your answer"}">`:`<input class="ansbox" name="${name}" inputmode="decimal" placeholder="Your answer">`;
+  else if(q.type==="num")body+=q.acc?`<input class="ansbox" name="${name}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${/[²³⁴-⁹]|\{\^/.test(q.ans)?"Type a power with ^, so x² is x^2":/√/.test(q.ans)?"Type a root as sqrt, so √2 is sqrt2":/\/\//.test(q.ans)?"Type a fraction with /, so ¾ is 3/4":"Your answer"}">`:`<input class="ansbox" name="${name}" inputmode="decimal" placeholder="Your answer">`;
   else body+=`<textarea class="ansbox" name="${name}" rows="3" placeholder="Write your answer, then check it against the mark scheme"></textarea>`;
   return head+body;}
 const msText=q=>q.type==="mcq"?`Answer: ${q.opts[q.ans]}. ${q.ms||""}`:q.type==="num"?`Answer: ${q.ans}. ${q.ms||""}`:(q.ms||"");
