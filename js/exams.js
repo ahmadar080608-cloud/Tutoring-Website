@@ -3,7 +3,7 @@
 const {S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,store,cur,topicsFor,findTopic,isDone,conf,getBoard,questionsFor,prepare,mark,msText,questionHTML,url,header}=TH;
 header("exams");
 let mode=qs.get("mode")||"mini";
-const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"all",sel:new Set(qs.get("t")?[qs.get("t")]:[]),tier:"all",marks:60,mins:0,diff:"mix",n:10,src:"all"};
+const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"all",sel:new Set(qs.get("t")?[qs.get("t")]:[]),tier:store.get(`tier:${qs.get("s")||"maths"}:${qs.get("l")||"gcse"}`,"")||"all",marks:60,mins:0,diff:"mix",n:10,src:"all"};
 let paper=null,timer=null,left=0,paused=false;
 
 $("#app").innerHTML=`
@@ -56,7 +56,7 @@ function render(){$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.data
 
 /* ---------- build a paper ---------- */
 function build(ts,full){
-  const gen=Math.max(4,Math.ceil((full?st.marks/2:st.n)*1.5/ts.length));const pools=ts.map(t=>shuffle(questionsFor(st.s,st.l,t.id,{gen}).map(prepare)).filter(q=>!(st.src==="cards"&&q.src!=="cards")&&!(st.src==="site"&&q.src==="cards")).filter(q=>{if(!full||st.diff==="mix")return true;return st.diff==="1"?q.d<=2:q.d>=2;}));
+  const gen=Math.max(4,Math.ceil((full?st.marks/2:st.n)*1.5/ts.length));const pools=ts.map(t=>shuffle(questionsFor(st.s,st.l,t.id,{gen}).map(prepare)).filter(q=>!(st.src==="cards"&&q.src!=="cards")&&!(st.src==="site"&&q.src==="cards")).filter(q=>!(q.hi&&full&&st.tier==="f")).filter(q=>{if(!full||st.diff==="mix")return true;return st.diff==="1"?q.d<=2:q.d>=2;}));
   const items=[];let marks=0,guard=0;const target=full?st.marks:Infinity,count=full?Infinity:st.n;
   const order=shuffle(pools.map((_,i)=>i));let k=0;
   while(items.length<count&&marks<target&&guard++<2000){const i=order[k++%order.length];const q=pools[i].shift();if(!q){if(pools.every(p=>!p.length))break;continue;}

@@ -8,7 +8,7 @@ const qs=new URLSearchParams(location.search);
 const $=(sel,el=document)=>el.querySelector(sel);
 const $$=(sel,el=document)=>[...el.querySelectorAll(sel)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{\^([^{}]+)\}/g,"<sup>$1</sup>").replace(/\{_([^{}]+)\}/g,"<sub>$1</sub>").replace(/\{([^{}]+?)\/\/([^{}]+?)\}/g,'<span class="fr"><span>$1</span><i>/</i><span>$2</span></span>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\[\[mf:(\w+)\]\]/g,(_,k)=>`<span class="mfig">${(window.MF||{})[k]||""}</span>`).replace(/\n/g,"<br>");
+const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{\^([^{}]+)\}/g,"<sup>$1</sup>").replace(/\{v:([^{},]+),([^{},]+)\}/g,'<span class="cv"><span>$1</span><i>,</i><span>$2</span></span>').replace(/\{_([^{}]+)\}/g,"<sub>$1</sub>").replace(/\{([^{}]+?)\/\/([^{}]+?)\}/g,'<span class="fr"><span>$1</span><i>/</i><span>$2</span></span>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\[\[mf:(\w+)\]\]/g,(_,k)=>`<span class="mfig">${(window.MF||{})[k]||""}</span>`).replace(/\n/g,"<br>");
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
@@ -46,9 +46,10 @@ function unitsFor(s,l,board){const lv=S[s]&&S[s].levels[l];if(!lv)return[];
     return {grp,name,entries,topics:raw.filter(i=>all[i]&&!used.has(i)&&used.add(i)).map(i=>all[i])};});
   const rest=Object.values(all).filter(t=>!used.has(t.id));if(rest.length)out.push({grp:"More",name:"Other topics",topics:rest});
   return out;}
-function topicsFor(s,l,board){const out=[];if(!board)board=getBoard(s,l);
-  unitsFor(s,l,board).forEach(u=>u.topics.forEach(t=>{if(board&&board!=="all"&&t.only&&!t.only.includes(board))return;out.push({...t,unit:u.name,grp:u.grp});}));return out;}
-const findTopic=(s,l,id)=>topicsFor(s,l,"all").find(t=>t.id===id);
+const gone=(s,l,id,part)=>!!(window.FULL&&FULL.gone(s,l,id,part));
+function topicsFor(s,l,board,every){const out=[];if(!board)board=getBoard(s,l);
+  unitsFor(s,l,board).forEach(u=>u.topics.forEach(t=>{if(board&&board!=="all"&&t.only&&!t.only.includes(board))return;if(!every&&gone(s,l,t.id))return;out.push({...t,unit:u.name,grp:u.grp});}));return out;}
+const findTopic=(s,l,id)=>topicsFor(s,l,"all",true).find(t=>t.id===id);
 const anims=t=>[].concat(t.anim||[]).filter(a=>(window.ANIMS||{})[a]);
 const url=(s,l,t,tab,part)=>t?`topic.html?s=${s}&l=${l}&t=${t}${tab?"&tab="+tab:""}${part?"&part="+part:""}`:`subject.html?s=${s}&l=${l}`;
 
@@ -343,17 +344,17 @@ function subject(){
     $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.</p>`;
     let total=0,done=0;
     let lastGrp=null;const seenT=new Set();
-    $("#units").innerHTML=unitsFor(s,l,board).map(u=>{const ts=u.topics.filter(t=>{if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(f&&!(t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
+    $("#units").innerHTML=unitsFor(s,l,board).map(u=>{const ts=u.topics.filter(t=>{if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(gone(s,l,t.id))return false;if(f&&!(t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
         if(show==="todo"&&d)return false;if(show==="done"&&!d)return false;if(["r","a","g"].includes(show)&&c!==show)return false;
         if(gr&&t.g){const [lo,hi]=t.g.split("–").map(Number);if(gr==="f"&&lo>5)return false;if(gr==="h"&&hi<4)return false;if(gr==="7"&&hi<7)return false;}return true;});
-      if(u.entries){const keep=u.entries.filter(e=>{const t=e.topic;if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(f&&!(e.label+" "+t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
+      if(u.entries){const keep=u.entries.filter(e=>{const t=e.topic;if(board!=="all"&&t.only&&!t.only.includes(board))return false;const no=(e.label||"").split(" ")[0],g=+no.split(".")[0];if(/^\d+\.\d+$/.test(no)){if(gone(s,l,t.id,no))return false;const ps=window.FULL?(FULL.get(s,l,t.id)||{parts:[]}).parts:[],p=ps.find(x=>x.id===no);if(gr==="f"&&(p?p.hi:g>5))return false;if(gr==="h"&&g<4)return false;if(gr==="7"&&g<7)return false;}if(f&&!(e.label+" "+t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
           if(show==="todo"&&d)return false;if(show==="done"&&!d)return false;if(["r","a","g"].includes(show)&&c!==show)return false;return true;});
         if(!keep.length)return "";
         keep.forEach(e=>{if(!seenT.has(e.topic.id)){seenT.add(e.topic.id);total++;if(isDone(s,l,e.topic.id))done++;}});
         const gh=u.grp!==lastGrp?`${lastGrp!==null?"</div>":""}${u.grp?`<div class="grp-head">${esc(u.grp)}</div>`:""}<div class="unit-grid">`:"";lastGrp=u.grp;
         return `${gh}<div class="unit mg"><h2>${esc(u.name)} <span class="count">${keep.length} item${keep.length>1?"s":""}</span></h2><ol class="mg-list">${keep.map(e=>{const t=e.topic,d=isDone(s,l,t.id),c=conf(s,l,t.id),m=e.label.match(/^(\d+\.\d+)\s+(.*)$/);
-          const pt=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.some(p=>p.id===m[1])?m[1]:"",pd=pt?store.get(`lessonParts:${s}:${l}:${t.id}`,[]).includes(pt):d;
-          return `<li><a class="${pd?"done":""}" href="${url(s,l,t.id,"",pt)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${pd?"Done":"Not done yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
+          const own=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.find(p=>p.id===m[1]&&p.only);const pt=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.some(p=>p.id===m[1])?m[1]:"",pd=pt?store.get(`lessonParts:${s}:${l}:${t.id}`,[]).includes(pt):d;
+          return `<li><a class="${pd?"done":""}" href="${url(s,l,t.id,"",pt)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(own?own.t:m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${pd?"Done":"Not done yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
       if(!ts.length)return"";
       const cards=ts.map(t=>{const d=isDone(s,l,t.id),c=conf(s,l,t.id);total++;if(d)done++;const na=anims(t).length;const nq=qCount[t.id];
         return `<a class="topic-card ${d?"done":""}" href="${url(s,l,t.id)}"><span class="tick" title="${d?"Taught":"Not taught yet"}"></span><strong>${esc(t.t)}</strong><small>${esc(t.s||"")}</small>

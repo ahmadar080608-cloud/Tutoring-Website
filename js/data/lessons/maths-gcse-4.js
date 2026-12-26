@@ -407,7 +407,7 @@ MG("4.14", { t: "Cylinders", ref: "G16, G17, N8", mg: "cylinders.php", pdf: "4-c
     ["m", 1, 2, "What shape is the curved surface of a cylinder when you flatten it out?", "A rectangle", "A circle", "A trapezium", "A sector", "Think of the label on a tin."],
     ["a", 3, 3, "A cylinder has a height of 10 cm and a curved surface area of 80π cm². Write its volume in cm³ in terms of π.", "160π", "2πr × 10 = 80π, so r = 4. π × 16 × 10 = 160π."]] });
 
-MG("4.15", { t: "Constructions and loci", ref: "G2", mg: "loci-and-construction.php", pdf: "4-loci-and-construction.pdf",
+MG("4.15", { t: "Constructions and loci", ref: "G2", mg: "loci-and-construction.php", pdf: "4-loci-and-construction.pdf", no: ["igcse_ed", "cie"],
   goals: ["Construct triangles and bisectors with a ruler and compasses", "Know what each locus looks like", "Shade a region that fits several rules"],
   body: [
     "A **construction** is an accurate drawing done with only a ruler, a pencil and a pair of compasses. **Leave your arcs in.** They're the proof that you did it properly, and rubbing them out loses marks.",
@@ -468,7 +468,7 @@ MG("4.16", { t: "Bearings", ref: "G15, R2", mg: "bearings.php", pdf: "4-bearings
 const sq = (cells, o = {}) => cells.map(([x, y]) => ({ poly: [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], fill: true }));
 const iso = (cubes) => { const it = [], pr = ([x, y, z]) => [(x - y) * .87, (x + y) * -.5 + z]; [...cubes].sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2])).forEach(([x, y, z]) => { const p = (a, b, c) => pr([x + a, y + b, z + c]); it.push({ poly: [p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], hole: true }, { poly: [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], hole: true, fill: true }, { poly: [p(0, 1, 0), p(1, 1, 0), p(1, 1, 1), p(0, 1, 1)], hole: true }); }); return it; };
 const S1 = [[0, 1, 0], [1, 1, 0], [2, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1]];
-MG("4.17", { t: "Plans and elevations", ref: "G13, G12", mg: "plans-and-elevations.php", pdf: "4-plans-and-elevations.pdf",
+MG("4.17", { t: "Plans and elevations", ref: "G13, G12", mg: "plans-and-elevations.php", pdf: "4-plans-and-elevations.pdf", no: ["igcse_ed", "cie"],
   goals: ["Draw the plan and elevations of a solid", "Build up a solid from its views", "Use the measurements correctly"],
   body: [
     "A solid can be drawn flat by looking at it from three directions. The **plan** is the view from directly above. The **front elevation** is the view from the front. The **side elevation** is the view from the side.",
@@ -553,7 +553,7 @@ MG("4.19", { t: "Probability tables and expected results", ref: "P2, P3, P4, P5"
     ["t", 2, 2, "Amy flips a drawing pin 20 times. Ben flips it 500 times. Whose results give a better estimate of the probability that it lands point up? Why?", "Ben's (1), because he did more trials (1)."]] });
 
 const scat = (o = {}) => graph({ x: [0, 10, 2], y: [0, 100, 20], h: 270, w: 330, sub: 2, xl: "Hours of revision", yl: "Test mark", cross: true, pts: [[1, 28], [2, 38], [2.5, 32], [3, 46], [4, 50], [5, 54], [5.5, 66], [6.5, 64], [7, 78], [8, 80], [9, 88]].map(([a, b]) => [a, b]), alt: "Scatter graph of test marks against hours of revision. The points go up from left to right", ...o });
-MG("4.20", { t: "Scatter graphs", ref: "S6", mg: "scatter-graphs.php", pdf: "4-scatter-graphs.pdf",
+MG("4.20", { t: "Scatter graphs", ref: "S6", mg: "scatter-graphs.php", pdf: "4-scatter-graphs.pdf", no: ["igcse_ed"],
   goals: ["Describe correlation", "Draw a line of best fit and use it", "Know when a prediction can't be trusted"],
   body: [
     "A scatter graph shows whether two things are connected. Each cross is one person (or car, or day), placed by its two measurements.",

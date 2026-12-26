@@ -47,7 +47,7 @@ function geo({ items, w = 320, alt = "Diagram", pad = 34, maxh = 300, inner = ""
 
 /* axes: x:[min,max,step] y:[min,max,step]; fns:[{f,from,to,c,label}], pts:[[x,y,"A",dx,dy]], lines:[[x1,y1,x2,y2,cls]], polys:[{p:[..],c,fill,label}], cross:true draws points as crosses */
 function graph({ x, y, w = 330, h, fns = [], pts = [], lines = [], polys = [], xl, yl, alt = "Graph", cross, grid = true, nums = true, texts = [], sub = 1 }){
-  const neg = x[0] < 0 || y[0] < 0, L = neg ? 14 : yl ? 52 : 38, B = neg ? 14 : xl ? 44 : 26, tp = 16, R = 16, sq = !h; const kx = (w - L - R) / (x[1] - x[0]); const ky = sq ? kx : (h - tp - B) / (y[1] - y[0]); const H = tp + B + ky * (y[1] - y[0]);
+  const neg = x[0] < 0 || y[0] < 0, L = x[0] < 0 ? 14 : neg ? 30 : yl ? 52 : 38, B = y[0] < 0 ? 14 : neg ? 28 : xl ? 44 : 26, tp = 16, R = 16, sq = !h; const kx = (w - L - R) / (x[1] - x[0]); const ky = sq ? kx : (h - tp - B) / (y[1] - y[0]); const H = tp + B + ky * (y[1] - y[0]);
   const X = v => L + (v - x[0]) * kx, Y = v => tp + (y[1] - v) * ky, ax = Math.min(Math.max(0, x[0]), x[1]), ay = Math.min(Math.max(0, y[0]), y[1]);
   let o = "";
   if (grid) o += `<path d="${rng(x[0], x[1], x[2] / sub).map(v => `M${r1(X(v))} ${r1(Y(y[0]))}V${r1(Y(y[1]))}`).join("")}${rng(y[0], y[1], y[2] / sub).map(v => `M${r1(X(x[0]))} ${r1(Y(v))}H${r1(X(x[1]))}`).join("")}" class="mgrid"/>`;
