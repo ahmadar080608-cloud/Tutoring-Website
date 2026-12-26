@@ -8,7 +8,7 @@ const qs=new URLSearchParams(location.search);
 const $=(sel,el=document)=>el.querySelector(sel);
 const $$=(sel,el=document)=>[...el.querySelectorAll(sel)];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\n/g,"<br>");
+const fmt=s=>esc(s).replace(/\[\[img:(https:\/\/remnote-user-data\.s3\.amazonaws\.com\/[^\]\s]+)\]\]/g,'<img class="card-img" src="$1" alt="" loading="lazy">').replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,'<code class="mono">$1</code>').replace(/\{\^([^{}]+)\}/g,"<sup>$1</sup>").replace(/\{_([^{}]+)\}/g,"<sub>$1</sub>").replace(/\{([^{}]+?)\/\/([^{}]+?)\}/g,'<span class="fr"><span>$1</span><i>/</i><span>$2</span></span>').replace(/\{(\d+),(-?\d+),([A-Za-z]+)\}/g,(_,a,z,x)=>`<span class="nuc"><span class="nz"><sup>${a}</sup><sub>${z.replace("-","−")}</sub></span>${x}</span>`).replace(/\[\[mf:(\w+)\]\]/g,(_,k)=>`<span class="mfig">${(window.MF||{})[k]||""}</span>`).replace(/\n/g,"<br>");
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- storage, namespaced per student ---------- */
@@ -50,7 +50,7 @@ function topicsFor(s,l,board){const out=[];if(!board)board=getBoard(s,l);
   unitsFor(s,l,board).forEach(u=>u.topics.forEach(t=>{if(board&&board!=="all"&&t.only&&!t.only.includes(board))return;out.push({...t,unit:u.name,grp:u.grp});}));return out;}
 const findTopic=(s,l,id)=>topicsFor(s,l,"all").find(t=>t.id===id);
 const anims=t=>[].concat(t.anim||[]).filter(a=>(window.ANIMS||{})[a]);
-const url=(s,l,t,tab)=>t?`topic.html?s=${s}&l=${l}&t=${t}${tab?"&tab="+tab:""}`:`subject.html?s=${s}&l=${l}`;
+const url=(s,l,t,tab,part)=>t?`topic.html?s=${s}&l=${l}&t=${t}${tab?"&tab="+tab:""}${part?"&part="+part:""}`:`subject.html?s=${s}&l=${l}`;
 
 /* ---------- questions ---------- */
 function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)return[];const out=[];
@@ -65,13 +65,13 @@ function questionsFor(s,l,t,{gen=3}={}){const topic=findTopic(s,l,t);if(!topic)r
   return out.map(q=>({...q,s,l,t,topic:topic.t}));}
 function prepare(q){if(q.type!=="mcq"||q._ready)return q;const idx=shuffle(q.opts.map((_,i)=>i));return{...q,opts:idx.map(i=>q.opts[i]),ans:idx.indexOf(q.ans),_ready:true};}
 const DIFF=["","Easy","Medium","Hard"];
-function mark(q,input){if(q.type==="num"){const v=parseFloat(String(input).replace("−","-").replace(/[^0-9.eE+\-]/g,""));if(!isFinite(v))return 0;return Math.abs(v-q.ans)<=q.tol?q.m:0;}
+function mark(q,input){if(q.acc)return window.MX&&MX.same(input,q.acc)?q.m:0;if(q.type==="num"){const v=parseFloat(String(input).replace("−","-").replace(/[^0-9.eE+\-]/g,""));if(!isFinite(v))return 0;return Math.abs(v-q.ans)<=q.tol?q.m:0;}
   if(q.type==="mcq")return +input===q.ans?q.m:0;return null;}
 function questionHTML(q,i,{showMarks=true,name="q"+i}={}){
   const head=`<div class="qhead"><span class="qnum">${i+1}</span><span class="badge ${["","g","","r"][q.d]||""}">${DIFF[q.d]||""}</span>${showMarks?`<span class="marks">[${q.m} mark${q.m>1?"s":""}]</span>`:""}</div>`;
   let body=`<p class="qtext">${fmt(q.q)}</p>`;
   if(q.type==="mcq")body+=`<div class="opts">${q.opts.map((o,k)=>`<label class="opt"><input type="radio" name="${name}" value="${k}"><span>${fmt(o)}</span></label>`).join("")}</div>`;
-  else if(q.type==="num")body+=`<input class="ansbox" name="${name}" inputmode="decimal" placeholder="Your answer">`;
+  else if(q.type==="num")body+=q.acc?`<input class="ansbox" name="${name}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${/[²³⁴-⁹{^]/.test(q.ans)&&!/^\{[^^]*\/\/[^^]*\}$/.test(q.ans)?"Type a power with ^, so x² is x^2":/√/.test(q.ans)?"Type a root as sqrt, so √2 is sqrt2":/\/\//.test(q.ans)?"Type a fraction with /, so ¾ is 3/4":"Your answer"}">`:`<input class="ansbox" name="${name}" inputmode="decimal" placeholder="Your answer">`;
   else body+=`<textarea class="ansbox" name="${name}" rows="3" placeholder="Write your answer, then check it against the mark scheme"></textarea>`;
   return head+body;}
 const msText=q=>q.type==="mcq"?`Answer: ${q.opts[q.ans]}. ${q.ms||""}`:q.type==="num"?`Answer: ${q.ans}. ${q.ms||""}`:(q.ms||"");
@@ -352,7 +352,8 @@ function subject(){
         keep.forEach(e=>{if(!seenT.has(e.topic.id)){seenT.add(e.topic.id);total++;if(isDone(s,l,e.topic.id))done++;}});
         const gh=u.grp!==lastGrp?`${lastGrp!==null?"</div>":""}${u.grp?`<div class="grp-head">${esc(u.grp)}</div>`:""}<div class="unit-grid">`:"";lastGrp=u.grp;
         return `${gh}<div class="unit mg"><h2>${esc(u.name)} <span class="count">${keep.length} item${keep.length>1?"s":""}</span></h2><ol class="mg-list">${keep.map(e=>{const t=e.topic,d=isDone(s,l,t.id),c=conf(s,l,t.id),m=e.label.match(/^(\d+\.\d+)\s+(.*)$/);
-          return `<li><a class="${d?"done":""}" href="${url(s,l,t.id)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${d?"Taught":"Not taught yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
+          const pt=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.some(p=>p.id===m[1])?m[1]:"",pd=pt?store.get(`lessonParts:${s}:${l}:${t.id}`,[]).includes(pt):d;
+          return `<li><a class="${pd?"done":""}" href="${url(s,l,t.id,"",pt)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${pd?"Done":"Not done yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
       if(!ts.length)return"";
       const cards=ts.map(t=>{const d=isDone(s,l,t.id),c=conf(s,l,t.id);total++;if(d)done++;const na=anims(t).length;const nq=qCount[t.id];
         return `<a class="topic-card ${d?"done":""}" href="${url(s,l,t.id)}"><span class="tick" title="${d?"Taught":"Not taught yet"}"></span><strong>${esc(t.t)}</strong><small>${esc(t.s||"")}</small>
