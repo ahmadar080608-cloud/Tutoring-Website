@@ -240,7 +240,7 @@ init(el){const o=canvas(el,250);const v=controls(el,[{id:"r",label:"Expected rat
 const crit={1:3.84,2:5.99,3:7.81};
 o.redraw=()=>{clear(o);const ctx=o.ctx;const ra=v.r.split(":").map(Number);const obs=[v.o1,v.o2,v.o3,v.o4].slice(0,ra.length);const N=obs.reduce((a,b)=>a+b,0);const tot=ra.reduce((a,b)=>a+b,0);const exp=ra.map(x=>N*x/tot);
  let chi=0;obs.forEach((x,i)=>chi+=exp[i]?(x-exp[i])**2/exp[i]:0);const df=ra.length-1;const top=Math.max(...obs,...exp)*1.15||1;const P=plot(o,-0.6,ra.length-0.4,0,top,44);P.axes("","number",[1,KIT.nice(top)]);const w=(P.X(1)-P.X(0))*0.3;
- obs.forEach((x,i)=>{ctx.fillStyle=C.coral;ctx.fillRect(P.X(i)-w,P.Y(x),w,P.Y(0)-P.Y(x));ctx.fillStyle=C.g3;ctx.fillRect(P.X(i),P.Y(exp[i]),w,P.Y(0)-P.Y(exp[i]));});text(ctx,"observed (coral) · expected (green)",o.W-10,20,C.muted,"right",SM);
+ obs.forEach((x,i)=>{ctx.fillStyle=C.coral;ctx.fillRect(P.X(i)-w,P.Y(x),w,P.Y(0)-P.Y(x));ctx.fillStyle=C.g3;ctx.fillRect(P.X(i),P.Y(exp[i]),w,P.Y(0)-P.Y(exp[i]));});text(ctx,"observed (red) · expected (green)",o.W-10,20,C.muted,"right",SM);
  r.innerText=`χ² = Σ(O − E)²/E = ${chi.toFixed(2)}, degrees of freedom = ${df}, critical value (p = 0.05) = ${crit[df]}\n${chi<crit[df]?"χ² < critical value: accept the null hypothesis. The difference is due to chance.":"χ² > critical value: reject the null hypothesis. Something else is going on (e.g. linkage)."}`;};o.redraw();}};
 
 /* PCR + gel */
@@ -278,6 +278,6 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const dir=v.l==="left"?-1:v.l==="right"?1
  ctx.fillStyle="#8a6a4a";ctx.fillRect(bx-60,by,120,20);ctx.strokeStyle="#4a8a3a";ctx.lineWidth=10;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx,by-80,bx+bend*120,by-170);ctx.stroke();
  for(let i=0;i<6;i++){const y=by-20-i*25;const x=bx+bend*120*Math.pow((by-y)/170,2);dot(ctx,x+(dir===0?0:-dir*8),y,C.coralD,3.5);}
  const lx=dir<0?30:dir>0?o.W-30:o.W/2,ly=dir===0?20:60;dot(ctx,lx,ly,"#f6c445",16);for(let k=0;k<5;k++)arrow(ctx,lx-dir*20,ly+(dir===0?20:k*8-16),lx-dir*70,ly+(dir===0?60:k*8-16),"#f6c445");
- r.innerText=dir?`Light from the ${v.l}: auxin (coral dots) gathers on the shaded side → those cells elongate more → the shoot bends towards the light.`:"Light from above: auxin spreads evenly, so the shoot grows straight up.";};
+ r.innerText=dir?`Light from the ${v.l}: auxin (red dots) gathers on the shaded side → those cells elongate more → the shoot bends towards the light.`:"Light from above: auxin spreads evenly, so the shoot grows straight up.";};
 loop(o,dt=>{t+=dt;o.redraw();});}};
 })();

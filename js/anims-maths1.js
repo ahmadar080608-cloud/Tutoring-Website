@@ -37,7 +37,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const {n,d}=v;const f=n/d;
 A.compound={title:"Multipliers: compound interest & depreciation",help:"Each year the amount is multiplied by the same multiplier. Compare compound with simple interest.",
 init(el){const o=canvas(el,280);const v=controls(el,[{id:"P",label:"Start amount £",min:100,max:5000,step:100,value:1000},{id:"rate",label:"Rate % per year",min:-30,max:30,step:0.5,value:5},{id:"n",label:"Years",min:1,max:15,step:1,value:8},{id:"cmp",label:"Compare with simple interest",options:[["1","Show"],["0","Hide"]],value:"1"}],()=>o.redraw());const r=readout(el);
 o.redraw=()=>{clear(o);const {P,rate,n}=v;const m=1+rate/100;const vals=[...Array(n+1)].map((_,k)=>P*Math.pow(m,k));const simp=[...Array(n+1)].map((_,k)=>P*(1+rate/100*k));const top=Math.max(...vals,...simp)*1.1;
- const pl=plot(o,-0.6,n+0.6,0,top,50);pl.axes("year","£",[1,KIT.nice(top)]);const ctx=o.ctx;const w=(pl.X(1)-pl.X(0))*0.6;
+ const pl=plot(o,-0.6,n+0.6,0,top,50);pl.axes("","£",[1,KIT.nice(top)]);KIT.text(o.ctx,"year",o.W-14,o.H-3,C.ink,"right","600 13px Inter, sans-serif");const ctx=o.ctx;const w=(pl.X(1)-pl.X(0))*0.6;
  vals.forEach((y,k)=>{ctx.fillStyle=k===n?C.coralD:C.coral;ctx.fillRect(pl.X(k)-w/2,pl.Y(y),w,pl.Y(0)-pl.Y(y));});
  if(v.cmp==="1"){ctx.strokeStyle=C.blue;ctx.lineWidth=2;ctx.beginPath();simp.forEach((y,k)=>k?ctx.lineTo(pl.X(k),pl.Y(y)):ctx.moveTo(pl.X(k),pl.Y(y)));ctx.stroke();}
  r.innerText=`Multiplier = 1 ${rate>=0?"+":"−"} ${Math.abs(rate)}/100 = ${r3(m)}\nAfter ${n} years: £${P} × ${r3(m)}^${n} = £${vals[n].toFixed(2)}${v.cmp==="1"?`   (simple interest, blue line: £${simp[n].toFixed(2)})`:""}`;};o.redraw();}};
@@ -93,7 +93,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const h=+v.acc/2;const a=Math.round(v.a/+
  r.innerText=`a is in [${fmt(al)}, ${fmt(au)}), b is in [${fmt(bl)}, ${fmt(bu)})\nUpper bound = ${fmt(mx.x)} ${sym} ${fmt(mx.y)} = ${r3(mx.z)}    Lower bound = ${fmt(mn.x)} ${sym} ${fmt(mn.y)} = ${r3(mn.z)}`;};o.redraw();}};
 
 /* Expanding brackets with an area grid */
-A.areagrid={title:"Expanding & factorising with an area grid",help:"(x + a)(x + b) is the area of a rectangle. The four pieces are x², ax, bx and ab. Coral pieces are negative.",
+A.areagrid={title:"Expanding & factorising with an area grid",help:"(x + a)(x + b) is the area of a rectangle. The four pieces are x², ax, bx and ab. Red pieces are negative.",
 init(el){const o=canvas(el,300);const v=controls(el,[{id:"a",label:"a",min:-6,max:6,step:1,value:3},{id:"b",label:"b",min:-6,max:6,step:1,value:2},{id:"k",label:"Coefficient of x in first bracket",min:1,max:3,step:1,value:1}],()=>o.redraw());const r=readout(el);
 o.redraw=()=>{clear(o);const ctx=o.ctx;const {a,b,k}=v;const X=110,u=14,x0=70,y0=40;
  const W1=X*k,W2=Math.abs(a)*u,H1=X,H2=Math.abs(b)*u;
@@ -108,7 +108,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const {a,b,k}=v;const X=110,u=14,x0=70,y0
 /* Balance scales for solving equations */
 A.balance={title:"Solving equations on a balance",help:"Press 'Next step'. Whatever happens to one side happens to the other, so the scales stay level.",
 init(el){const o=canvas(el,300);const r=readout(el);let eq,steps,si;
-function gen(){const x=1+Math.floor(Math.random()*6),c=Math.floor(Math.random()*3),a=c+1+Math.floor(Math.random()*3),b=Math.floor(Math.random()*8),d=b+(a-c)*x;eq={a,b,c,d,x};
+function gen(){const x=1+Math.floor(Math.random()*6),c=Math.floor(Math.random()*3),a=c+1+Math.floor(Math.random()*3),b=1+Math.floor(Math.random()*7),d=b+(a-c)*x;eq={a,b,c,d,x};
  const X=k=>k===1?"x":k+"x";steps=[{a,b,c,d,t:`Start: ${X(a)} + ${b} = ${c?X(c)+" + ":""}${d}`}];if(c)steps.push({a:a-c,b,c:0,d,t:`Take ${X(c)} from both sides: ${X(a-c)} + ${b} = ${d}`});if(b)steps.push({a:a-c,b:0,c:0,d:d-b,t:`Take ${b} from both sides: ${X(a-c)} = ${d-b}`});if(a-c>1)steps.push({a:1,b:0,c:0,d:(d-b)/(a-c),t:`Divide both sides by ${a-c}: x = ${(d-b)/(a-c)}`});si=0;o.redraw();}
 buttons(el,[["Next step ▶",()=>{if(si<steps.length-1){si++;o.redraw();}},"coral"],["New equation",()=>gen()]]);
 o.redraw=()=>{if(!steps)return;clear(o);const ctx=o.ctx;const s=steps[si];const cx=o.W/2,py=80;
@@ -118,7 +118,7 @@ o.redraw=()=>{if(!steps)return;clear(o);const ctx=o.ctx;const s=steps[si];const 
   for(let i=0;i<b;i++){const col=i%10;const row=Math.floor(i/10);dot(ctx,x+col*12+6,py+22+row*13,C.blue,5.5);}
   if(b)x+=Math.min(b,10)*12;};
  pan(-1,s.a,s.b);pan(1,s.c,s.d);
- text(ctx,s.t,cx,o.H-50,C.ink,"center",BIG);
+ text(ctx,s.t,cx,46,C.ink,"center",BIG);
  r.innerText=steps.slice(0,si+1).map((q,i)=>`${i+1}. ${q.t}`).join("\n")+(si===steps.length-1?`\n✓ Check: ${eq.a}(${eq.x}) + ${eq.b} = ${eq.a*eq.x+eq.b}, ${eq.c}(${eq.x}) + ${eq.d} = ${eq.c*eq.x+eq.d}`:"");};gen();}};
 
 /* Simultaneous equations as intersecting lines */
@@ -202,7 +202,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const n=v.n,s=18,x0=30;
   r.innerText=`(2n + 1) + (2m + 1) = 2n + 2m + 2 = 2(n + m + 1), which is a multiple of 2, so even.\nHere: ${2*n+1} + ${2*m+1} = ${2*n+2*m+2}`;}
  else if(v.p==="sq"){const cols=[C.coral,C.blue,C.g2,C.purple,C.coralD,C.g,C.blue,C.coral];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=Math.max(i,j);dot(ctx,x0+i*s,30+j*s,cols[k%cols.length],7);}
   r.innerText=`Each L-shape adds the next odd number: ${[...Array(n)].map((_,i)=>2*i+1).join(" + ")} = ${n*n} = ${n}²\nProof: n² − (n − 1)² = 2n − 1, the nth odd number.`;}
- else if(v.p==="c3"){[n,n+1,n+2].forEach((c,k)=>{for(let i=0;i<c;i++)dot(ctx,x0+i*s,50+k*s*1.4,i<n?C.g2:C.coral,7);});text(ctx,"Green: three columns of n. Coral: the extra 0 + 1 + 2 = 3.",x0,170,C.muted);
+ else if(v.p==="c3"){[n,n+1,n+2].forEach((c,k)=>{for(let i=0;i<c;i++)dot(ctx,x0+i*s,50+k*s*1.4,i<n?C.g2:C.coral,7);});text(ctx,"Green: three columns of n. Red: the extra 0 + 1 + 2 = 3.",x0,170,C.muted);
   r.innerText=`n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1), a multiple of 3.\nHere: ${n} + ${n+1} + ${n+2} = ${3*n+3} = 3 × ${n+1}`;}
  else{const a=2*n,b=3;for(let j=0;j<b;j++)for(let i=0;i<a;i++)dot(ctx,x0+i*s,40+j*s,i<n?C.coral:C.blue,7);text(ctx,"Split down the middle: two equal halves.",x0,130,C.muted);
   r.innerText=`2n × (2m + 1) = 2[n(2m + 1)], a multiple of 2, so even.\nHere: ${a} × ${b} = ${a*b}`;}};o.redraw();}};
@@ -239,5 +239,5 @@ o.redraw=()=>{clear(o);const {u,v1,t1,t2,t3}=v;const T=t1+t2+t3;const P=plot(o,0
  for(let i=0;i<3;i++){poly(ctx,[[P.X(pts[i][0]),P.Y(0)],[P.X(pts[i][0]),P.Y(pts[i][1])],[P.X(pts[i+1][0]),P.Y(pts[i+1][1])],[P.X(pts[i+1][0]),P.Y(0)]],cols[i]);}
  P.axes("t / s","v / m/s",[KIT.nice(T),5]);ctx.strokeStyle=C.g;ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1])));ctx.stroke();
  const a1=(v1-u)/t1,a3=-v1/t3,s1=(u+v1)/2*t1,s2=v1*t2,s3=v1*t3/2;
- r.innerText=`Stage 1: a = (${v1} − ${u})/${t1} = ${r3(a1)} m/s², distance ${r3(s1)} m (coral)\nStage 2: a = 0, distance ${s2} m (blue)   Stage 3: a = ${r3(a3)} m/s², distance ${r3(s3)} m (purple)\nTotal distance = ${r3(s1+s2+s3)} m   Average speed = ${r3((s1+s2+s3)/T)} m/s`;};o.redraw();}};
+ r.innerText=`Stage 1: a = (${v1} − ${u})/${t1} = ${r3(a1)} m/s², distance ${r3(s1)} m (red)\nStage 2: a = 0, distance ${s2} m (blue)   Stage 3: a = ${r3(a3)} m/s², distance ${r3(s3)} m (purple)\nTotal distance = ${r3(s1+s2+s3)} m   Average speed = ${r3((s1+s2+s3)/T)} m/s`;};o.redraw();}};
 })();

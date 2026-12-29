@@ -15,7 +15,7 @@ o.redraw=()=>{clear(o);const rs=[v.r1,v.r2,v.r3].concat(v.deg==="4"?[v.r4]:[]);c
  r.innerText=`y = ${v.k}${rs.map(q=>`(x ${sg(-q)})`).join("")}\n${Object.entries(cnt).map(([q,c])=>c===1?`crosses at x = ${q}`:c===2?`touches at x = ${q} (double root)`:`flattens through x = ${q} (triple root)`).join("; ")}. y-intercept ${r3(f(0))}.`;};o.redraw();}};
 
 /* Partial fractions */
-A.partialfrac={title:"Partial fractions: splitting a fraction",help:"The coral curve is (px + q)/((x − a)(x − b)). The two dashed curves are A/(x − a) and B/(x − b). Add them and you get the coral curve exactly.",
+A.partialfrac={title:"Partial fractions: splitting a fraction",help:"The red curve is (px + q)/((x − a)(x − b)). The two dashed curves are A/(x − a) and B/(x − b). Add them and you get the red curve exactly.",
 init(el){const o=canvas(el,320);const v=controls(el,[{id:"p",label:"p",min:-5,max:5,step:1,value:5},{id:"q",label:"q",min:-6,max:6,step:1,value:1},{id:"a",label:"a",min:-3,max:3,step:1,value:1},{id:"b",label:"b",min:-3,max:3,step:1,value:-1}],()=>o.redraw());const r=readout(el);
 o.redraw=()=>{clear(o);const {p,q,a,b}=v;if(a===b){r.innerText="Choose a ≠ b (a repeated factor needs A/(x−a) + B/(x−a)²).";return;}const Aa=(p*a+q)/(a-b),Bb=(p*b+q)/(b-a);const P=plot(o,-5,5,-8,8);P.axes();
  const seg=(g,col,w,dash)=>{o.ctx.setLineDash(dash||[]);[[-5,Math.min(a,b)-0.02],[Math.min(a,b)+0.02,Math.max(a,b)-0.02],[Math.max(a,b)+0.02,5]].forEach(([s,e])=>P.fn(g,col,w,s,e));o.ctx.setLineDash([]);};
@@ -143,7 +143,7 @@ o.redraw=()=>{clear(o);const {n,p}=v;const rr=Math.min(v.r,n);const ps=[...Array
  r.innerText=`${({eq:`P(X = ${rr})`,le:`P(X ≤ ${rr})`,ge:`P(X ≥ ${rr})`})[v.m]} = ${tot.toFixed(4)}   Mean np = ${r3(mu)}, variance np(1 − p) = ${r3(s*s)}${approx}`;};o.redraw();}};
 
 /* Hypothesis test */
-A.hyptest={title:"Hypothesis testing: critical regions",help:"Under H₀, X ~ B(n, p). The coral bars are the critical region: results so unlikely we'd reject H₀. Is the observed value inside it?",
+A.hyptest={title:"Hypothesis testing: critical regions",help:"Under H₀, X ~ B(n, p). The red bars are the critical region: results so unlikely we'd reject H₀. Is the observed value inside it?",
 init(el){const o=canvas(el,300);const v=controls(el,[{id:"n",label:"n",min:5,max:50,step:1,value:20},{id:"p",label:"p under H₀",min:.05,max:.95,step:.05,value:.5},{id:"sig",label:"Significance level",options:[["0.1","10%"],["0.05","5%"],["0.01","1%"]],value:"0.05"},{id:"tail",label:"H₁",options:[["up","p > p₀ (upper tail)"],["lo","p < p₀ (lower tail)"],["two","p ≠ p₀ (two-tailed)"]],value:"up"},{id:"x",label:"Observed x",min:0,max:50,step:1,value:15}],()=>o.redraw());const r=readout(el);
 o.redraw=()=>{clear(o);const {n,p}=v;const a=+v.sig;const x=Math.min(v.x,n);const ps=[...Array(n+1)].map((_,k)=>bp(n,p,k));const cum=k=>ps.slice(0,k+1).reduce((s,q)=>s+q,0);
  const al=v.tail==="two"?a/2:a;let lo=-1,hi=n+1;if(v.tail!=="up"){while(lo+1<=n&&cum(lo+1)<=al)lo++;}if(v.tail!=="lo"){while(hi-1>=0&&1-cum(hi-2)<=al)hi--;}
@@ -158,7 +158,7 @@ A.incline={title:"Forces on an inclined plane",help:"Weight splits into mg sin �
 init(el){const o=canvas(el,320);const v=controls(el,[{id:"th",label:"Slope angle θ",min:0,max:60,step:1,value:30,unit:"°"},{id:"m",label:"Mass",min:1,max:20,step:1,value:5,unit:" kg"},{id:"mu",label:"Coefficient of friction μ",min:0,max:1,step:.05,value:.3},{id:"F",label:"Pull up the slope",min:0,max:150,step:5,value:0,unit:" N"}],()=>{s=0;u=0;run=false;o.redraw();});const r=readout(el);let s=0,u=0,run=false;
 buttons(el,[["▶ Release",()=>{s=0;u=0;run=true;},"coral"]]);
 const phys=()=>{const g=9.8,t=rad(v.th),W=v.m*g,R=W*Math.cos(t),down=W*Math.sin(t),net=v.F-down,Fmax=v.mu*R;let a=0,fr=0;if(Math.abs(net)<=Fmax){fr=-net;a=0;}else{fr=-Math.sign(net)*Fmax;a=(net+fr)/v.m;}return{W,R,down,Fmax,fr,a};};
-o.redraw=()=>{clear(o);const ctx=o.ctx;const t=rad(v.th);const L=o.W*0.75,x0=40,y0=o.H-30;const top=[x0+L*Math.cos(t),y0-L*Math.sin(t)];poly(ctx,[[x0,y0],[x0+L*Math.cos(t),y0],top],"#e3efe9",C.g,2);
+o.redraw=()=>{clear(o);const ctx=o.ctx;const t=rad(v.th);const L=Math.min(o.W*0.75,(o.H-95)/Math.max(.1,Math.sin(t))),x0=Math.max(40,(o.W-L*Math.cos(t))/2),y0=o.H-30;const top=[x0+L*Math.cos(t),y0-L*Math.sin(t)];poly(ctx,[[x0,y0],[x0+L*Math.cos(t),y0],top],"#e3efe9",C.g,2);
  const k=phys();const pos=Math.max(0.05,Math.min(0.9,0.5+s/20));const bx=x0+L*pos*Math.cos(t),by=y0-L*pos*Math.sin(t);ctx.save();ctx.translate(bx,by);ctx.rotate(-t);ctx.fillStyle=C.coral;ctx.fillRect(-22,-36,44,36);ctx.restore();
  const cxp=bx-18*Math.sin(t),cyp=by-18*Math.cos(t),sc=110/Math.max(k.W,v.F,1)/0.6;const ux=[Math.cos(t),-Math.sin(t)],nx=[-Math.sin(t),-Math.cos(t)];
  arrow(ctx,cxp,cyp,cxp,cyp+k.W*sc*0.6,C.g);text(ctx,`mg = ${r3(k.W)} N`,cxp+6,cyp+k.W*sc*0.6,C.g,"left","12px Inter");

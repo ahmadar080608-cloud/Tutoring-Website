@@ -433,7 +433,7 @@ function topic(){
   btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();const li=$(".side li.cur");li&&li.classList.toggle("done",isDone(s,l,id));};paint();
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
   let animsInit=false,qInit=false,fcInit=false,lsInit=false;
-  const show=k=>{$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
+  const show=k=>{$(".topic-layout").classList.toggle("is-wide",k==="animate");$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
     if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];A?KIT.mount(el,el.dataset.anim,"h2"):el.remove();});}
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};

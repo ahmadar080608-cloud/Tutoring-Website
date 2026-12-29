@@ -4,20 +4,20 @@
 /* The look: soft, friendly colours that all the animations share. The drawings below were made with stronger ones,
    so SOFT swaps each of those for its softer version whenever something is drawn. Words keep a darker version so they're easy to read. */
 const C={g:"#0b4848",g2:"#0f6b66",g3:"#7ab5ac",coral:"#e8674a",coralD:"#c2492d",grid:"#efe8df",ink:"#22201c",muted:"#655d52",bg:"#f6f3ec",blue:"#2b66b8",purple:"#7a4fa3",amber:"#e0a126"};
-const P0={ink:"#43303d",teal:"#1f9e8a",red:"#e06a54",pink:"#f0a090",orange:"#f0a83c",purple:"#8a7be0",grey:"#a0929c",blue:"#4a86d8",green:"#6cab4e",dark:"#6b4a63",line:"#d9c9cf"};
+const P0={ink:"#35122b",teal:"#08767a",red:"#c8371f",pink:"#f0a090",orange:"#e0a21a",purple:"#8a3f74",grey:"#a58b98",blue:"#2e6fa3",green:"#4f9a45",dark:"#5b3a50",line:"#e6b9b2"};
 const SOFT={};[[P0.ink,"22201c 26282a 2c2a27 33302c 333 111827 222"],[P0.dark,"4a4744 3b3935 4b4f52 3f4447 4d5255 5d5449 6d6558 6d5d55 4b3a2e 555 5b5650"],
-[P0.teal,"0f6b66 0b4848 0f5c5c 08767a 3aa676"],[P0.red,"cf3b2a d2402f c2392d d23c2a d03a28 d23c2a c0392b c2492d e2452f e5484d d2402f b3361d d03060 a33"],["#ea7d63","e8674a e2604c f0906f"],[P0.orange,"e0a126 f0b429 f2ad4b f6c445 e0a020 b57a0e"],
+[P0.teal,"0f6b66 0b4848 0f5c5c 08767a 3aa676"],[P0.red,"cf3b2a d2402f c2392d d23c2a d03a28 d23c2a c0392b c2492d e2452f e5484d d2402f b3361d d03060 a33"],["#d9563d","e8674a e2604c f0906f"],[P0.orange,"e0a126 f0b429 f2ad4b f6c445 e0a020 b57a0e"],
 [P0.blue,"2b66b8 3558b8 3d57b5 2f6fd6 3f6fc0 3f86d0 3b6fd0 5d7fd6 3a86c8"],[P0.purple,"7a4fa3 7b5ea7 5a4fcf 6a4fb0"],[P0.green,"3f9a55 4f9a55 3f8a4d 2d6f40 4f9a50 5e9450 3a9d5d 43a047"],
-[P0.grey,"7d766b a39b8d 9aa3a8 8f989c a9b2b7 6f7a80 7f8d95"],["#c9b9c0","8d999c a9b5bc 9fb4bf"],[P0.line,"cfc6b6 d9d1c3 d9cfbd ddd4c4"],["#8f7a87","5d6a70 6d777d 7a7f82 7d868b"],["#75566c","655d52"]].forEach(([to,from])=>from.split(" ").forEach(h=>SOFT["#"+h]=to));
+[P0.grey,"7d766b a39b8d 9aa3a8 8f989c a9b2b7 6f7a80 7f8d95"],["#c9b9c0","8d999c a9b5bc 9fb4bf"],[P0.line,"cfc6b6 d9d1c3 d9cfbd ddd4c4"],["#8f7a87","5d6a70 6d777d 7a7f82 7d868b"],["#6b4a60","655d52"],["#fde6e2","f6f3ec"],["#f4d3cd","efe8df"]].forEach(([to,from])=>from.split(" ").forEach(h=>SOFT["#"+h]=to));
 const WORDS={"#0f6b66":"#08767a","#0b4848":"#08767a","#e8674a":"#c04a30","#e0a126":"#946200","#8a5e05":"#8a5e05","#2b66b8":"#2f69b8","#7a4fa3":"#6655c0"};["cf3b2a","d2402f","c2392d","c2492d","d03a28","e5484d","c0392b"].forEach(h=>WORDS["#"+h]="#c23f2b");["3f9a55","4f9a55","3f8a4d","5e9450","2d6f40"].forEach(h=>WORDS["#"+h]="#3c7a2a");
-let words=false;const soft=v=>typeof v!=="string"||v[0]!=="#"?v:(words&&WORDS[v.toLowerCase()])||SOFT[v.toLowerCase()]||v;
+let words=false;const HALO=/^rgba\(255, ?255, ?255, ?0?\.(8|9)\d*\)$/;const soft=v=>typeof v==="string"&&HALO.test(v)?"rgba(253,230,226,.9)":typeof v!=="string"||v[0]!=="#"?v:(words&&WORDS[v.toLowerCase()])||SOFT[v.toLowerCase()]||v;
 const FACE='Figtree, Inter, system-ui, sans-serif';
 /* teach a canvas the soft colours and the rounder lettering */
-function gentle(x){const G=CanvasRenderingContext2D.prototype,own=(k,f)=>{const d=Object.getOwnPropertyDescriptor(G,k);Object.defineProperty(x,k,{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,f(v));}});};own("fillStyle",soft);own("strokeStyle",soft);own("font",f=>f.replace(/Inter.*$/,FACE));
+function gentle(x){const G=CanvasRenderingContext2D.prototype,own=(k,f)=>{const d=Object.getOwnPropertyDescriptor(G,k);Object.defineProperty(x,k,{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,f(v));}});};own("fillStyle",soft);own("strokeStyle",soft);own("font",f=>{f=f.replace(/Inter.*$/,FACE);return /^[\d.]+px/.test(f)?"600 "+f:f.replace(/^(600|bold)/,"700").replace(/^500/,"600");});own("lineWidth",v=>v<1.3||v>=8?v:Math.min(8,v*1.45));
   ["fillText","strokeText"].forEach(k=>{x[k]=function(...a){return G[k].apply(this,a);};});return x;}
-/* a ball with soft light on it */
+/* flat colour, like the scenes */
 const tint=(c,k)=>{c=soft(c);if(c[0]!=="#")return c;if(c.length===4)c="#"+[...c.slice(1)].map(q=>q+q).join("");const n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return"#"+n.map(v=>Math.round(k>0?v+(255-v)*k:v*(1+k)).toString(16).padStart(2,"0")).join("");};
-function softBall(x,a,b,r,c){const g=x.createRadialGradient(a-r*.3,b-r*.36,r*.05,a,b,r);g.addColorStop(0,tint(c,.42));g.addColorStop(.55,tint(c,.06));g.addColorStop(1,tint(c,-.07));return g;}
+function softBall(x,a,b,r,c){return soft(c);}
 const FONT="14px Inter, system-ui, sans-serif";
 
 function canvas(el,h=320){
@@ -72,18 +72,18 @@ function plot(o,xmin,xmax,ymin,ymax,pad=34){
     ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.fillStyle=C.muted;
     for(let x=Math.ceil(xmin/sx)*sx;x<=xmax+1e-9;x+=sx){ctx.beginPath();ctx.moveTo(P.X(x),P.Y(ymin));ctx.lineTo(P.X(x),P.Y(ymax));ctx.stroke(); ctx.textAlign="center"; ctx.fillText(+x.toFixed(2),P.X(x),H-pad+16);}
     for(let y=Math.ceil(ymin/sy)*sy;y<=ymax+1e-9;y+=sy){ctx.beginPath();ctx.moveTo(P.X(xmin),P.Y(y));ctx.lineTo(P.X(xmax),P.Y(y));ctx.stroke(); ctx.textAlign="right"; ctx.fillText(+y.toFixed(2),pad-5,P.Y(y)+4);}
-    ctx.strokeStyle=C.g; ctx.lineWidth=1.5;
+    ctx.strokeStyle=C.ink; ctx.lineWidth=2.1;
     const ax=Math.min(Math.max(0,xmin),xmax), ay=Math.min(Math.max(0,ymin),ymax);
     ctx.beginPath();ctx.moveTo(P.X(xmin),P.Y(ay));ctx.lineTo(P.X(xmax),P.Y(ay));ctx.moveTo(P.X(ax),P.Y(ymin));ctx.lineTo(P.X(ax),P.Y(ymax));ctx.stroke();
-    ctx.fillStyle=C.g; ctx.textAlign="right"; text(ctx,xl,P.X(xmax),P.Y(ay)-7,C.g,"right","600 13px Inter, sans-serif"); text(ctx,yl,P.X(ax)+7,P.Y(ymax)+13,C.g,"left","600 13px Inter, sans-serif");
+    ctx.fillStyle=C.g; ctx.textAlign="right"; text(ctx,xl,P.X(xmax),P.Y(ay)-9,C.ink,"right","600 13px Inter, sans-serif"); text(ctx,yl,P.X(ax)+9,P.Y(ymax)+13,C.ink,"left","600 13px Inter, sans-serif");
     ctx.restore();};
   P.fn=(f,col=C.coral,w=3,a=xmin,b=xmax)=>{const ctx=o.ctx; ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); let pen=false;
     for(let i=0;i<=400;i++){const x=a+(b-a)*i/400, y=f(x); if(!isFinite(y)||y>ymax+(ymax-ymin)||y<ymin-(ymax-ymin)){pen=false;continue;} pen?ctx.lineTo(P.X(x),P.Y(y)):ctx.moveTo(P.X(x),P.Y(y)); pen=true;}
     ctx.stroke(); ctx.restore();};
-  P.dot=(x,y,col=C.g,r=5,label)=>{const ctx=o.ctx; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(P.X(x),P.Y(y),r,0,7); ctx.fill(); if(label)text(ctx,label,P.X(x)+9,P.Y(y)-9,C.ink,"left","600 13px Inter, sans-serif");};
+  P.dot=(x,y,col=C.g,r=5,label)=>{const ctx=o.ctx;r*=1.3; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(P.X(x),P.Y(y),r,0,7); ctx.fill(); if(label)text(ctx,label,P.X(x)+9,P.Y(y)-9,C.ink,"left","600 13px Inter, sans-serif");};
   return P;
 }
-function nice(r){const raw=r/8, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function nice(r){const raw=r/6, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
 const clear=o=>{o.ctx.clearRect(0,0,o.W,o.H);};
 const r2=x=>Math.round(x*100)/100, r3=x=>+x.toPrecision(3);
 function erf(x){const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y;}
@@ -119,8 +119,8 @@ o.redraw=()=>{clear(o);const P=plot(o,-8,8,-8,8);P.axes();const {m,c}=v;P.fn(x=>
 
 A.pythag={title:"Pythagoras: squares on the sides",help:"The two smaller squares always have the same total area as the big square.",
 init(el){const o=canvas(el,360);const v=controls(el,[{id:"a",label:"Side a",min:1,max:8,step:.5,value:3},{id:"b",label:"Side b",min:1,max:8,step:.5,value:4}],()=>o.redraw());const r=readout(el);
-o.redraw=()=>{clear(o);const ctx=o.ctx;const {a,b}=v;const c=Math.hypot(a,b);const s=Math.min((o.W-40)/(a+b+c*0.9+0.5),(o.H-20)/(a+b+c*0.2+0.5))*0.9;
- const ox=o.W/2-(b*s)/2+a*s*0.4, oy=o.H/2+ (a*s)/2 - b*s*0.35;
+o.redraw=()=>{clear(o);const ctx=o.ctx;const {a,b}=v;const c=Math.hypot(a,b);const s=Math.min((o.W-60)/(2*a+b),(o.H-28)/(a+2*b));
+ const ox=o.W/2-b*s/2, oy=o.H/2+a*s/2;
  const P0=[ox,oy],P1=[ox+b*s,oy],P2=[ox,oy-a*s];
  const sq=(p,q,col,lab)=>{const dx=q[0]-p[0],dy=q[1]-p[1];ctx.fillStyle=col;ctx.globalAlpha=.25;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineTo(q[0]+dy,q[1]-dx);ctx.lineTo(p[0]+dy,p[1]-dx);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();text(ctx,lab,(p[0]+q[0]+dy)/2,(p[1]+q[1]-dx)/2+4,C.ink,"center","600 14px Inter");};
  sq(P1,P0,C.blue,`b² = ${r2(b*b)}`);sq(P0,P2,C.g2,`a² = ${r2(a*a)}`);sq(P2,P1,C.coral,`c² = ${r2(c*c)}`);
@@ -147,7 +147,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const R=Math.min(110,o.H/2-30),cx=R+30,cy
  ctx.globalAlpha=.25;wave(Math.sin,C.coral);wave(Math.cos,C.blue);ctx.globalAlpha=1;
  ctx.strokeStyle=C.coral;ctx.lineWidth=3;ctx.beginPath();for(let d=0;d<=v.t;d+=1){const y=cy-R*Math.sin(d*Math.PI/180);d?ctx.lineTo(gx+gw*d/360,y):ctx.moveTo(gx,y);}ctx.stroke();
  ctx.setLineDash([4,4]);ctx.strokeStyle=C.coral;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(gx+gw*v.t/360,py);ctx.stroke();ctx.setLineDash([]);
- text(ctx,"sin (coral)  cos (blue)",gx,20,C.muted);
+ text(ctx,"sin (red)  cos (blue)",gx,20,C.muted);
  const tn=Math.abs(Math.cos(th))<1e-6?"undefined":r3(Math.tan(th));
  r.innerText=`θ = ${v.t}° = ${r3(th)} rad\nsin θ = ${r3(Math.sin(th))}   cos θ = ${r3(Math.cos(th))}   tan θ = ${tn}`;};
 loop(o,dt=>{if(play){v._set_t((v.t+60*dt)%360);o.redraw();}});o.redraw();}};
@@ -212,7 +212,7 @@ o.redraw=()=>{clear(o);const k=calc();const xm=Math.max(95,k.R*1.08),ym=Math.max
  r.innerText=`t = ${tt.toFixed(2)} s   vₓ = ${r3(k.ux)} m/s (constant)   v_y = ${r3(vy)} m/s\nTime of flight ${r3(k.T)} s · Range ${r3(k.R)} m · Max height ${r3(k.Hm)} m`;};
 loop(o,dt=>{if(run){t+=dt;const k=calc();if(t>=k.T){run=false;const tr=[];for(let s=0;s<=k.T;s+=k.T/100)tr.push([k.ux*s,k.uy*s-.5*v.g*s*s]);trails.push(tr);}o.redraw();}});o.redraw();}};
 
-A.wave={title:"Waves: v = fλ",help:"Change amplitude, frequency and wavelength. Watch one particle (coral): it only moves up and down (or back and forth), it doesn't travel with the wave.",
+A.wave={title:"Waves: v = fλ",help:"Change amplitude, frequency and wavelength. Watch one particle (red): it only moves up and down (or back and forth), it doesn't travel with the wave.",
 init(el){const o=canvas(el,280);const v=controls(el,[{id:"type",label:"Wave type",options:[["t","Transverse"],["l","Longitudinal"]],value:"t"},{id:"A",label:"Amplitude",min:5,max:70,step:1,value:40,unit:" px"},{id:"f",label:"Frequency",min:.2,max:3,step:.1,value:1,unit:" Hz"},{id:"lam",label:"Wavelength",min:60,max:400,step:10,value:200,unit:" px"}]);const r=readout(el);let t=0;
 o.redraw=()=>{clear(o);const ctx=o.ctx;const {A:Am,f,lam}=v;const k=2*Math.PI/lam,w=2*Math.PI*f;const cy=o.H/2;
  ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(o.W,cy);ctx.stroke();
@@ -236,7 +236,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const gw=Math.min(o.W*0.45,300);const col
  P2.axes("t / s","N");P2.fn(x=>v.n*Math.pow(.5,x/v.h),C.g3,1.5,0,P2.xmax);
  ctx.strokeStyle=C.coral;ctx.lineWidth=2.5;ctx.beginPath();hist.forEach((h,i)=>i?ctx.lineTo(P2.X(h[0]),P2.Y(h[1])):ctx.moveTo(P2.X(h[0]),P2.Y(h[1])));ctx.stroke();
  ctx.setLineDash([4,4]);ctx.strokeStyle=C.blue;for(let k=1;k<=3;k++){const yy=v.n/2**k;ctx.beginPath();ctx.moveTo(P2.X(0),P2.Y(yy));ctx.lineTo(P2.X(k*v.h),P2.Y(yy));ctx.lineTo(P2.X(k*v.h),P2.Y(0));ctx.stroke();}ctx.setLineDash([]);ctx.restore();
- r.innerText=`t = ${t.toFixed(1)} s   Undecayed: ${left} / ${v.n}   (${(t/v.h).toFixed(2)} half-lives)\nPrediction: N = N₀ × (½)^(t / t½) = ${Math.round(v.n*Math.pow(.5,t/v.h))}. Coral line: simulation; pale line: prediction.`;};
+ r.innerText=`t = ${t.toFixed(1)} s   Undecayed: ${left} / ${v.n}   (${(t/v.h).toFixed(2)} half-lives)\nPrediction: N = N₀ × (½)^(t / t½) = ${Math.round(v.n*Math.pow(.5,t/v.h))}. Red line: simulation; pale line: prediction.`;};
 loop(o,dt=>{if(!run)return;const lam=Math.LN2/v.h;const p=1-Math.exp(-lam*dt);nuc.forEach(n=>{if(n.flash>0)n.flash-=dt;if(!n.d&&Math.random()<p){n.d=true;n.flash=.4;}});t+=dt;const left=nuc.filter(n=>!n.d).length;if(!hist.length||t-hist[hist.length-1][0]>.1)hist.push([t,left]);if(left===0)run=false;o.redraw();});reset();}};
 
 A.ivchar={title:"I–V characteristics",help:"Pick a component and drag the potential difference. The graph shows its I–V curve; resistance R = V ÷ I.",
@@ -381,7 +381,7 @@ function drag(o,getPts,onDrag,R=16){let i=-1;const pos=e=>{const b=o.c.getBoundi
  const up=()=>i=-1;o.c.addEventListener("pointerup",up);o.c.addEventListener("pointercancel",up);}
 function poly(ctx,pts,fill,stroke,w=2){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}}
 function line(ctx,x1,y1,x2,y2,col,w=2,dash){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
-function dot(ctx,x,y,col,r=5){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+function dot(ctx,x,y,col,r=5){if(r<7)r*=1.2;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
 function arc(ctx,x,y,r,a0,a1,col,w=2,fill){ctx.beginPath();if(fill){ctx.moveTo(x,y);}ctx.arc(x,y,r,a0,a1,a1<a0);if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
 function frac(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?`${n}`:`${n}/${d}`;}

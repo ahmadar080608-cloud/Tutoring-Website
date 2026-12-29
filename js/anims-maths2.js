@@ -44,7 +44,7 @@ init(el){const o=canvas(el,300);const v=controls(el,[{id:"s",label:"Shape",optio
 o.redraw=()=>{clear(o);const ctx=o.ctx;const {s,a,h,t}=v;const cx=o.W*0.35,cy=o.H/2+10,k=Math.min(16,(o.H-60)/(Math.max(a*2,h)+1));const pi=Math.PI;let txt="";
  const ell=(x,y,rx,ry,fill,dash)=>{ctx.beginPath();ctx.ellipse(x,y,rx,Math.max(ry,1),0,0,7);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.setLineDash(dash||[]);ctx.strokeStyle=C.g;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);};
  if(s==="circ"){ctx.fillStyle="#ffd9d1";ctx.beginPath();ctx.arc(cx,cy,a*k,0,7);ctx.fill();ctx.strokeStyle=C.g;ctx.lineWidth=2;ctx.stroke();line(ctx,cx,cy,cx+a*k,cy,C.coralD,2);text(ctx,"r = "+a,cx+a*k/2,cy-8,C.ink,"center",B);txt=`Area = πr² = π × ${a}² = ${r3(pi*a*a)} cm²\nCircumference = 2πr = ${r3(2*pi*a)} cm`;}
- if(s==="sec"){arc(ctx,cx,cy,a*k,-rad(t),0,C.g,2,"#ffd9d1");ctx.strokeStyle=C.coralD;ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,a*k,0,-rad(t),true);ctx.stroke();text(ctx,t+"°",cx+20,cy-8,C.ink,"left",B);txt=`Sector area = (θ/360) × πr² = (${t}/360) × π × ${a}² = ${r3(t/360*pi*a*a)} cm²\nArc length = (θ/360) × 2πr = ${r3(t/360*2*pi*a)} cm (thick coral)`;}
+ if(s==="sec"){arc(ctx,cx,cy,a*k,-rad(t),0,C.g,2,"#ffd9d1");ctx.strokeStyle=C.coralD;ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,a*k,0,-rad(t),true);ctx.stroke();text(ctx,t+"°",cx+20,cy-8,C.ink,"left",B);txt=`Sector area = (θ/360) × πr² = (${t}/360) × π × ${a}² = ${r3(t/360*pi*a*a)} cm²\nArc length = (θ/360) × 2πr = ${r3(t/360*2*pi*a)} cm (thick red)`;}
  if(s==="trap"){const b=Math.max(1,h*0.6),H=a;poly(ctx,[[cx-h*k/2,cy+H*k/2],[cx+h*k/2,cy+H*k/2],[cx+b*k/2,cy-H*k/2],[cx-b*k/2,cy-H*k/2]],"#ffd9d1",C.g);text(ctx,"a = "+r2(b),cx,cy-H*k/2-8,C.ink,"center",B);text(ctx,"b = "+h,cx,cy+H*k/2+18,C.ink,"center",B);line(ctx,cx,cy-H*k/2,cx,cy+H*k/2,C.coralD,1.5,[4,4]);text(ctx,"h = "+H,cx+6,cy,C.coralD,"left",B);txt=`Area = ½(a + b)h = ½(${r2(b)} + ${h}) × ${H} = ${r3(0.5*(b+h)*H)} cm²`;}
  if(s==="prism"){const b=a,H=a*0.9,L=h,ox=L*k*0.45,oy=-L*k*0.3;const F=[[cx-b*k/2,cy+H*k/2],[cx+b*k/2,cy+H*k/2],[cx,cy-H*k/2]];const Bk=F.map(p=>[p[0]+ox,p[1]+oy]);poly(ctx,[F[1],Bk[1],Bk[2],F[2]],"#d3e9e0",C.g);poly(ctx,[F[2],Bk[2],Bk[0],F[0]],"#c3e0d5",C.g);poly(ctx,F,"#ffd9d1",C.g);text(ctx,"length "+L,cx+ox/2+b*k/2+10,cy+H*k/2+oy/2+10,C.ink,"left",B);txt=`Cross-section (triangle) = ½ × ${b} × ${r2(H)} = ${r3(0.5*b*H)} cm²\nVolume = cross-section × length = ${r3(0.5*b*H)} × ${L} = ${r3(0.5*b*H*L)} cm³`;}
  if(s==="cyl"){const rx=a*k,ry=a*k*0.3,H=h*k;ctx.fillStyle="#d3e9e0";ctx.fillRect(cx-rx,cy-H/2,2*rx,H);ell(cx,cy+H/2,rx,ry,"#d3e9e0");ctx.fillRect(cx-rx,cy-H/2,2*rx,H);line(ctx,cx-rx,cy-H/2,cx-rx,cy+H/2,C.g);line(ctx,cx+rx,cy-H/2,cx+rx,cy+H/2,C.g);ell(cx,cy-H/2,rx,ry,"#ffd9d1");line(ctx,cx,cy-H/2,cx+rx,cy-H/2,C.coralD,2);text(ctx,"r = "+a,cx+rx/2,cy-H/2-6,C.ink,"center",B);text(ctx,"h = "+h,cx+rx+8,cy,C.ink,"left",B);txt=`Volume = πr²h = π × ${a}² × ${h} = ${r3(pi*a*a*h)} cm³\nSurface area = 2πr² + 2πrh = ${r3(2*pi*a*a+2*pi*a*h)} cm²`;}
@@ -79,7 +79,7 @@ drag(o,()=>P.map(p=>[p[0]*o.W,p[1]*o.H]),(i,x,y)=>{P[i]=[Math.min(.97,Math.max(.
 
 /* All circle theorems */
 const TH=[["centre","Angle at the centre is twice the angle at the circumference"],["semi","Angle in a semicircle is 90°"],["segment","Angles in the same segment are equal"],["cyclic","Opposite angles in a cyclic quadrilateral add to 180°"],["tanrad","A tangent meets a radius at 90°"],["twotan","Two tangents from a point are equal in length"],["altseg","Alternate segment theorem"],["chord","The perpendicular from the centre bisects a chord"]];
-A.circletheorem={title:"Circle theorems: all eight",help:"Pick a theorem, then drag the coral points round the circle. The numbers update and the rule always holds.",
+A.circletheorem={title:"Circle theorems: all eight",help:"Pick a theorem, then drag the red points round the circle. The numbers update and the rule always holds.",
 init(el){const o=canvas(el,360);const v=controls(el,[{id:"th",label:"Theorem",options:TH,value:"centre"}],()=>o.redraw());const r=readout(el);
 const st={A:215,B:325,C:95,D:140,P:[0.85,0.5]};
 const geo=()=>{const R=Math.min(130,o.H/2-30);return{R,cx:o.W*0.42,cy:o.H/2};};const pos=d=>{const {R,cx,cy}=geo();return[cx+R*Math.cos(rad(d)),cy-R*Math.sin(rad(d))];};
@@ -129,7 +129,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const k=v.k,u=Math.min(26,(o.H-80)/(k*1.6
  r.innerText=`Length scale factor: ${k}\nArea scale factor: ${k}² = ${k*k}   (each face has ${k*k} small squares)\nVolume scale factor: ${k}³ = ${k**3}   (${k**3} small cubes)`;};o.redraw();}};
 
 /* Vectors */
-A.vectors2d={title:"Vectors: adding, subtracting & scaling",help:"Drag the tips of a (coral) and b (blue). a + b goes tip-to-tail; ka stretches a.",
+A.vectors2d={title:"Vectors: adding, subtracting & scaling",help:"Drag the tips of a (red) and b (blue). a + b goes tip-to-tail; ka stretches a.",
 init(el){const o=canvas(el,330);const v=controls(el,[{id:"show",label:"Show",options:[["add","a + b"],["sub","a − b"],["k","ka"]],value:"add"},{id:"k",label:"k",min:-3,max:3,step:.5,value:2}],()=>o.redraw());const r=readout(el);const a=[3,2],b=[1,-3];let P;
 o.redraw=()=>{clear(o);P=plot(o,-8,8,-6,6,24);P.axes("x","y",[1,1]);const ctx=o.ctx;const O=[P.X(0),P.Y(0)];const to=q=>[P.X(q[0]),P.Y(q[1])];
  arrow(ctx,...O,...to(a),C.coral);arrow(ctx,...O,...to(b),C.blue);let res,lab;
