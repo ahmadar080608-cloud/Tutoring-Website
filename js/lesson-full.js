@@ -71,6 +71,7 @@ const SVG = {
 };
 const block = (b, bd) => typeof b === "string" ? `<p>${fmt(b)}</p>`
   : b.fig ? `<figure class="fig">${fmt(b.fig)}${b.cap ? `<figcaption>${fmt(b.cap)}</figcaption>` : ""}</figure>`
+  : b.h ? `<h4 class="fl-h">${fmt(b.h)}</h4>`
   : b.key ? `<p class="fl-key">${fmt(b.key)}</p>`
   : b.list ? `<ul class="points">${b.list.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>`
   : b.table ? `<div class="fl-tw"><table class="fl-t"><thead><tr>${b.table[0].map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>${b.table.slice(1).map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
@@ -102,7 +103,7 @@ function mount(box, s, l, id){
         <h2>${esc(p.t)}</h2>
         <p class="label">By the end you should be able to</p><ul class="points">${p.goals.map(g => `<li>${fmt(g)}</li>`).join("")}</ul>
         <h3>The explanation</h3>${p.body.map(x => block(x, mine)).join("")}${ex ? `<section class="fl-extra"><h4>Also needed for ${esc(names(s, l, ex.boards))}</h4>${ex.body.map(block).join("")}</section>` : ""}
-        ${p.ms ? `<div class="fl-ms"><h4>Words the mark scheme wants</h4><ul>${p.ms.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>` : ""}
+        ${p.ms ? `<div class="fl-ms"><h4>Words the mark scheme wants</h4>${p.ms.some(m => m.includes("§")) ? `<dl>${p.ms.map(m => { const [a, b] = m.includes("§") ? m.split("§") : ["Also", m]; return `<div><dt>${fmt(a)}</dt><dd>${fmt(b)}</dd></div>`; }).join("")}</dl>` : `<ul>${p.ms.map(m => `<li>${fmt(m)}</li>`).join("")}</ul>`}</div>` : ""}
         ${p.an ? `<div class="tutor-note"><span class="hand">Think of it like this</span>${fmt(p.an)}</div>` : ""}
         <h3>Worked example</h3><p class="fl-q">${fmt(p.eg.q)}</p>
         <ol class="fl-steps">${p.eg.steps.map(([a, w], i) => `<li ${i ? "hidden" : ""}><b>${fmt(a)}</b><span>${fmt(w)}</span></li>`).join("")}</ol>${p.eg.steps.length > 1 ? `<button class="btn ghost small" id="flstep">Show the next step</button>` : ""}
