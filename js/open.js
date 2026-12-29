@@ -21,7 +21,6 @@ function bird(X, Y, a, s, f, face = 1){
   x.fillStyle = belly; x.beginPath(); x.moveTo(20, 6); x.quadraticCurveTo(2, 11, -22, 3); x.quadraticCurveTo(0, 3, 14, 1); x.closePath(); x.fill();
   x.fillStyle = "#ea7d63"; x.beginPath(); x.ellipse(25, 3.4, 7, 4.2, .15, 0, 7); x.fill();
   x.fillStyle = "#f0a83c"; x.beginPath(); x.moveTo(35, -2.4); x.lineTo(43, .6); x.lineTo(35, 2.2); x.fill();
-  x.fillStyle = "#fff"; x.beginPath(); x.arc(27, -3.6, 2.6, 0, 7); x.fill(); x.fillStyle = "#2b1c27"; x.beginPath(); x.arc(27.7, -3.5, 1.5, 0, 7); x.fill();
   wing(f, back, -3); x.restore();
 }
 const cloud = (X, Y, s, a) => { x.fillStyle = night ? `rgba(255,255,255,${a * .16})` : `rgba(255,255,255,${a})`; x.beginPath(); [[0, 0, 30], [32, 5, 24], [-32, 6, 22], [12, -15, 26], [-14, -10, 22], [54, 11, 15], [-54, 12, 14]].forEach(([p, q, r]) => { x.moveTo(X + p * s + r * s, Y + q * s); x.arc(X + p * s, Y + q * s, r * s, 0, 7); }); x.fill(); };
