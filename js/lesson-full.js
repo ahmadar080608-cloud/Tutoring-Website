@@ -9,7 +9,7 @@ const raw = (s, l, id) => (((window.LESSONS || {})[s] || {})[l] || {})[id];
 const fits = (s, l, p, b = T.getBoard(s, l)) => !(p.no && p.no.includes(b)) && !(p.only && !p.only.includes(b)) && !(p.hi && store.get(`tier:${s}:${l}`, "") === "f");
 /* Is this lesson (or, with no number, the whole topic) one that this student's course doesn't include? */
 const gone = (s, l, id, part) => { const L = raw(s, l, id); if (!L || !L.shared) return false; const ps = part ? L.parts.filter(p => p.id === part) : L.parts; return ps.length > 0 && !ps.some(p => fits(s, l, p)); };
-const get = (s, l, id) => { const L = raw(s, l, id); if (L && L.shared){ const ps = L.parts.filter(p => fits(s, l, p)); return ps.length ? { ...L, parts: ps } : undefined; } return window.FIT ? window.FIT.lesson(s, l, id, T.getBoard(s, l), L) : L; };
+const get = (s, l, id) => { const L = raw(s, l, id); if (L && L.strict && ![L.board, "all"].includes(T.getBoard(s, l))) return undefined; if (L && L.shared){ const ps = L.parts.filter(p => fits(s, l, p)); return ps.length ? { ...L, parts: ps } : undefined; } return window.FIT ? window.FIT.lesson(s, l, id, T.getBoard(s, l), L) : L; };
 /* Lesson questions in the site's usual question format, so exams, Do Now and homework use them too. */
 function toQ(a, part, L){
   const [k, m, d, q, ...r] = a, b = { q, m, d, src: "spec", ref: part.ref, hi: !!part.hi };
