@@ -275,7 +275,7 @@
       const tg = $("[data-tab-go]", box); if (tg) tg.onclick = () => { const b = document.querySelector(`.tabbar [data-tab="${tg.dataset.tabGo}"]`); b && b.click(); };
       const tk = $("[data-taught]", box); if (tk) tk.onclick = () => { const b = document.querySelector("#done"); if (b) b.click(); tk.outerHTML = `<span class="badge">Marked as taught</span>`; };
       const ex = $("#lsexp", box); if (ex) { const k2 = `explain:${s}:${l}:${id}`; ex.value = store.get(k2, ""); ex.oninput = e => store.set(k2, e.target.value); }
-      const sim = $(".ls-sim", box); if (sim) { const A = (window.ANIMS || {})[sim.dataset.anim]; if (A) { sim.innerHTML = `<h3>${esc(A.title)}</h3>${A.help ? `<p class="muted small">${esc(A.help)}</p>` : ""}<div class="sim-body"></div>`; try { A.init($(".sim-body", sim)); } catch (e) { sim.remove(); } } }
+      const sim = $(".ls-sim", box); if (sim && window.KIT) KIT.mount(sim, sim.dataset.anim, "h3");
       const qb = $("#lsq", box);
       if (qb) {
         let items = [];

@@ -79,7 +79,7 @@ const block = (b, bd) => typeof b === "string" ? `<p>${fmt(b)}</p>`
 const short = (s, l, b) => ((T.S[s].levels[l].boards.find(x => x.id === b) || {}).short || b).replace("Pearson ", "");
 const names = (s, l, bs) => bs.map(b => short(s, l, b)).join(", ").replace(/, ([^,]*)$/, " and $1");
 function boardNote(p, s, l, L, mine, boardName){
-  if (L.shared) return p.hi ? `<p class="muted small"><b>${mine === "cie" ? "Extended" : "Higher tier"} only.</b></p>` : "";
+  if (L.shared){ if (p.tier && p.tier[mine]) return `<p class="muted small"><b>${esc(p.tier[mine])}</b></p>`; return p.hi ? `<p class="muted small"><b>${mine === "cie" ? "Extended" : "Higher tier"} only.</b></p>` : ""; }
   if (mine === L.board) return "";
   if (mine === "all") return p.at || p.no || p.only ? `<p class="muted small">${[p.at && Object.entries(p.at).map(([b, r]) => `${esc(short(s, l, b))}: ${esc(r)}`).join(" · "), p.only && `<b>${esc(names(s, l, p.only))} only</b>`, p.no && `<b>Not needed for ${esc(names(s, l, Object.keys(p.no)))}</b>`].filter(Boolean).join(" · ")}</p>` : "";
   if (p.no && p.no[mine]) return `<p class="fl-skip"><b>You can skip this one for ${esc(short(s, l, mine))}.</b> ${esc(p.no[mine])}</p>`;
@@ -95,9 +95,9 @@ function mount(box, s, l, id){
   function draw(){
     const p = L.parts[at], done = store.get(pk, []), ex = extra(p, mine), qs = partQs(p, mine).map(q => prepare(toQ(q, p, L))), total = qs.reduce((n, q) => n + q.m, 0);
     box.innerHTML = `<div class="fl">
-      <nav class="fl-nav" aria-label="Lessons in this topic"><ol>${L.parts.map((x, i) => `<li><button data-go="${i}" class="${i === at ? "on" : ""}" ${i === at ? 'aria-current="true"' : ""}><span class="fl-n ${done.includes(x.id) ? "done" : ""}">${done.includes(x.id) ? "✓" : L.shared ? esc(x.id) : i + 1}</span><span>${esc(x.t)}<small>${L.shared ? "Grade " + esc(x.grade) : esc(x.ref)}</small></span></button></li>`).join("")}</ol></nav>
+      <nav class="fl-nav" aria-label="Lessons in this topic"><ol>${L.parts.map((x, i) => `<li><button data-go="${i}" class="${i === at ? "on" : ""}" ${i === at ? 'aria-current="true"' : ""}><span class="fl-n ${done.includes(x.id) ? "done" : ""}">${done.includes(x.id) ? "✓" : L.shared ? esc(x.id) : i + 1}</span><span>${esc(x.t)}<small>${L.shared ? (x.grade ? "Grade " + esc(x.grade) : "International GCSE") : esc(x.ref)}</small></span></button></li>`).join("")}</ol></nav>
       <article class="fl-body">
-        <p class="fl-spec">${L.shared ? `GCSE Maths ${esc(p.id)} · Grade ${esc(p.grade)}` : p.only && L.board !== p.only[0] ? esc(names(s, l, p.only)) : `${esc(boardName)} ${esc(L.code)}`}${L.unit && !p.only ? ` · ${esc(L.unit)}` : ""}${L.shared && !p.only && /^(igcse_ed|cie)$/.test(mine) ? "" : ` · ${/^Topic|^Core|^PAG|^Prac/.test(p.ref) ? "" : "spec "}${esc(p.ref)}`}${p.triple ? " · <b>separate ${esc(T.S[s].name)} only</b>" : ""}</p>
+        <p class="fl-spec">${L.shared ? `GCSE Maths ${esc(p.id)}${p.grade ? " · Grade " + esc(p.grade) : ""}` : p.only && L.board !== p.only[0] ? esc(names(s, l, p.only)) : `${esc(boardName)} ${esc(L.code)}`}${L.unit && !p.only ? ` · ${esc(L.unit)}` : ""}${L.shared && !p.only && /^(igcse_ed|cie)$/.test(mine) ? "" : ` · ${/^Topic|^Core|^PAG|^Prac/.test(p.ref) ? "" : "spec "}${esc(p.ref)}`}${p.triple ? " · <b>separate ${esc(T.S[s].name)} only</b>" : ""}</p>
         ${boardNote(p, s, l, L, mine, boardName)}
         <h2>${esc(p.t)}</h2>
         <p class="label">By the end you should be able to</p><ul class="points">${p.goals.map(g => `<li>${fmt(g)}</li>`).join("")}</ul>
@@ -117,7 +117,7 @@ function mount(box, s, l, id){
       </article></div>`;
     $$("[data-go]", box).forEach(b => b.onclick = () => go(+b.dataset.go));
     const sb = $("#flstep", box); if (sb) sb.onclick = () => { const h = $$(".fl-steps li[hidden]", box); h[0].hidden = false; if (h.length < 2) sb.remove(); };
-    $$(".fl-sim", box).forEach(el => { const A = (window.ANIMS || {})[el.dataset.anim]; if (!A){ el.remove(); return; } el.innerHTML = `<h4>${esc(A.title)}</h4>${A.help ? `<p class="muted small">${esc(A.help)}</p>` : ""}<div class="sim-body"></div>`; try { A.init($(".sim-body", el)); } catch(e){ el.remove(); } });
+    $$(".fl-sim", box).forEach(el => window.KIT ? KIT.mount(el, el.dataset.anim) : el.remove());
     let got = 0, seen = 0, out = 0;
     const settle = (div, q, m) => { const ok = m >= q.m; got += m; seen++; out += q.m; div.classList.add(ok ? "right" : "wrong"); $("[data-check]", div).remove(); T.recordAttempt(s, l, id, m >= q.m * .6, { q }); T.track(ok ? 10 : 2);
       $("#flscore", box).innerHTML = `<b>${got} out of ${out} marks</b> so far, with ${qs.length - seen} question${qs.length - seen === 1 ? "" : "s"} left.`; };
@@ -134,7 +134,7 @@ function mount(box, s, l, id){
     $("#flprint", box).onclick = () => { let w = document.getElementById("flws"); if (!w){ w = document.createElement("div"); w.id = "flws"; document.body.appendChild(w); }
       const line = q => q.type === "mcq" ? `<p class="wo">${q.opts.map((o, k) => `<span>${"ABCD"[k]}&nbsp; ${fmt(o)}</span>`).join("")}</p>` : `<div class="wl" style="height:${q.type === "num" ? 60 : Math.min(230, 28 + q.m * 32)}px"></div>`;
       const mst = q => q.type === "mcq" ? `${"ABCD"[q.ans]}. ${fmt(q.ms || "")}` : fmt(msText(q));
-      w.innerHTML = `<header><b>${esc(p.t)}</b><span>${L.shared ? `GCSE Maths ${esc(p.id)} · Grade ${esc(p.grade)}` : `${esc(boardName)} ${esc(T.S[s].name)} ${esc(p.ref)}`} · ${total} marks</span></header><p>Name: ______________________ &nbsp; Date: ______________</p>${qs.map((q, i) => `<div class="wq"><p><b>${i + 1}.</b> ${fmt(q.q)} <span class="wm">[${q.m}]</span></p>${line(q)}</div>`).join("")}<section class="wa"><header><b>Answers: ${esc(p.t)}</b></header><ol>${qs.map(q => `<li>${mst(q)}</li>`).join("")}</ol></section>`;
+      w.innerHTML = `<header><b>${esc(p.t)}</b><span>${L.shared ? `GCSE Maths ${esc(p.id)}${p.grade ? " · Grade " + esc(p.grade) : ""}` : `${esc(boardName)} ${esc(T.S[s].name)} ${esc(p.ref)}`} · ${total} marks</span></header><p>Name: ______________________ &nbsp; Date: ______________</p>${qs.map((q, i) => `<div class="wq"><p><b>${i + 1}.</b> ${fmt(q.q)} <span class="wm">[${q.m}]</span></p>${line(q)}</div>`).join("")}<section class="wa"><header><b>Answers: ${esc(p.t)}</b></header><ol>${qs.map(q => `<li>${mst(q)}</li>`).join("")}</ol></section>`;
       document.body.classList.add("print-ws"); addEventListener("afterprint", () => document.body.classList.remove("print-ws"), { once: true }); print(); };
   }
   draw();
@@ -157,5 +157,13 @@ const reading = (s, l, id) => { if (s !== "chemistry" || l !== "alevel") return 
   return `<p class="reading"><b>Chemrevise notes for this topic (${esc(short(s, l, b === "all" ? "aqa" : b))}):</b> ${r.map(([n, u]) => `<a href="https://chemrevise.org/wp-content/uploads/${u}.pdf" target="_blank" rel="noopener">${esc(n)} (PDF)</a>`).join(", ")}</p>`; };
 /* The older quick questions belong to a whole topic, not to one lesson. "cut": some of the topic isn't on this course, so they can't be trusted. "hi": some of it is Higher only. */
 const mix = (s, l, id) => { const L = raw(s, l, id); if (!L || !L.shared) return ""; return L.parts.some(p => !p.only && !fits(s, l, p)) ? "cut" : L.parts.some(p => p.hi) ? "hi" : ""; };
-window.FULL = { gone, mix,  get, mount, questions, reading };
+/* Notes and flashcards made from the lessons themselves, for a course that doesn't include everything in the usual notes
+   (the International GCSE boards, and Foundation tier). */
+const words = b => typeof b === "string" ? b : "";
+const topicFor = (s, l, t) => { const L = raw(s, l, t.id); if (!L || !L.shared) return t; const all = t.anim ? [].concat(t.anim) : [], own = ps => ps.flatMap(p => p.body.filter(b => b && b.anim).map(b => b.anim)), uniq = a => [...new Set(a)];
+  if (!/^(igcse_ed|cie)$/.test(T.getBoard(s, l)) && mix(s, l, t.id) !== "cut") return { ...t, anim: uniq([...all, ...own(L.parts.filter(p => fits(s, l, p)))]) };
+  const ps = L.parts.filter(p => fits(s, l, p)); if (!ps.length) return t; const key = p => (p.body.find(b => b && b.key) || {}).key;
+  return { ...t, fit: true, s: ps.map(p => p.t).join(", ") + ".", x: ps.map(p => `**${p.t}.** ${words(p.body.find(b => typeof b === "string"))}`).join("\n"), p: ps.filter(key).map(p => `${p.t}: ${key(p)}`), an: ps[0].an, mis: ps.flatMap(p => p.mis.slice(0, 2)).slice(0, 8), ex: `${ps[0].eg.q}\n${ps[0].eg.steps.map(x => x[0]).join("\n")}`, q: ps[0].tryit.q, a: ps[0].tryit.a, anim: uniq(own(ps)), board: undefined,
+    fc: ps.flatMap(p => [{ f: p.tryit.q, b: p.tryit.a, u: p.id + ":t" }, ...(key(p) ? [{ f: `${p.t}: what's the main thing to remember?`, b: key(p), u: p.id + ":k" }] : []), ...p.qs.filter(q => (q[0] === "m" && q[2] < 3) || (q[0] === "t" && q[1] < 3)).map((q, i) => q[0] === "m" ? { f: q[3], b: `${q[4]}. ${q[8]}`, u: p.id + ":m" + i } : { f: q[3], b: q[4].replace(/\s*\(\d\)/g, ""), u: p.id + ":w" + i })]) }; };
+window.FULL = { gone, mix, topicFor,  get, mount, questions, reading };
 })();

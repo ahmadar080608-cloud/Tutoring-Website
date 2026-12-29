@@ -34,7 +34,7 @@ const setBoard=(s,l,b)=>store.set(`board:${s}:${l}`,b);
 
 /* ---------- content helpers ---------- */
 /* Boards with their own version of a topic (title, notes and quick questions) get that version. */
-const fitT=(s,l,t)=>window.FIT?window.FIT.topic(s,l,getBoard(s,l),t):t;
+const fitT=(s,l,t)=>{const x=window.FIT?window.FIT.topic(s,l,getBoard(s,l),t):t;return window.FULL?FULL.topicFor(s,l,x):x;};
 /* topics grouped and ordered for a board (js/data/layouts.js); anything not placed goes to "Other topics" */
 function unitsFor(s,l,board){const lv=S[s]&&S[s].levels[l];if(!lv)return[];
   const all={};lv.units.forEach(u=>u.topics.forEach(t=>all[t.id]=fitT(s,l,t)));
@@ -80,6 +80,7 @@ const msText=q=>q.type==="mcq"?`Answer: ${q.opts[q.ans]}. ${q.ms||""}`:q.type===
 
 /* ---------- flashcard sources ---------- */
 function cardsForTopic(s,l,t){const tp=findTopic(s,l,t);if(!tp)return[];const out=[];let k=0;
+  if(tp.fit)return tp.fc.map(c=>({id:`b:${s}:${l}:${t}:${c.u}`,f:c.f,b:c.b,type:"qa",topic:tp.t}));
   (tp.p||[]).forEach(p=>{const m=[...p.matchAll(/\*\*(.+?)\*\*/g)];if(!m.length)return;out.push({id:`b:${s}:${l}:${t}:${k++}`,f:p.replace(/\*\*(.+?)\*\*/g,"_____"),b:m.map(x=>x[1]).join(" · "),x:p.replace(/\*\*/g,""),type:"cloze",topic:tp.t});});
   if(tp.q)out.push({id:`b:${s}:${l}:${t}:${k++}`,f:tp.q,b:tp.a,type:"qa",topic:tp.t});
   (((window.QBANK||{})[s]||{})[t]||[]).forEach(b=>{out.push({id:`b:${s}:${l}:${t}:${k++}`,f:b[1],b:b[2],x:b[b.length-1],type:"qa",topic:tp.t});});
@@ -106,6 +107,7 @@ function streak(){const a=activity();let d=new Date(),n=0;if(!a[dayKey(d)])d.set
 /* ---------- icons (line style, like the Detox site) ---------- */
 const IC={
  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  pencil:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>',
  book:'<path d="M12 6c-2.5-2-6-2.5-9-2v15c3-.5 6.5 0 9 2 2.5-2 6-2.5 9-2V4c-3-.5-6.5 0-9 2z"/><path d="M12 6v15"/>',
  cards:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
  exam:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
@@ -222,6 +224,7 @@ function header(active){
   if($("#signout"))$("#signout").onclick=async()=>{if(!confirm("Sign out? Your work is saved to your account."))return;await CL.signOut();location.href="index.html";};
   const lessonSet=v=>{document.body.classList.toggle("lesson-mode",v);try{sessionStorage.setItem("veloce:lesson",v?"1":"")}catch(e){}};
   if(!$("#lessonOff"))document.body.insertAdjacentHTML("beforeend",`<button class="lesson-off" id="lessonOff">Exit lesson mode</button>`);
+  if(active!=="login")document.body.insertAdjacentHTML("beforeend",`<button class="board-fab no-print" data-board title="Whiteboard (W)">${ic("pencil")}<span>Whiteboard</span><kbd>W</kbd></button>`);
   if($("#lessonOn"))$("#lessonOn").onclick=()=>lessonSet(true);$("#lessonOff").onclick=()=>lessonSet(false);
   try{if(sessionStorage.getItem("veloce:lesson")&&role!=="student")lessonSet(true);}catch(e){}
   document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="l"&&!e.ctrlKey&&!e.metaKey&&!/input|textarea|select/i.test(e.target.tagName)&&role!=="student")lessonSet(!document.body.classList.contains("lesson-mode"));});
@@ -342,7 +345,7 @@ function subject(){
   const qCount={};topicsFor(s,l).forEach(t=>qCount[t.id]=questionsFor(s,l,t.id,{gen:1}).length);
   const render=()=>{const f=$("#filter").value.trim().toLowerCase(),show=$("#show").value,gr=$("#grade")?$("#grade").value:"";const b=lv.boards.find(x=>x.id===board);
     
-    $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.</p>`;
+    $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.${s==="maths"&&l==="gcse"?" The two International GCSE boards also have extra lessons, such as calculus and sets, which show when you pick one of them.":""}</p>`;
     let total=0,done=0;
     let lastGrp=null;const seenT=new Set();
     $("#units").innerHTML=unitsFor(s,l,board).map(u=>{const ts=u.topics.filter(t=>{if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(gone(s,l,t.id))return false;if(f&&!(t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
@@ -391,7 +394,7 @@ function topic(){
   ${tutorView()?(()=>{const who=cur(),me=teachingSomeone(),p=me&&window.PROFILE?PROFILE.shared(who.id):null,cc=p&&PROFILE.courseOf(p,s,l);
     const bits=cc?[cc.tier==="h"?"Higher":cc.tier==="f"?"Foundation":"",cc.current?"working at "+cc.current:"",cc.target?"target "+cc.target:""].filter(Boolean).join(", "):"";
     return `<div class="teach-bar no-print"><div class="wrap">${me?`<span>Teaching <b>${esc(who.name)}</b>${bits?` · ${esc(bits)}`:""}. Answers, ticks and notes save to their record.</span>`:`<span>Not teaching anyone: <a href="index.html">pick a student</a> to save to their record.</span>`}
-      <span class="row2" style="gap:10px">${me&&CL.me?`<button class="btn ghost small" id="setHw">Set as homework</button>`:""}<button class="btn ghost small" id="lessonOn2">Lesson mode (L)</button></span></div>
+      <span class="row2" style="gap:10px">${me&&CL.me?`<button class="btn ghost small" id="setHw">Set as homework</button>`:""}<button class="btn ghost small" data-board>Whiteboard (W)</button><button class="btn ghost small" id="lessonOn2">Lesson mode (L)</button></span></div>
       ${me&&CL.me?`<form class="wrap hw-quick" id="hwq" hidden><label>Task<select class="sel" name="k">${Object.entries(HW.KINDS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("")}</select></label><label>How many<input name="n" type="number" min="1" max="200" value="10"></label><label>Due<input name="due" type="date"></label><button class="btn small">Set for ${esc(who.name.split(" ")[0])}</button><span class="form-msg" id="hwqm"></span></form>`:""}</div>`;})():""}
   <div class="wrap topic-layout">
     <main>
@@ -431,7 +434,7 @@ function topic(){
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
   let animsInit=false,qInit=false,fcInit=false,lsInit=false;
   const show=k=>{$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
-    if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];el.innerHTML=`<h2>▶ ${esc(A.title)}</h2>${A.help?`<p class="muted" style="margin-top:0">${esc(A.help)}</p>`:""}<div class="sim-body"></div>`;try{A.init($(".sim-body",el));}catch(e){console.error(e);el.remove();}});}
+    if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];A?KIT.mount(el,el.dataset.anim,"h2"):el.remove();});}
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};
   $$(".tabbar button").forEach(b=>b.onclick=()=>show(b.dataset.tab));if(window.LEARN)LEARN.topic(s,l,id);$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});

@@ -1,14 +1,15 @@
 /* Interactive animations. Each entry: { title, help, init(containerElement) }.
    Add a new one here, then put anim:"its-id" on any topic in js/data. */
 (function(){
-const C={g:"#0f3d33",g2:"#1b6b58",g3:"#7fb8a4",coral:"#ff6f59",coralD:"#e2523c",grid:"#d6e2dc",ink:"#16201d",muted:"#5b6b66",bg:"#f3f8f5",blue:"#2f6fd6",purple:"#7c3aed"};
-const FONT="13px Inter, system-ui, sans-serif";
+const C={g:"#0b4848",g2:"#0f6b66",g3:"#7ab5ac",coral:"#e8674a",coralD:"#c2492d",grid:"#e6e1d8",ink:"#22201c",muted:"#655d52",bg:"#f6f3ec",blue:"#2b66b8",purple:"#7a4fa3",amber:"#e0a126"};
+const FONT="14px Inter, system-ui, sans-serif";
 
 function canvas(el,h=320){
   const c=document.createElement("canvas"); el.appendChild(c);
   const ctx=c.getContext("2d"); const o={c,ctx,H:h,W:600};
-  const size=()=>{const w=c.clientWidth||600, d=window.devicePixelRatio||1; c.width=w*d; c.height=h*d; c.style.height=h+"px"; ctx.setTransform(d,0,0,d,0,0); o.W=w; o.redraw&&o.redraw();};
-  size(); window.addEventListener("resize",size);
+  let h0=h; const fit=k=>{const w=c.clientWidth||600, d=window.devicePixelRatio||1; c.width=w*d; c.height=k*d; c.style.height=k+"px"; ctx.setTransform(d,0,0,d,0,0); ctx.lineJoin=ctx.lineCap="round"; o.W=w; o.redraw&&o.redraw();}, size=()=>fit(h);
+  size(); new ResizeObserver(()=>{const full=c.closest(".sim-full"),nh=full?Math.max(h,Math.round(innerHeight*.58)):h; if(nh!==o.H||(c.clientWidth||600)!==o.W){h0=h;o.H=nh;fit(nh);}}).observe(c);
+  o.vis=true; new IntersectionObserver(e=>{o.vis=e[e.length-1].isIntersecting;}).observe(c);
   return o;
 }
 function controls(el,defs,onChange){
@@ -26,6 +27,14 @@ function controls(el,defs,onChange){
       const show=()=>{v[d.id]=parseFloat(i.value); b.textContent=(d.fmt?d.fmt(v[d.id]):v[d.id])+(d.unit||"");};
       i.oninput=()=>{show(); onChange&&onChange(d.id);}; show();
       v["_set_"+d.id]=x=>{i.value=x;show();};
+      const go=document.createElement("button"); go.type="button"; go.className="sweep"; go.textContent="▶"; go.title="Watch it change"; go.setAttribute("aria-label","Play "+d.label); lab.classList.add("has-sweep"); lab.appendChild(go);
+      let run=0; const stop=()=>{run=0;go.textContent="▶";go.classList.remove("on");};
+      go.onclick=e=>{e.preventDefault(); if(run)return stop(); box.querySelectorAll(".sweep.on").forEach(x=>x.click());
+        const lo=+d.min, hi=+d.max, st=+(d.step||1), back=+i.value; let x=back, dir=x>=hi?-1:1, turns=0, last=performance.now(); const id=run=Math.random(); go.textContent="❚❚"; go.classList.add("on");
+        const T=Math.max(3.5,Math.min(7,(hi-lo)/st*.35));
+        const f=t=>{if(run!==id||!i.isConnected)return; x+=dir*(hi-lo)*Math.min(.05,(t-last)/1000)/T; last=t; if(x>=hi){x=hi;dir=-1;turns++;} if(x<=lo){x=lo;dir=1;turns++;} if(turns>=2&&(dir>0?x>=back:x<=back)){i.value=back;show();onChange&&onChange(d.id);return stop();}
+          const q=lo+Math.round((x-lo)/st)*st; if(Math.abs(q-i.value)>1e-9){i.value=q;show();onChange&&onChange(d.id);} requestAnimationFrame(f);}; requestAnimationFrame(f);};
+      i.addEventListener("pointerdown",stop);
     }
     box.appendChild(lab);
   });
@@ -34,7 +43,7 @@ function controls(el,defs,onChange){
 function readout(el){const r=document.createElement("div"); r.className="readout"; el.appendChild(r); return r;}
 function buttons(el,list){const r=document.createElement("div"); r.className="row"; list.forEach(([t,f,cls])=>{const b=document.createElement("button"); b.className="btn "+(cls||"ghost"); b.textContent=t; b.onclick=()=>f(b); r.appendChild(b);}); el.appendChild(r); return r;}
 function loop(o,fn){let last=performance.now(),alive=true;
-  const step=t=>{ if(!o.c.isConnected){alive=false;return;} const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); last=t; fn(dt); requestAnimationFrame(step);};
+  const step=t=>{ if(!o.c.isConnected){alive=false;return;} const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); last=t; if(o.vis!==false) fn(dt); requestAnimationFrame(step);};
   requestAnimationFrame(step); return ()=>alive;}
 function plot(o,xmin,xmax,ymin,ymax,pad=34){
   const W=o.W,H=o.H;
@@ -50,12 +59,12 @@ function plot(o,xmin,xmax,ymin,ymax,pad=34){
     ctx.strokeStyle=C.g; ctx.lineWidth=1.5;
     const ax=Math.min(Math.max(0,xmin),xmax), ay=Math.min(Math.max(0,ymin),ymax);
     ctx.beginPath();ctx.moveTo(P.X(xmin),P.Y(ay));ctx.lineTo(P.X(xmax),P.Y(ay));ctx.moveTo(P.X(ax),P.Y(ymin));ctx.lineTo(P.X(ax),P.Y(ymax));ctx.stroke();
-    ctx.fillStyle=C.g; ctx.textAlign="right"; ctx.fillText(xl,P.X(xmax),P.Y(ay)-6); ctx.textAlign="left"; ctx.fillText(yl,P.X(ax)+6,P.Y(ymax)+12);
+    ctx.fillStyle=C.g; ctx.textAlign="right"; text(ctx,xl,P.X(xmax),P.Y(ay)-7,C.g,"right","600 13px Inter, sans-serif"); text(ctx,yl,P.X(ax)+7,P.Y(ymax)+13,C.g,"left","600 13px Inter, sans-serif");
     ctx.restore();};
-  P.fn=(f,col=C.coral,w=2.5,a=xmin,b=xmax)=>{const ctx=o.ctx; ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); let pen=false;
+  P.fn=(f,col=C.coral,w=3,a=xmin,b=xmax)=>{const ctx=o.ctx; ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); let pen=false;
     for(let i=0;i<=400;i++){const x=a+(b-a)*i/400, y=f(x); if(!isFinite(y)||y>ymax+(ymax-ymin)||y<ymin-(ymax-ymin)){pen=false;continue;} pen?ctx.lineTo(P.X(x),P.Y(y)):ctx.moveTo(P.X(x),P.Y(y)); pen=true;}
     ctx.stroke(); ctx.restore();};
-  P.dot=(x,y,col=C.g,r=5,label)=>{const ctx=o.ctx; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(P.X(x),P.Y(y),r,0,7); ctx.fill(); if(label){ctx.font=FONT; ctx.fillStyle=C.ink; ctx.textAlign="left"; ctx.fillText(label,P.X(x)+8,P.Y(y)-8);}};
+  P.dot=(x,y,col=C.g,r=5,label)=>{const ctx=o.ctx; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(P.X(x),P.Y(y),r,0,7); ctx.fill(); if(label)text(ctx,label,P.X(x)+9,P.Y(y)-9,C.ink,"left","600 13px Inter, sans-serif");};
   return P;
 }
 function nice(r){const raw=r/8, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
@@ -63,7 +72,9 @@ const clear=o=>{o.ctx.clearRect(0,0,o.W,o.H);};
 const r2=x=>Math.round(x*100)/100, r3=x=>+x.toPrecision(3);
 function erf(x){const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y;}
 const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
-function text(ctx,s,x,y,col=C.ink,align="left",font=FONT){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align;ctx.fillText(s,x,y);}
+function text(ctx,s,x,y,col=C.ink,align="left",font=FONT){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align;
+  if(/^#[0-6]|muted/.test(col)||col===C.coralD||col===C.coral||col===C.blue||col===C.purple){ctx.save();ctx.strokeStyle="rgba(255,255,255,.82)";ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.restore();}
+  ctx.fillText(s,x,y);}
 function arrow(ctx,x1,y1,x2,y2,col){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));ctx.fill();}
 
 const A={};
@@ -348,7 +359,7 @@ o.redraw=()=>{clear(o);const ctx=o.ctx;const L=v.L,sub=s=>s.replace(/A/g,L).repl
 
 window.ANIMS=A;
 function drag(o,getPts,onDrag,R=16){let i=-1;const pos=e=>{const b=o.c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
- o.c.style.cursor="grab";
+ o.c.style.cursor="grab"; o.c.style.touchAction="none";
  o.c.addEventListener("pointerdown",e=>{const p=pos(e);const pts=getPts();let best=R;pts.forEach((q,k)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<best){best=d;i=k;}});if(i>=0){o.c.setPointerCapture(e.pointerId);e.preventDefault();}});
  o.c.addEventListener("pointermove",e=>{if(i<0)return;const p=pos(e);onDrag(i,p[0],p[1]);o.redraw();});
  const up=()=>i=-1;o.c.addEventListener("pointerup",up);o.c.addEventListener("pointercancel",up);}
@@ -358,5 +369,12 @@ function dot(ctx,x,y,col,r=5){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,
 function arc(ctx,x,y,r,a0,a1,col,w=2,fill){ctx.beginPath();if(fill){ctx.moveTo(x,y);}ctx.arc(x,y,r,a0,a1,a1<a0);if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
 function frac(n,d){if(d<0){n=-n;d=-d;}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?`${n}`:`${n}/${d}`;}
-window.KIT={C,FONT,canvas,controls,readout,buttons,loop,plot,nice,clear,r2,r3,erf,Phi,text,arrow,drag,poly,line,dot,arc,gcd,frac,FUNCS};
+/* Puts an animation in a box, with its title, a note on what to try, and a button to make it fill the screen. */
+function mount(el,id,tag="h4"){const X=A[id];if(!X){el.remove();return;}
+  el.classList.add("sim-on");el.innerHTML=`<div class="sim-top"><${tag}></${tag}>${X.d3?'<span class="tag3d">3D</span>':""}<button type="button" class="sim-exp"></button></div><p class="muted small sim-help"></p><div class="sim-body"></div>`;
+  el.querySelector(tag).textContent=X.title;const h=el.querySelector(".sim-help");if(X.help)h.textContent=X.help;else h.remove();
+  const b=el.querySelector(".sim-exp"),set=v=>{el.classList.toggle("sim-full",v);document.body.classList.toggle("sim-open",v);b.textContent=v?"Close":"Full screen";};set(false);
+  b.onclick=()=>set(!el.classList.contains("sim-full"));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.classList.contains("sim-full"))set(false);});
+  try{X.init(el.querySelector(".sim-body"));}catch(e){console.error(e);el.remove();}}
+window.KIT={mount,C,FONT,canvas,controls,readout,buttons,loop,plot,nice,clear,r2,r3,erf,Phi,text,arrow,drag,poly,line,dot,arc,gcd,frac,FUNCS};
 })();
