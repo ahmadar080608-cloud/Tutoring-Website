@@ -260,7 +260,7 @@
         body = `<h2>Worked example</h2><p class="muted">Watch how it's done. Before each step appears, say what you think comes next.</p><ol class="steps mono">${steps.map((x, k) => `<li ${k > 0 ? "hidden" : ""}>${fmt(x)}</li>`).join("")}</ol>
           ${steps.length > 1 ? `<button class="btn small ghost" data-step>Show next step</button>` : ""}${t.mis ? `<div class="warnbox"><b>Watch out for</b><ul>${t.mis.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>` : ""}${nav()}`; }
       else if (st.kind === "wedo") body = `<h2>Your turn, with help</h2><p class="muted">Try this one. If you get stuck, take a hint, then check against the full method.</p><div id="lswe"></div>${nav()}`;
-      else if (st.kind === "youdo") body = `<h2>Practice</h2><p class="muted">Now on your own. Say how sure you are before checking each answer.</p><div id="lsq"></div>${nav()}`;
+      else if (st.kind === "youdo") body = `<h2>Practice</h2><p class="muted">Now on your own. They start easy and get harder. Say how sure you are before checking each answer.</p><div id="lsq"></div><div class="fl-more no-print"><b>Want more?</b><button class="btn" id="lsmore">+ 5 more questions</button></div>${nav()}`;
       else if (st.kind === "exit") body = `<h2>Exit ticket</h2><p class="muted">Three final questions to see how secure this is.</p><div id="lsq"></div>${nav("Finish")}`;
       else if (st.kind === "summary") body = `<h2>Summary</h2><p class="label">Key points</p><ul class="points">${pts.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>
         <p class="label">Explain it back</p><p class="muted small">In two or three sentences, explain this topic to a friend. Then compare with the key points above.</p><textarea class="notes" id="lsexp" rows="3"></textarea>
@@ -286,6 +286,7 @@
         if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there. Have another look at the worked example and the practice tab.</p>` : `<p class="bad">Not secure yet. Go back through the lesson or read the Notes tab, then try the Practise tab.</p>`) : "" });
         else qb.innerHTML = `<p class="muted">No questions for this step yet.</p>`;
       }
+      const mo = $("#lsmore", box); if (mo) mo.onclick = () => { const add = take(5, false).sort((a, b) => (a.q.d || 1) - (b.q.d || 1)); if (!add.length) { mo.disabled = true; mo.textContent = "That's all of them for this topic"; return; } const d = document.createElement("div"); d.className = "ls-extra"; mo.parentNode.before(d); quiz(d, add); d.scrollIntoView({ behavior: "smooth", block: "start" }); };
       const we = $("#lswe", box);
       if (we) {
         const it = take(1, true)[0] || take(1, false)[0];

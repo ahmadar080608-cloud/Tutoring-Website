@@ -438,7 +438,7 @@ function topic(){
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};
   $$(".tabbar button").forEach(b=>b.onclick=()=>show(b.dataset.tab));if(window.LEARN)LEARN.topic(s,l,id);$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});
-  function renderQs(){const all=questionsFor(s,l,id,{gen:6}).map(prepare);const own=shuffle(all.filter(q=>q.src==="cards")).slice(0,8);const items=[...all.filter(q=>q.src!=="cards"),...own];const box=$("#qlist");
+  function renderQs(){const all=questionsFor(s,l,id,{gen:6}).map(prepare);const own=shuffle(all.filter(q=>q.src==="cards")).slice(0,8);const items=[...all.filter(q=>q.src!=="cards"),...own].sort((a,b)=>a.d-b.d||a.m-b.m);const box=$("#qlist");
     box.innerHTML=items.map((q,k)=>`<div class="question" data-k="${k}">${questionHTML(q,k)}<div class="conf-row no-print"><span>How sure are you?</span><button type="button" data-conf="2">Sure</button><button type="button" data-conf="1">Unsure</button><button type="button" data-conf="0">Guessing</button></div><div class="qactions"><button class="btn small" data-check>Check</button><button class="btn ghost small" data-ms>Mark scheme</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`).join("")||`<p class="muted">No questions yet for this topic.</p>`;
     $$(".question",box).forEach(div=>{const q=items[+div.dataset.k];const v=$(".verdict",div);bindConf(div);
       $("[data-ms]",div).onclick=()=>{$(".ms",div).hidden=!$(".ms",div).hidden;};

@@ -2,7 +2,7 @@
 (function(){
 const { C, canvas, controls, readout, buttons, loop, clear, r2, r3, text, arrow, poly, line, dot, plot, gcd } = KIT, A = window.ANIMS, PI = Math.PI, TAU = PI * 2, rnd = (a, b) => a + Math.random() * (b - a), ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), B = "600 14px Inter, sans-serif", SM = "13px Inter, sans-serif", BIG = "700 20px Inter, sans-serif";
 const rr = (x, a, b, w, h, r, f, s, lw = 2) => { x.beginPath(); x.roundRect(a, b, w, h, r); if (f){ x.fillStyle = f; x.fill(); } if (s){ x.strokeStyle = s; x.lineWidth = lw; x.stroke(); } };
-const orb = (x, a, b, r, c) => { const g = x.createRadialGradient(a - r * .35, b - r * .4, r * .1, a, b, r); g.addColorStop(0, "#fff"); g.addColorStop(.35, c); g.addColorStop(1, c); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+const orb = (x, a, b, r, c) => { const g = KIT.softBall(x, a, b, r, c); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
 
 A.goldfoil = { title: "Rutherford's gold foil experiment", help: "Alpha particles are fired at a very thin sheet of gold. Compare what really happened with what the old model predicted.", init(el){
   const o = canvas(el, 380), v = controls(el, [{ id: "m", label: "Model of the atom", options: [["n", "Nuclear model (what really happened)"], ["p", "Plum pudding (what they expected)"]], value: "n" }, { id: "q", label: "Particles fired each second", min: 2, max: 30, value: 12 }], () => { P = []; n = big = back = 0; }), r = readout(el); let P = [], n = 0, big = 0, back = 0, acc = 0;

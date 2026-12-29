@@ -2,7 +2,7 @@
 (function(){
 const { C, canvas, controls, readout, buttons, loop, clear, r2, r3, text, arrow, poly, line, dot } = KIT, A = window.ANIMS, PI = Math.PI, TAU = PI * 2, rnd = (a, b) => a + Math.random() * (b - a), ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), B = "600 14px Inter, sans-serif", SM = "13px Inter, sans-serif", BIG = "700 20px Inter, sans-serif";
 const rr = (x, a, b, w, h, r, f, s, lw = 2) => { x.beginPath(); x.roundRect(a, b, w, h, r); if (f){ x.fillStyle = f; x.fill(); } if (s){ x.strokeStyle = s; x.lineWidth = lw; x.stroke(); } };
-const orb = (x, a, b, r, c) => { if (r <= 0) return; const g = x.createRadialGradient(a - r * .35, b - r * .4, r * .1, a, b, r); g.addColorStop(0, "#fff"); g.addColorStop(.35, c); g.addColorStop(1, c); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
+const orb = (x, a, b, r, c) => { if (r <= 0) return; const g = KIT.softBall(x, a, b, r, c); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
 const beaker = (x, X, y, w, h, lvl, col) => { x.save(); x.beginPath(); x.roundRect(X, y, w, h, [0, 0, 16, 16]); x.clip(); x.fillStyle = "#fbfaf6"; x.fillRect(X, y, w, h); x.fillStyle = col; x.fillRect(X, y + h - lvl, w, lvl); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(X, y + h - lvl, w, 3); x.restore(); x.strokeStyle = "#8d999c"; x.lineWidth = 3; x.beginPath(); x.moveTo(X - 7, y - 4); x.lineTo(X, y + 3); x.lineTo(X, y + h - 16); x.quadraticCurveTo(X, y + h, X + 16, y + h); x.lineTo(X + w - 16, y + h); x.quadraticCurveTo(X + w, y + h, X + w, y + h - 16); x.lineTo(X + w, y + 3); x.lineTo(X + w + 7, y - 4); x.stroke(); };
 
 A.alkali = { title: "Group 1 metals in water", help: "Drop each one in and compare. They get more reactive as you go down the group.", init(el){

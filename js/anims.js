@@ -1,12 +1,28 @@
 /* Interactive animations. Each entry: { title, help, init(containerElement) }.
    Add a new one here, then put anim:"its-id" on any topic in js/data. */
 (function(){
-const C={g:"#0b4848",g2:"#0f6b66",g3:"#7ab5ac",coral:"#e8674a",coralD:"#c2492d",grid:"#e6e1d8",ink:"#22201c",muted:"#655d52",bg:"#f6f3ec",blue:"#2b66b8",purple:"#7a4fa3",amber:"#e0a126"};
+/* The look: soft, friendly colours that all the animations share. The drawings below were made with stronger ones,
+   so SOFT swaps each of those for its softer version whenever something is drawn. Words keep a darker version so they're easy to read. */
+const C={g:"#0b4848",g2:"#0f6b66",g3:"#7ab5ac",coral:"#e8674a",coralD:"#c2492d",grid:"#efe8df",ink:"#22201c",muted:"#655d52",bg:"#f6f3ec",blue:"#2b66b8",purple:"#7a4fa3",amber:"#e0a126"};
+const P0={ink:"#43303d",teal:"#1f9e8a",red:"#e06a54",pink:"#f0a090",orange:"#f0a83c",purple:"#8a7be0",grey:"#a0929c",blue:"#4a86d8",green:"#6cab4e",dark:"#6b4a63",line:"#d9c9cf"};
+const SOFT={};[[P0.ink,"22201c 26282a 2c2a27 33302c 333 111827 222"],[P0.dark,"4a4744 3b3935 4b4f52 3f4447 4d5255 5d5449 6d6558 6d5d55 4b3a2e 555 5b5650"],
+[P0.teal,"0f6b66 0b4848 0f5c5c 08767a 3aa676"],[P0.red,"cf3b2a d2402f c2392d d23c2a d03a28 d23c2a c0392b c2492d e2452f e5484d d2402f b3361d d03060 a33"],["#ea7d63","e8674a e2604c f0906f"],[P0.orange,"e0a126 f0b429 f2ad4b f6c445 e0a020 b57a0e"],
+[P0.blue,"2b66b8 3558b8 3d57b5 2f6fd6 3f6fc0 3f86d0 3b6fd0 5d7fd6 3a86c8"],[P0.purple,"7a4fa3 7b5ea7 5a4fcf 6a4fb0"],[P0.green,"3f9a55 4f9a55 3f8a4d 2d6f40 4f9a50 5e9450 3a9d5d 43a047"],
+[P0.grey,"7d766b a39b8d 9aa3a8 8f989c a9b2b7 6f7a80 7f8d95"],["#c9b9c0","8d999c a9b5bc 9fb4bf"],[P0.line,"cfc6b6 d9d1c3 d9cfbd ddd4c4"],["#8f7a87","5d6a70 6d777d 7a7f82 7d868b"],["#75566c","655d52"]].forEach(([to,from])=>from.split(" ").forEach(h=>SOFT["#"+h]=to));
+const WORDS={"#0f6b66":"#08767a","#0b4848":"#08767a","#e8674a":"#c04a30","#e0a126":"#946200","#8a5e05":"#8a5e05","#2b66b8":"#2f69b8","#7a4fa3":"#6655c0"};["cf3b2a","d2402f","c2392d","c2492d","d03a28","e5484d","c0392b"].forEach(h=>WORDS["#"+h]="#c23f2b");["3f9a55","4f9a55","3f8a4d","5e9450","2d6f40"].forEach(h=>WORDS["#"+h]="#3c7a2a");
+let words=false;const soft=v=>typeof v!=="string"||v[0]!=="#"?v:(words&&WORDS[v.toLowerCase()])||SOFT[v.toLowerCase()]||v;
+const FACE='Figtree, Inter, system-ui, sans-serif';
+/* teach a canvas the soft colours and the rounder lettering */
+function gentle(x){const G=CanvasRenderingContext2D.prototype,own=(k,f)=>{const d=Object.getOwnPropertyDescriptor(G,k);Object.defineProperty(x,k,{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,f(v));}});};own("fillStyle",soft);own("strokeStyle",soft);own("font",f=>f.replace(/Inter.*$/,FACE));
+  ["fillText","strokeText"].forEach(k=>{x[k]=function(...a){return G[k].apply(this,a);};});return x;}
+/* a ball with soft light on it */
+const tint=(c,k)=>{c=soft(c);if(c[0]!=="#")return c;if(c.length===4)c="#"+[...c.slice(1)].map(q=>q+q).join("");const n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return"#"+n.map(v=>Math.round(k>0?v+(255-v)*k:v*(1+k)).toString(16).padStart(2,"0")).join("");};
+function softBall(x,a,b,r,c){const g=x.createRadialGradient(a-r*.3,b-r*.36,r*.05,a,b,r);g.addColorStop(0,tint(c,.42));g.addColorStop(.55,tint(c,.06));g.addColorStop(1,tint(c,-.07));return g;}
 const FONT="14px Inter, system-ui, sans-serif";
 
 function canvas(el,h=320){
   const c=document.createElement("canvas"); el.appendChild(c);
-  const ctx=c.getContext("2d"); const o={c,ctx,H:h,W:600};
+  const ctx=gentle(c.getContext("2d")); const o={c,ctx,H:h,W:600};
   let h0=h; const fit=k=>{const w=c.clientWidth||600, d=window.devicePixelRatio||1; c.width=w*d; c.height=k*d; c.style.height=k+"px"; ctx.setTransform(d,0,0,d,0,0); ctx.lineJoin=ctx.lineCap="round"; o.W=w; o.redraw&&o.redraw();}, size=()=>fit(h);
   size(); new ResizeObserver(()=>{const full=c.closest(".sim-full"),nh=full?Math.max(h,Math.round(innerHeight*.58)):h; if(nh!==o.H||(c.clientWidth||600)!==o.W){h0=h;o.H=nh;fit(nh);}}).observe(c);
   o.vis=true; new IntersectionObserver(e=>{o.vis=e[e.length-1].isIntersecting;}).observe(c);
@@ -72,10 +88,10 @@ const clear=o=>{o.ctx.clearRect(0,0,o.W,o.H);};
 const r2=x=>Math.round(x*100)/100, r3=x=>+x.toPrecision(3);
 function erf(x){const t=1/(1+0.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return x>=0?y:-y;}
 const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
-function text(ctx,s,x,y,col=C.ink,align="left",font=FONT){ctx.font=font;ctx.fillStyle=col;ctx.textAlign=align;
+function text(ctx,s,x,y,col=C.ink,align="left",font=FONT){ctx.font=font;words=true;ctx.fillStyle=col;words=false;ctx.textAlign=align;
   if(/^#[0-6]|muted/.test(col)||col===C.coralD||col===C.coral||col===C.blue||col===C.purple){ctx.save();ctx.strokeStyle="rgba(255,255,255,.82)";ctx.lineWidth=4;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.restore();}
   ctx.fillText(s,x,y);}
-function arrow(ctx,x1,y1,x2,y2,col){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));ctx.fill();}
+function arrow(ctx,x1,y1,x2,y2,col){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));ctx.fill();}
 
 const A={};
 
@@ -376,5 +392,5 @@ function mount(el,id,tag="h4"){const X=A[id];if(!X){el.remove();return;}
   const b=el.querySelector(".sim-exp"),set=v=>{el.classList.toggle("sim-full",v);document.body.classList.toggle("sim-open",v);b.textContent=v?"Close":"Full screen";};set(false);
   b.onclick=()=>set(!el.classList.contains("sim-full"));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.classList.contains("sim-full"))set(false);});
   try{X.init(el.querySelector(".sim-body"));}catch(e){console.error(e);el.remove();}}
-window.KIT={mount,C,FONT,canvas,controls,readout,buttons,loop,plot,nice,clear,r2,r3,erf,Phi,text,arrow,drag,poly,line,dot,arc,gcd,frac,FUNCS};
+window.KIT={gentle,soft,softBall,say:f=>{words=true;try{f();}finally{words=false;}},P0,mount,C,FONT,canvas,controls,readout,buttons,loop,plot,nice,clear,r2,r3,erf,Phi,text,arrow,drag,poly,line,dot,arc,gcd,frac,FUNCS};
 })();

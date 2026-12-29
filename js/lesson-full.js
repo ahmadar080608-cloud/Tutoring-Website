@@ -23,6 +23,20 @@ const extra = (p, b) => p.extra && (b === "all" || p.extra.boards.includes(b)) ?
 const partQs = (p, b) => [...p.qs, ...((extra(p, b) || {}).qs || [])];
 const questions = (s, l, id) => { const L = get(s, l, id), b = T.getBoard(s, l); return L ? L.parts.filter(p => L.shared || !(p.no && p.no[b])).flatMap(p => partQs(p, b).map(q => toQ(q, p, L))) : []; };
 
+/* ---- more questions ----
+   Fresh ones made for this exact lesson (js/q-lesson.js), then the topic's question bank and revision cards, using only the ones that match this lesson's words best. */
+const STOP = new Set("the and for that this with from what which when does have into are was why how you your one two three each give explain describe state name calculate find work out using than then they them there their more less between because would could should number answer mark marks following where will can its not but all any".split(" "));
+const terms = t => (String(t).toLowerCase().replace(/\*\*|\{[^}]*\}/g, " ").match(/[a-zµπσ][a-z\-₀-₉⁺⁻]{2,}/g) || []).map(w => w.replace(/(ies|es|s|ing|ed)$/, "")).filter(w => w.length > 2 && !STOP.has(w));
+const plain = p => [p.t, p.t, p.t, ...p.goals, ...p.goals, ...p.body.map(b => typeof b === "string" ? b : JSON.stringify(b.list || b.table || b.key || "")), ...(p.ms || []), p.eg.q, ...p.qs.map(q => q[3])].join(" ");
+const bagOf = {}; function bags(s, l, id, L){ const k = [s, l, id, L.board, L.parts.length].join(); if (bagOf[k]) return bagOf[k]; const B = L.parts.map(p => { const c = {}; terms(plain(p)).forEach(w => c[w] = (c[w] || 0) + 1); return c; }), df = {}; B.forEach(c => Object.keys(c).forEach(w => df[w] = (df[w] || 0) + 1)); return bagOf[k] = q => { const T1 = [...new Set(terms(q.q + " " + (q.opts ? q.opts[0] : "") + " " + String(q.ms || "").slice(0, 160)))]; return B.map(c => T1.reduce((a, w) => a + (c[w] ? (1 + Math.log(c[w])) * Math.log(1 + B.length / df[w]) : 0), 0) / Math.sqrt(4 + T1.length)); }; }
+function moreFor(s, l, id, L, at, used, want, level){
+  const p = L.parts[at], out = [], gens = (((window.QLESSON || {})[s] || {})[l] || {})[p.id] || [], ok = q => q && !used.has(q.q) && (!level || (level === "up" ? q.d >= 2 : q.d === 1));
+  if (gens.length) for (let i = 0, g = T.shuffle(gens); i < want * 14 && out.length < want; i++){ const q = QFRESH(g[i % g.length]); if (ok(q)){ used.add(q.q); out.push(q); } }
+  if (out.length < want && !L.shared){ const score = bags(s, l, id, L), all = T.shuffle(T.questionsFor(s, l, id, { gen: 6 }).filter(q => q.src !== "spec" && q.src !== "check" && ok(q))).map(q => { const v = score(q), m = Math.max(...v); return [q, v[at], m]; }); const best = all.filter(([, a, m]) => a > .9 && a >= m * .98), pool = best.length >= want - out.length ? best : best.concat(all.filter(([q, a, m]) => a > 1.1 && a >= m * .72 && a < m * .98)); T.shuffle(best).concat(pool.slice(best.length)).slice(0, want - out.length).forEach(([q]) => { used.add(q.q); out.push(q); }); }
+  return out.map(T.prepare).sort((a, b) => a.d - b.d || a.m - b.m);
+}
+const BAND = ["", "Warm up", "Getting harder", "Challenge"];
+
 /* Maxwell–Boltzmann curves: f(E) ~ sqrt(E) e^(-E/T), same area whatever T is */
 function mbFig(curves, [ea], cap, shade, cat){
   const f = (e, T) => Math.sqrt(e) * Math.exp(-e / T) / Math.pow(T, 1.5), top = f(.5, 1), X = e => 60 + e * 62, Y = v => 200 - v / top * 160;
@@ -94,7 +108,8 @@ function mount(box, s, l, id){
   const boardName = L.shared ? "" : ((T.S[s].levels[l].boards.find(b => b.id === L.board) || {}).short || L.board).replace("Pearson ", ""), mine = T.getBoard(s, l);
   const go = i => { at = i; store.set(ak, L.parts[i].id); draw(); box.scrollIntoView({ block: "start" }); };
   function draw(){
-    const p = L.parts[at], done = store.get(pk, []), ex = extra(p, mine), qs = partQs(p, mine).map(q => prepare(toQ(q, p, L))), total = qs.reduce((n, q) => n + q.m, 0);
+    const p = L.parts[at], done = store.get(pk, []), ex = extra(p, mine), qs = partQs(p, mine).map(q => prepare(toQ(q, p, L))).sort((a, b) => a.d - b.d || a.m - b.m), first = qs.length, used = new Set(qs.map(q => q.q)), total = qs.reduce((n, q) => n + q.m, 0);
+    let shown = 0; const card = (q, i) => { const band = q.d !== shown ? `<h4 class="fl-band">${BAND[shown = q.d] || ""}</h4>` : ""; return `${band}<div class="question" data-i="${i}">${questionHTML(q, i, { name: "fl" + at + "_" + i })}<div class="qactions"><button class="btn small" data-check>Check</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`; };
     box.innerHTML = `<div class="fl">
       <nav class="fl-nav" aria-label="Lessons in this topic"><ol>${L.parts.map((x, i) => `<li><button data-go="${i}" class="${i === at ? "on" : ""}" ${i === at ? 'aria-current="true"' : ""}><span class="fl-n ${done.includes(x.id) ? "done" : ""}">${done.includes(x.id) ? "✓" : L.shared ? esc(x.id) : i + 1}</span><span>${esc(x.t)}<small>${L.shared ? (x.grade ? "Grade " + esc(x.grade) : "International GCSE") : esc(x.ref)}</small></span></button></li>`).join("")}</ol></nav>
       <article class="fl-body">
@@ -112,7 +127,8 @@ function mount(box, s, l, id){
         <div class="mist-block"><h3 class="hand">Mistakes to watch for</h3><ul class="points">${p.mis.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>
         <div class="row-between fl-ph"><h3>Practice: ${qs.length} questions, ${total} marks</h3><button class="more" id="flprint">Print as a worksheet</button></div>
         <p class="muted small" id="flscore">Your answers count towards this topic's progress.</p>
-        <div id="flqs">${qs.map((q, i) => `<div class="question" data-i="${i}">${questionHTML(q, i, { name: "fl" + at + "_" + i })}<div class="qactions"><button class="btn small" data-check>Check</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`).join("")}</div>
+        <div id="flqs">${qs.map(card).join("")}</div>
+        <div class="fl-more no-print"><div><b>Want more?</b> <span class="muted">${(((window.QLESSON || {})[s] || {})[l] || {})[p.id] ? "New numbers every time." : "From this topic's question bank."}</span></div><div class="row2"><button class="btn" data-more="">+ 5 more questions</button><button class="btn ghost" data-more="down">Easier</button><button class="btn ghost" data-more="up">Harder</button></div><p class="muted small" id="flmore" role="status"></p></div>
         ${p.mg ? `<p class="reading"><b>More on this from Maths Genie:</b> <a href="https://old.mathsgenie.co.uk/${p.mg}" target="_blank" rel="noopener">video lesson</a>${p.pdf ? `, <a href="https://old-asset.mathsgenie.co.uk/resources/${p.pdf}" target="_blank" rel="noopener">exam questions (PDF)</a>` : ""}</p>` : reading(s, l, id)}<div class="ls-nav">${at ? `<button class="btn ghost" data-go="${at - 1}">← ${esc(L.parts[at - 1].t)}</button>` : "<span></span>"}<button class="btn" id="flnext">${at + 1 < L.parts.length ? `Finished. Next: ${esc(L.parts[at + 1].t)} →` : "Finish this topic"}</button></div>
         <p id="flmsg" class="ok" role="status"></p>
       </article></div>`;
@@ -122,13 +138,15 @@ function mount(box, s, l, id){
     let got = 0, seen = 0, out = 0;
     const settle = (div, q, m) => { const ok = m >= q.m; got += m; seen++; out += q.m; div.classList.add(ok ? "right" : "wrong"); $("[data-check]", div).remove(); T.recordAttempt(s, l, id, m >= q.m * .6, { q }); T.track(ok ? 10 : 2);
       $("#flscore", box).innerHTML = `<b>${got} out of ${out} marks</b> so far, with ${qs.length - seen} question${qs.length - seen === 1 ? "" : "s"} left.`; };
-    $$("#flqs .question", box).forEach(div => { const q = qs[+div.dataset.i], v = $(".verdict", div);
+    const wire = div => { const q = qs[+div.dataset.i], v = $(".verdict", div);
       $("[data-check]", div).onclick = () => { let inp;
         if (q.type === "mcq"){ const c = $("input:checked", div); if (!c){ v.textContent = "Pick an option first."; return; } inp = c.value; } else { inp = $(".ansbox", div).value; if (!inp.trim()){ v.textContent = "Write an answer first."; return; } }
         const m = mark(q, inp); $(".ms", div).hidden = false;
         if (m === null){ $("[data-check]", div).hidden = true; v.innerHTML = `How many marks did you get? ` + Array.from({ length: q.m + 1 }, (_, k) => `<button class="btn ghost small" data-got="${k}">${k}</button>`).join(" ");
           $$("[data-got]", v).forEach(b => b.onclick = () => { const k = +b.dataset.got; v.innerHTML = `<b>${k} out of ${q.m}</b>`; settle(div, q, k); }); return; }
-        v.innerHTML = m ? `<span class="ok">✓ Correct</span>` : `<span class="bad">✗ Not quite. Read the mark scheme.</span>`; settle(div, q, m); }; });
+        v.innerHTML = m ? `<span class="ok">✓ Correct</span>` : `<span class="bad">✗ Not quite. Read the mark scheme.</span>`; settle(div, q, m); }; };
+    $$("#flqs .question", box).forEach(wire);
+    $$("[data-more]", box).forEach(b => b.onclick = () => { const add = moreFor(s, l, id, L, at, used, 5, b.dataset.more), note = $("#flmore", box); if (!add.length){ note.textContent = b.dataset.more ? "No more at that level for this lesson. Try the main button." : "That's every question there is for this lesson so far."; return; } const from = qs.length; qs.push(...add); shown = 0; $("#flqs", box).insertAdjacentHTML("beforeend", `<h4 class="fl-extra-h">More questions</h4>` + add.map((q, k) => card(q, from + k)).join("")); $$("#flqs .question", box).slice(from).forEach(wire); note.textContent = add.length < 5 ? `Added ${add.length}. That's the last of them for this lesson.` : ""; $$("#flqs .question", box)[from].scrollIntoView({ behavior: "smooth", block: "center" }); });
     $("#flnext", box).onclick = () => { const d = store.get(pk, []); if (!d.includes(p.id)) d.push(p.id); store.set(pk, d);
       const all = L.parts.every(x => d.includes(x.id)); if (all) store.set(`lessonDone:${s}:${l}:${id}`, Date.now());
       if (at + 1 < L.parts.length) go(at + 1); else { draw(); $("#flmsg", box).textContent = all ? "That's every lesson in this topic done." : `Saved. Still to do: ${L.parts.filter(x => !d.includes(x.id)).map(x => x.t).join(", ")}.`; } };
