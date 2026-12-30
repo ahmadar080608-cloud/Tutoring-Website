@@ -32,7 +32,7 @@ function controls(el,defs,onChange){
   const box=document.createElement("div"); box.className="controls"; el.appendChild(box);
   const v={};
   defs.forEach(d=>{
-    const lab=document.createElement("label");
+    const lab=document.createElement("label"); lab.dataset.cid=d.id;
     if(d.options){
       lab.innerHTML=`${d.label}<select>${d.options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`;
       const s=lab.querySelector("select"); s.value=d.value; v[d.id]=d.value;
