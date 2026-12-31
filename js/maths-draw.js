@@ -94,7 +94,10 @@ const tab = (rows, head = true) => keep(`<table class="mtab">${rows.map((r, i) =
 const stem = (rows, key) => keep(`<table class="mstem">${rows.map(([s, l]) => `<tr><th>${esc(s)}</th><td>${esc(l)}</td></tr>`).join("")}</table><span class="mkey">Key: ${esc(key)}</span>`);
 /* column sums: lines right-aligned in a fixed-width font; the last line is under a rule */
 const sum = (lines, ans, note) => keep(`<span class="msum"><span>${lines.map(l => esc(l).replace(/ /g, "&nbsp;")).join("<br>")}</span>${ans != null ? `<b>${esc(ans).replace(/ /g, "&nbsp;")}</b>` : ""}${note ? `<small>${esc(note).replace(/ /g, "&nbsp;")}</small>` : ""}</span>`);
-window.MD = { geo, graph, bars, hist, pie, pict, nline, machine, tree, venn, box, tab, stem, sum, svg, T, P, rng };
+/* three circles: A top left, B top right, C below. Any region can be a number, a letter or left out. */
+function venn3({ a = "", b = "", c = "", ab = "", ac = "", bc = "", abc = "", out = "", A = "A", B = "B", C = "C", alt = "Venn diagram with three circles" }){
+  return svg(320, 250, alt, `<rect x="6" y="6" width="308" height="238" class="ax"/>` + [[122, 88], [198, 88], [160, 154]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="64" class="ax"/>`).join("") + [[60, 32, A], [260, 32, B], [84, 208, C]].map(([x, y, t]) => T(x, y, t, { c: "mv" })).join("") + [[94, 78, a], [226, 78, b], [160, 196, c], [160, 68, ab], [114, 134, ac], [206, 134, bc], [160, 114, abc], [290, 232, out]].map(([x, y, t]) => T(x, y, t, { c: "ma" })).join("")); }
+window.MD = { geo, graph, bars, hist, pie, pict, nline, machine, tree, venn, venn3, box, tab, stem, sum, svg, T, P, rng };
 
 /* ---------- typed algebra: is what the student wrote the same as the answer? ---------- */
 const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹", SUPN = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+/g;

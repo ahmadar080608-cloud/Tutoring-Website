@@ -124,6 +124,7 @@ function mount(box, s, l, id){
         ${p.an ? `<div class="tutor-note"><span class="hand">Think of it like this</span>${fmt(p.an)}</div>` : ""}
         <h3>Worked example</h3><p class="fl-q">${fmt(p.eg.q)}</p>
         <ol class="fl-steps">${p.eg.steps.map(([a, w], i) => `<li ${i ? "hidden" : ""}><b>${fmt(a)}</b><span>${fmt(w)}</span></li>`).join("")}</ol>${p.eg.steps.length > 1 ? `<button class="btn ghost small" id="flstep">Show the next step</button>` : ""}
+        ${p.eg2 ? `<h3>A longer one, as in the exam</h3><p class="fl-q">${fmt(p.eg2.q)}</p><details class="fl-ans"><summary>Try it first, then show the working</summary><ol class="fl-steps">${p.eg2.steps.map(([a, w]) => `<li><b>${fmt(a)}</b><span>${fmt(w)}</span></li>`).join("")}</ol></details>` : ""}
         <h3>Your turn</h3><p class="fl-q">${fmt(p.tryit.q)}</p><textarea class="notes" rows="3" placeholder="Have a go here or on paper first" aria-label="Your working"></textarea>
         <details class="fl-ans"><summary>Show the answer</summary><p>${fmt(p.tryit.a)}</p></details>
         <div class="mist-block"><h3 class="hand">Mistakes to watch for</h3><ul class="points">${p.mis.map(m => `<li>${fmt(m)}</li>`).join("")}</ul></div>
