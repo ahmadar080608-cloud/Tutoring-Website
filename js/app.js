@@ -375,9 +375,9 @@ function subject(){
         if(!keep.length)return "";
         keep.forEach(e=>{if(!seenT.has(e.topic.id)){seenT.add(e.topic.id);total++;if(isDone(s,l,e.topic.id))done++;}});
         const gh=u.grp!==lastGrp?`${lastGrp!==null?"</div>":""}${u.grp?`<div class="grp-head">${esc(u.grp)}</div>`:""}<div class="unit-grid">`:"";lastGrp=u.grp;
-        return `${gh}<div class="unit mg"><h2>${esc(u.name)} <span class="count">${keep.length} item${keep.length>1?"s":""}</span></h2><ol class="mg-list">${keep.map(e=>{const t=e.topic,d=isDone(s,l,t.id),c=conf(s,l,t.id),m=e.label.match(/^(\d+\.\d+)\s+(.*)$/);
+        return `${gh}<div class="unit mg"><h2>${esc(u.name)} <span class="count">${keep.length} item${keep.length>1?"s":""}</span></h2><ol class="mg-list">${keep.map(e=>{const t=e.topic,d=isDone(s,l,t.id),c=conf(s,l,t.id),m=e.label.match(/^((?:[PSM]\d\.\d+[a-z]?)|\d+\.\d+)\s+(.*)$/);
           const own=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.find(p=>p.id===m[1]&&p.only);const pt=m&&window.FULL&&(FULL.get(s,l,t.id)||{parts:[]}).parts.some(p=>p.id===m[1])?m[1]:"",pd=pt?store.get(`lessonParts:${s}:${l}:${t.id}`,[]).includes(pt):d;
-          return `<li><a class="${pd?"done":""}" href="${url(s,l,t.id,"",pt)}">${m?`<span class="mg-n">${m[1]}</span>`:""}<span class="mg-t"><b>${esc(own?own.t:m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${pd?"Done":"Not done yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
+          return `<li><a class="${pd?"done":""}" href="${url(s,l,t.id,"",pt)}">${m?`<span class="mg-n">${m[1].replace(/^[PSM]\d\./,"")}</span>`:""}<span class="mg-t"><b>${esc(own?own.t:m?m[2]:e.label)}</b><small>${esc(t.t)}</small></span>${c?`<span class="rag ${c}" title="Confidence"></span>`:""}<span class="tick" title="${pd?"Done":"Not done yet"}"></span></a></li>`;}).join("")}</ol></div>`;}
       if(!ts.length)return"";
       const cards=ts.map(t=>{const d=isDone(s,l,t.id),c=conf(s,l,t.id);total++;if(d)done++;const na=anims(t).length;const nq=qCount[t.id];
         return `<a class="topic-card ${d?"done":""}" href="${url(s,l,t.id)}"><span class="tick" title="${d?"Taught":"Not taught yet"}"></span><strong>${esc(t.t)}</strong><small>${esc(t.s||"")}</small>

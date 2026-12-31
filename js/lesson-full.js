@@ -27,7 +27,7 @@ const questions = (s, l, id) => { const L = get(s, l, id), b = T.getBoard(s, l);
    Fresh ones made for this exact lesson (js/q-lesson.js), then the topic's question bank and revision cards, using only the ones that match this lesson's words best. */
 const STOP = new Set("the and for that this with from what which when does have into are was why how you your one two three each give explain describe state name calculate find work out using than then they them there their more less between because would could should number answer mark marks following where will can its not but all any".split(" "));
 const terms = t => (String(t).toLowerCase().replace(/\*\*|\{[^}]*\}/g, " ").match(/[a-zµπσ][a-z\-₀-₉⁺⁻]{2,}/g) || []).map(w => w.replace(/(ies|es|s|ing|ed)$/, "")).filter(w => w.length > 2 && !STOP.has(w));
-const plain = p => [p.t, p.t, p.t, ...p.goals, ...p.goals, ...p.body.map(b => typeof b === "string" ? b : JSON.stringify(b.list || b.table || b.key || "")), ...(p.ms || []), p.eg.q, ...p.qs.map(q => q[3])].join(" ");
+const plain = p => [p.t, p.t, p.t, ...p.goals, ...p.goals, ...p.body.map(b => typeof b === "string" ? b : JSON.stringify(b.list || b.table || b.key || b.eq || "")), ...(p.ms || []), p.eg.q, ...p.qs.map(q => q[3])].join(" ");
 const bagOf = {}; function bags(s, l, id, L){ const k = [s, l, id, L.board, L.parts.length].join(); if (bagOf[k]) return bagOf[k]; const B = L.parts.map(p => { const c = {}; terms(plain(p)).forEach(w => c[w] = (c[w] || 0) + 1); return c; }), df = {}; B.forEach(c => Object.keys(c).forEach(w => df[w] = (df[w] || 0) + 1)); return bagOf[k] = q => { const T1 = [...new Set(terms(q.q + " " + (q.opts ? q.opts[0] : "") + " " + String(q.ms || "").slice(0, 160)))]; return B.map(c => T1.reduce((a, w) => a + (c[w] ? (1 + Math.log(c[w])) * Math.log(1 + B.length / df[w]) : 0), 0) / Math.sqrt(4 + T1.length)); }; }
 function moreFor(s, l, id, L, at, used, want, level){
   const p = L.parts[at], out = [], gens = (((window.QLESSON || {})[s] || {})[l] || {})[p.id] || [], ok = q => q && !used.has(q.q) && (!level || (level === "up" ? q.d >= 2 : q.d === 1));
@@ -87,6 +87,7 @@ const block = (b, bd) => typeof b === "string" ? `<p>${fmt(b)}</p>`
   : b.fig ? `<figure class="fig">${fmt(b.fig)}${b.cap ? `<figcaption>${fmt(b.cap)}</figcaption>` : ""}</figure>`
   : b.h ? `<h4 class="fl-h">${fmt(b.h)}</h4>`
   : b.key ? `<p class="fl-key">${fmt(b.key)}</p>`
+  : b.eq ? `<p class="fl-eq">${b.eq.split(/ {4,}/).map(x => `<span>${fmt(x)}</span>`).join("")}</p>`
   : b.list ? `<ul class="points">${b.list.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>`
   : b.table ? `<div class="fl-tw"><table class="fl-t"><thead><tr>${b.table[0].map(x => `<th>${fmt(x)}</th>`).join("")}</tr></thead><tbody>${b.table.slice(1).map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
   : b.svg ? (w => window.FIT ? window.FIT.words(bd, w) : w)((SVG[b.svg] || window.LSVG[b.svg])()) : b.anim ? `<div class="sim fl-sim" data-anim="${b.anim}"></div>` : "";
@@ -96,6 +97,7 @@ const names = (s, l, bs) => bs.map(b => short(s, l, b)).join(", ").replace(/, ([
 function boardNote(p, s, l, L, mine, boardName){
   if (L.shared){ if (p.tier && p.tier[mine]) return `<p class="muted small"><b>${esc(p.tier[mine])}</b></p>`; return p.hi ? `<p class="muted small"><b>${mine === "cie" ? "Extended" : "Higher tier"} only.</b></p>` : ""; }
   if (mine === L.board) return "";
+  if (L.national && !p.only && /^(aqa|ocrA|ocrB)$/.test(mine)) return `<p class="muted small">The content of A-level Maths is set nationally, so ${esc(short(s, l, mine))} covers this too. The chapter number is from the Edexcel textbooks.</p>`;
   if (mine === "all") return p.at || p.no || p.only ? `<p class="muted small">${[p.at && Object.entries(p.at).map(([b, r]) => `${esc(short(s, l, b))}: ${esc(r)}`).join(" · "), p.only && `<b>${esc(names(s, l, p.only))} only</b>`, p.no && `<b>Not needed for ${esc(names(s, l, Object.keys(p.no)))}</b>`].filter(Boolean).join(" · ")}</p>` : "";
   if (p.no && p.no[mine]) return `<p class="fl-skip"><b>You can skip this one for ${esc(short(s, l, mine))}.</b> ${esc(p.no[mine])}</p>`;
   if (p.at && p.at[mine]) return `<p class="muted small"><b>${esc(short(s, l, mine))}: ${esc(p.at[mine])}</b></p>`;
@@ -104,7 +106,7 @@ function boardNote(p, s, l, L, mine, boardName){
 
 function mount(box, s, l, id){
   const L = get(s, l, id), t = T.findTopic(s, l, id), pk = `lessonParts:${s}:${l}:${id}`, ak = `lessonAt:${s}:${l}:${id}`;
-  const asked = T.qs.get("part"); let at = Math.max(0, L.parts.findIndex(p => p.id === (asked || store.get(ak, ""))));
+  const asked = T.qs.get("part"); let at = Math.max(0, L.parts.findIndex(p => p.id === (asked || store.get(ak, "")))); if (asked && L.parts[at].id === asked) store.set(ak, asked);
   const boardName = L.shared ? "" : ((T.S[s].levels[l].boards.find(b => b.id === L.board) || {}).short || L.board).replace("Pearson ", ""), mine = T.getBoard(s, l);
   const go = i => { at = i; store.set(ak, L.parts[i].id); draw(); box.scrollIntoView({ block: "start" }); };
   function draw(){
@@ -131,7 +133,7 @@ function mount(box, s, l, id){
         <div class="fl-more no-print"><div><b>Want more?</b> <span class="muted">${(((window.QLESSON || {})[s] || {})[l] || {})[p.id] ? "New numbers every time." : "From this topic's question bank."}</span></div><div class="row2"><button class="btn" data-more="">+ 5 more questions</button><button class="btn ghost" data-more="down">Easier</button><button class="btn ghost" data-more="up">Harder</button></div><p class="muted small" id="flmore" role="status"></p></div>
         ${p.mg ? "" : reading(s, l, id)}<div class="ls-nav">${at ? `<button class="btn ghost" data-go="${at - 1}">← ${esc(L.parts[at - 1].t)}</button>` : "<span></span>"}<button class="btn" id="flnext">${at + 1 < L.parts.length ? `Finished. Next: ${esc(L.parts[at + 1].t)} →` : "Finish this topic"}</button></div>
         <p id="flmsg" class="ok" role="status"></p>
-        <p class="fl-spec">${L.shared ? `GCSE Maths ${esc(p.id)}${p.grade ? " · Grade " + esc(p.grade) : ""}` : p.only && L.board !== p.only[0] ? esc(names(s, l, p.only)) : `${esc(boardName)} ${esc(L.code)}`}${L.unit && !p.only ? ` · ${esc(L.unit)}` : ""}${L.shared && !p.only && /^(igcse_ed|cie)$/.test(mine) ? "" : ` · ${/^Topic|^Core|^PAG|^Prac/.test(p.ref) ? "" : "spec "}${esc(p.ref)}`}${p.triple ? " · <b>separate ${esc(T.S[s].name)} only</b>" : ""}</p>
+        <p class="fl-spec">${L.shared ? `GCSE Maths ${esc(p.id)}${p.grade ? " · Grade " + esc(p.grade) : ""}` : p.only && L.board !== p.only[0] ? esc(names(s, l, p.only)) : `${esc(boardName)} ${esc(L.code)}`}${L.unit && !p.only ? ` · ${esc(L.unit)}` : ""}${L.shared && !p.only && /^(igcse_ed|cie)$/.test(mine) ? "" : ` · ${/^Topic|^Core|^PAG|^Prac|^Pure|^Stat|^Mech/.test(p.ref) ? "" : "spec "}${esc(p.ref)}`}${p.triple ? " · <b>separate ${esc(T.S[s].name)} only</b>" : ""}</p>
       </article></div>`;
     $$("[data-go]", box).forEach(b => b.onclick = () => go(+b.dataset.go));
     const sb = $("#flstep", box); if (sb) sb.onclick = () => { const h = $$(".fl-steps li[hidden]", box); h[0].hidden = false; if (h.length < 2) sb.remove(); };
