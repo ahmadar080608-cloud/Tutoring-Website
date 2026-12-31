@@ -617,16 +617,9 @@ body.lesson-mode .lesson-off:hover{opacity:1}
 .teach-bar>.wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;font-size:.95rem}
 .hw-quick{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding-bottom:12px}
 .hw-quick label{display:grid;gap:3px;font-weight:700;font-size:.85rem}.hw-quick input,.hw-quick select{padding:7px 9px;border:1px solid var(--line-strong);border-radius:7px;font:inherit;background:var(--surface);min-height:38px}
-.ttable{border-top:2px solid var(--ink)}
-.trow{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr) auto;gap:18px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
-.trow.head{font-size:.85rem;font-weight:700;color:var(--muted);padding:10px 4px}
-.trow>*{min-width:0}.tr-who{display:grid;gap:2px}.tr-who b{font-family:"Fraunces",Georgia,serif;font-size:1.25rem}
-.tr-stat{display:grid}.tr-stat small,.tr-who small{color:var(--muted);font-size:.86rem;overflow:hidden;text-overflow:ellipsis}
-.tr-act{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .pen,.pen-link{color:var(--pen)!important;font-weight:700}
 .tlinks{list-style:none;padding:0;margin:0;display:grid;gap:12px}.tlinks li{display:grid;gap:1px}
 .from-tutor .tutor-note{margin:0}
-@media (max-width:860px){.trow{grid-template-columns:1fr 1fr}.trow.head{display:none}.tr-who,.tr-act{grid-column:1/-1}.tr-act{justify-content:flex-start}}
 /* profile form */
 .pform{display:grid;gap:26px;max-width:860px}
 .psec{border-top:2px solid var(--ink);padding-top:14px}.psec h3{margin:0 0 2px}.psec.private{border-top-color:var(--pen)}
@@ -656,8 +649,6 @@ body.lesson-mode .lesson-off:hover{opacity:1}
 .acct .row2{margin:0;flex:none}.acct .row2>*{flex:none}
 @media (min-width:901px) and (max-height:980px){.nv{min-height:34px!important;padding-top:4px!important;padding-bottom:4px!important}.nv-group{padding-top:6px;margin-top:3px}}
 /* tutor's student table: headings share the rows' columns */
-.trow{grid-template-columns:minmax(0,2.4fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr) 230px}
-@media (max-width:860px){.trow{grid-template-columns:1fr 1fr}}
 /* forms: labels bold, what you type is not */
 label input,label select,label textarea{font-weight:400!important}
 .hw-item-row input{border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);min-height:44px}
@@ -894,3 +885,17 @@ body.bd-side .sim-full{right:0;bottom:var(--bdw,42%)}
 @container (min-width:760px){.sim-body.has-tour{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:26px;align-items:start;grid-auto-rows:min-content}.sim-body.has-tour>.d3-box,.sim-body.has-tour>canvas,.sim-body.has-tour>.tour-more{grid-column:1}.sim-body.has-tour>.tour{grid-column:2;grid-row:1/span 6;margin-top:0}}
 .scn-q{margin-top:14px;border-top:2px dashed var(--line-strong);padding-top:12px}.scn-q p{margin:0 0 8px;color:var(--ink)}.scn-qs{display:grid;gap:8px}.scn-qs button{font:inherit;font-weight:600;text-align:left;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}.scn-qs button:disabled{cursor:default}.scn-qs .yes{background:var(--s-teal);border-color:var(--s-teal);color:var(--s-bg)}.scn-qs .no{opacity:.5;text-decoration:line-through}.scn-qa{min-height:1.5em;margin-top:8px!important}.scn-qa button{font:inherit;background:none;border:0;padding:0;color:var(--primary);text-decoration:underline;cursor:pointer}@media print{.scn-q{display:none}}
 @media (max-width:560px){.d3-zoom{flex-direction:row!important;top:auto!important;bottom:8px}}
+
+/* students in the tutor's sidebar */
+.stu-list{display:grid;gap:2px;max-height:264px;overflow-y:auto}
+button.nv{width:100%;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer}
+button.nv:hover{background:var(--surface-3)}
+button.nv.on{background:var(--surface);cursor:default}
+button.nv:disabled{opacity:.7}
+.stu-pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ava{width:24px;height:24px;margin:0 -2px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:.78rem;font-weight:700;background:var(--surface-3);color:var(--ink)}
+.stu-pick.on .ava{background:var(--primary);color:var(--surface)}
+.stu-pick.none,.stu-add{font-weight:500;color:var(--muted)}
+.tutor-view .side-row .gear{width:auto;display:flex;gap:8px;align-items:center;padding:0 12px}
+.tutor-home .hero-act{margin-bottom:34px}
+.tutor-view .side-row .gear{font-size:.92rem}

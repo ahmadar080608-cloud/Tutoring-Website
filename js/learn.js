@@ -88,7 +88,7 @@
     const lg = store.get("log", []), last = {};
     lg.forEach(x => { last[x.k] = Math.max(last[x.k] || 0, x.ts); });
     const out = [];
-    ORDER.forEach(s => { if (filterS && filterS !== s) return; Object.keys(S[s].levels).forEach(l => topicsFor(s, l, "all").forEach(t => {
+    ORDER.forEach(s => { if (filterS && filterS !== s) return; Object.keys(S[s].levels).filter(l => T.studies(s, l)).forEach(l => topicsFor(s, l, "all").forEach(t => {
       const k = `${s}:${l}:${t.id}`; if (last[k] || isDone(s, l, t.id)) out.push({ s, l, t, last: last[k] || 0, m: T.mastery(s, l, t.id), r: conf(s, l, t.id) });
     })); });
     return out;

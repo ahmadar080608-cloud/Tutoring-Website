@@ -177,7 +177,10 @@ function header(active){
     <nav aria-label="Main">
       ${tv?`
       ${navBtn("index.html","home","Teaching","home")}
-      ${navBtn("students.html","users","My students","students")}
+      <div class="nv-group" id="pickLbl">Teaching now</div>
+      <div class="stu-list" role="group" aria-labelledby="pickLbl">${l.map(s=>{const me=CL.me&&s.id===CL.me.id;return `<button class="nv stu-pick ${s.id===c.id?"on":""} ${me?"none":""}" data-stu="${s.id}" ${s.id===c.id?'aria-current="true"':""}><i class="ava" aria-hidden="true">${me?"–":esc((s.name.trim()[0]||"?").toUpperCase())}</i><span>${me?"No student":esc(s.name)}</span></button>`;}).join("")}</div>
+      <button class="nv stu-add" id="stuAdd"><i class="ava" aria-hidden="true">+</i><span>Add a student</span></button>
+      ${navBtn("students.html","users","Homework and profiles","students")}
       ${teachingSomeone()?navBtn("review.html","review",esc(c.name.split(" ")[0])+"'s review","review",openMist?`<b class="nbadge" title="Mistakes to fix">${openMist}</b>`:""):""}
       <div class="nv-group">Subjects</div>${subs}
       <div class="nv-group">Teaching resources</div>
@@ -202,8 +205,8 @@ function header(active){
 `}
     </nav>
     <div class="side-foot">
-      ${tv?`<span class="label teach-lbl">Teaching</span>`:`<a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>`}
-      <div class="side-row">${role==="student"?`<span class="stu-sel me-name">${ic("users")}<span>${esc(CL.me.name)}</span></span>`:`<label class="stu-sel" title="${tv?"Work you do now is saved to this student":"Current student"}">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label>`}<button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}</button></div>
+      ${tv?"":`<a class="week-mini" href="review.html?tab=plan" title="Days practised this week (goal ${wg})"><span class="wdots">${dots}</span><span><b>${wd}/${wg}</b> days this week</span></a>`}
+      <div class="side-row">${role==="student"?`<span class="stu-sel me-name">${ic("users")}<span>${esc(CL.me.name)}</span></span>`:tv?"":`<label class="stu-sel" title="Current student">${ic("users")}<select id="stuSel" aria-label="Current student">${l.map(s=>`<option value="${s.id}" ${s.id===c.id?"selected":""}>${esc(s.name)}</option>`).join("")}<option value="__new">+ Add student…</option></select></label>`}<button class="gear" id="gear" aria-label="Reading settings" title="Reading settings">${ic("aa")}${tv?"<span>Reading settings</span>":""}</button></div>
       <div class="acct">${CL.me?`<span>${role==="tutor"?"Tutor: ":""}<b>${esc(CL.me.name||CL.me.username||"")}</b> · <span id="syncState" class="muted">Saved</span></span><button class="more" id="signout">Sign out</button>`:`<span class="muted">${tv?"Tutor view":"Saved in this browser"}</span><span class="row2" style="gap:10px">${CL.on?`<a class="more" href="login.html">Sign in</a>`:""}<button class="more" id="tvSwitch">${tv?"Student view":"I'm a tutor"}</button></span>`}</div>
       ${role!=="student"?`<button class="lesson-btn" id="lessonOn" title="Hide the menus for teaching on a shared screen (L)">${ic("play")}<span>Lesson mode</span></button>`:""}
     </div>
@@ -228,7 +231,14 @@ function header(active){
   if($("#lessonOn"))$("#lessonOn").onclick=()=>lessonSet(true);$("#lessonOff").onclick=()=>lessonSet(false);
   try{if(sessionStorage.getItem("veloce:lesson")&&role!=="student")lessonSet(true);}catch(e){}
   document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="l"&&!e.ctrlKey&&!e.metaKey&&!/input|textarea|select/i.test(e.target.tagName)&&role!=="student")lessonSet(!document.body.classList.contains("lesson-mode"));});
-  if($("#stuSel"))$("#stuSel").onchange=e=>{if(e.target.value==="__new"){if(CL.me){location.href="students.html#add";return;}const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);}location.reload();return;}raw.set("cur",e.target.value);if(CL.me){e.target.disabled=true;CL.pull(e.target.value).catch(()=>{}).finally(()=>location.reload());}else location.reload();};
+  const addStudent=()=>{if(CL.me){location.href="students.html#add";if(/students\.html$/.test(location.pathname))location.reload();return;}const n=prompt("Student's name?");if(n&&n.trim()){const id="s"+Date.now();raw.set("students",[...students(),{id,name:n.trim()}]);raw.set("cur",id);}location.reload();};
+  const switchTo=id=>{raw.set("cur",id);
+    // If the open page is for a subject this student doesn't do, go to the start page instead.
+    const go=()=>{const s=qs.get("s"),lv=qs.get("l")||"gcse";if(s&&S[s]&&!studies(s,lv))location.href="index.html";else location.reload();};
+    if(CL.me)CL.pull(id).catch(()=>{}).finally(go);else go();};
+  if($("#stuSel"))$("#stuSel").onchange=e=>{if(e.target.value==="__new"){addStudent();return;}e.target.disabled=true;switchTo(e.target.value);};
+  $$("[data-stu]").forEach(b=>b.onclick=()=>{if(b.dataset.stu===c.id){document.body.classList.remove("nav-open");return;}$$("[data-stu]").forEach(x=>{x.disabled=true;x.classList.toggle("on",x===b);});switchTo(b.dataset.stu);});
+  if($("#stuAdd"))$("#stuAdd").onclick=addStudent;
   const thm=$("#thm");[$("#gear"),$("#gear2")].forEach(g=>g.onclick=()=>{thm.hidden=false;$(".theme-opt.on",thm)?.focus();});$("#thx").onclick=()=>thm.hidden=true;thm.onclick=e=>{if(e.target===thm)thm.hidden=true;};
   $$(".theme-opt").forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);$$(".theme-opt").forEach(x=>x.classList.toggle("on",x===b));});
   $$("#thm .seg").forEach(g=>$$("button",g).forEach(b=>b.onclick=()=>{setRead(g.dataset.k,b.dataset.v);$$("button",g).forEach(x=>x.classList.toggle("on",x===b));}));
@@ -249,8 +259,9 @@ function courseStats(s,l){
   const sr=store.get("sr",{});const seen=Object.keys(sr).filter(k=>k.startsWith(`b:${s}:${l}:`)).length;
   const due=Object.entries(sr).filter(([k,v])=>k.startsWith(`b:${s}:${l}:`)&&v.due<=Date.now()).length;
   return {att:lg.length,avg,seen,due,lad,total:ts.length,done:ts.filter(t=>isDone(s,l,t.id)).length};}
-/* Students only see the courses they study. Tutors, and anyone who hasn't picked courses, see everything. */
-function myCourses(){if(tutorView())return null;const c=(store.get("courses",null)||[]).filter(x=>S[x.s]&&S[x.s].levels[x.l]);return c.length?c:null;}
+/* Students only see the courses they study. A tutor sees the picked student's courses (from their profile), and everything when nobody is picked.
+   Anyone with no courses set sees everything. */
+function myCourses(){const tv=tutorView();if(tv&&!teachingSomeone())return null;const p=tv&&store.get("profile",null);const c=(p&&p.courses&&p.courses.length?p.courses:store.get("courses",null)||[]).filter(x=>S[x.s]&&S[x.s].levels[x.l]);return c.length?c:null;}
 const studies=(s,l)=>{const c=myCourses();return !c||c.some(x=>x.s===s&&(!l||x.l===l));};
 const mySubjects=()=>ORDER.filter(k=>S[k]&&studies(k));
 const myLevels=s=>Object.keys(S[s].levels).filter(l=>studies(s,l));

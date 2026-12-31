@@ -4,6 +4,9 @@ const {S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,store,cur,topicsFor,findTopic,isDo
 header("exams");
 let mode=qs.get("mode")||"mini";
 const st={s:qs.get("s")||"maths",l:qs.get("l")||"gcse",pick:qs.get("t")?"pick":"all",sel:new Set(qs.get("t")?[qs.get("t")]:[]),tier:store.get(`tier:${qs.get("s")||"maths"}:${qs.get("l")||"gcse"}`,"")||"all",marks:60,mins:0,diff:"mix",n:10,src:"all"};
+/* Keep the subject and level to ones this student does. */
+const fit=()=>{const ss=TH.mySubjects();if(!ss.includes(st.s))st.s=ss[0];const ls=TH.myLevels(st.s);if(!ls.includes(st.l))st.l=ls[0];};
+{const a=st.s+st.l;fit();if(a!==st.s+st.l){st.tier=store.get(`tier:${st.s}:${st.l}`,"")||"all";st.sel.clear();st.pick="all";}}
 let paper=null,timer=null,left=0,paused=false;
 
 $("#app").innerHTML=`
@@ -19,11 +22,11 @@ function stop(){clearInterval(timer);timer=null;}
 /* ---------- setup ---------- */
 function topicPicker(){const board=getBoard(st.s,st.l);const ts=topicsFor(st.s,st.l,board);
   return `<div class="row2"><label class="mini-label">Subject<select id="es" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].icon} ${S[k].name}</option>`).join("")}</select></label>
-  <label class="mini-label">Level<select id="el" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label></div>
+  <label class="mini-label">Level<select id="el" class="sel">${TH.myLevels(st.s).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label></div>
   <p class="muted small">Exam board: <b>${board==="all"?"all boards":esc((S[st.s].levels[st.l].boards.find(b=>b.id===board)||{name:board}).name)}</b> (change it on the <a href="${url(st.s,st.l)}">subject page</a>).</p>
   <div class="seg" id="pk">${[["all","All topics"],["taught","Taught topics"],["weak","Not-yet-confident topics"],["pick","Choose topics"]].map(([k,l])=>`<button data-v="${k}" class="${st.pick===k?"on":""}">${l}</button>`).join("")}</div>
   ${st.pick==="pick"?`<div class="topic-checks">${ts.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${st.sel.has(t.id)?"checked":""}> ${esc(t.t)}</label>`).join("")}</div>`:""}`;}
-function bindPicker(){$("#es").onchange=e=>{st.s=e.target.value;st.sel.clear();render();};$("#el").onchange=e=>{st.l=e.target.value;st.sel.clear();render();};
+function bindPicker(){$("#es").onchange=e=>{st.s=e.target.value;fit();st.sel.clear();render();};$("#el").onchange=e=>{st.l=e.target.value;st.sel.clear();render();};
   $$("#pk button").forEach(b=>b.onclick=()=>{st.pick=b.dataset.v;render();});$$(".topic-checks input").forEach(i=>i.onchange=()=>{i.checked?st.sel.add(i.value):st.sel.delete(i.value);});}
 function chosenTopics(){let ts=topicsFor(st.s,st.l,getBoard(st.s,st.l));
   if(st.pick==="taught")ts=ts.filter(t=>isDone(st.s,st.l,t.id));if(st.pick==="weak")ts=ts.filter(t=>["r","a"].includes(conf(st.s,st.l,t.id)));if(st.pick==="pick")ts=ts.filter(t=>st.sel.has(t.id));
@@ -111,11 +114,11 @@ function results(used){const p=paper;const got=p.items.reduce((a,q)=>a+(q.got||0
 function topicPane(){const ts=topicsFor(st.s,st.l,getBoard(st.s,st.l));const t=st.sel.size?[...st.sel][0]:ts[0].id;
   $("#pane").innerHTML=`<div class="block"><h2>Topic questions</h2><p class="muted">Pick a topic and difficulty. Each question has a mark scheme; maths ones are new every time you press refresh.</p>
   <div class="row3"><label class="mini-label">Subject<select id="es" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===st.s?"selected":""}>${S[k].name}</option>`).join("")}</select></label>
-  <label class="mini-label">Level<select id="el" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label>
+  <label class="mini-label">Level<select id="el" class="sel">${TH.myLevels(st.s).map(k=>`<option value="${k}" ${k===st.l?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></label>
   <label class="mini-label">Topic<select id="et" class="sel">${ts.map(x=>`<option value="${x.id}" ${x.id===t?"selected":""}>${esc(x.t)}</option>`).join("")}</select></label>
   <label class="mini-label">Difficulty<select id="ed" class="sel"><option value="">All</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></label></div>
   <button class="btn coral" id="refresh">↻ New set</button></div><div id="tq"></div>`;
-  $("#es").onchange=e=>{st.s=e.target.value;st.sel.clear();topicPane();};$("#el").onchange=e=>{st.l=e.target.value;st.sel.clear();topicPane();};$("#et").onchange=e=>{st.sel=new Set([e.target.value]);draw();};$("#ed").onchange=draw;$("#refresh").onclick=draw;
+  $("#es").onchange=e=>{st.s=e.target.value;fit();st.sel.clear();topicPane();};$("#el").onchange=e=>{st.l=e.target.value;st.sel.clear();topicPane();};$("#et").onchange=e=>{st.sel=new Set([e.target.value]);draw();};$("#ed").onchange=draw;$("#refresh").onclick=draw;
   function draw(){const id=$("#et").value,d=$("#ed").value;let items=questionsFor(st.s,st.l,id,{gen:8}).map(prepare);if(d)items=items.filter(q=>q.d==+d);
     $("#tq").innerHTML=items.map((q,k)=>`<div class="question block" data-k="${k}">${questionHTML(q,k)}<div class="qactions"><button class="btn small" data-check>Check</button><button class="btn ghost small" data-ms>Mark scheme</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`).join("")||`<p class="muted">No questions at this difficulty. Try "All".</p>`;
     $$("#tq .question").forEach(div=>{const q=items[+div.dataset.k];const v=$(".verdict",div);$("[data-ms]",div).onclick=()=>{$(".ms",div).hidden=!$(".ms",div).hidden;};

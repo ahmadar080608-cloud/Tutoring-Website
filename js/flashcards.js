@@ -5,9 +5,11 @@ header("flash");
 const BOX=[0,1,3,7,14,30];const DAY=864e5;
 const sr=()=>store.get("sr",{});const setSr=v=>store.set("sr",v);
 const decks=()=>store.get("decks",[]);const setDecks=v=>store.set("decks",v);
-const C0=(store.get("courses",null)||[])[0]||{s:"maths",l:"gcse"};
+const C0=(TH.myCourses()||store.get("courses",null)||[])[0]||{s:"maths",l:"gcse"};
 let src=qs.get("deck")?"mine":"built",subj=qs.get("s")||C0.s,lvl=qs.get("l")||(qs.get("s")?"gcse":C0.l),sel=new Set(qs.get("t")?[qs.get("t")]:[]),deckId=qs.get("deck")||"";
-if(!qs.get("t"))topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
+const fit=()=>{const ss=TH.mySubjects();if(!ss.includes(subj))subj=ss[0];const ls=TH.myLevels(subj);if(!ls.includes(lvl))lvl=ls[0];};
+{const a=subj+lvl;fit();if(a!==subj+lvl)sel.clear();}
+if(!sel.size)topicsFor(subj,lvl).forEach(t=>sel.add(t.id));
 let cset=qs.get("set")||"all",inOrder=true,mode="flip",dueOnly=false,queue=[],card=null,flipped=false,stats={seen:0,good:0};
 
 $("#app").innerHTML=`
@@ -36,12 +38,12 @@ function paintSrc(){$$("#src button").forEach(b=>b.classList.toggle("on",b.datas
 $$("#src button").forEach(b=>b.onclick=()=>{src=b.dataset.v;paintSrc();});
 function builtPane(){
   const ts=topicsFor(subj,lvl);
-  $("#srcPane").innerHTML=`<div class="row2"><select id="fs" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===subj?"selected":""}>${S[k].name}</option>`).join("")}</select><select id="fl" class="sel">${Object.keys(LEVELS).map(k=>`<option value="${k}" ${k===lvl?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></div>
+  $("#srcPane").innerHTML=`<div class="row2"><select id="fs" class="sel">${TH.mySubjects().map(k=>`<option value="${k}" ${k===subj?"selected":""}>${S[k].name}</option>`).join("")}</select><select id="fl" class="sel">${TH.myLevels(subj).map(k=>`<option value="${k}" ${k===lvl?"selected":""}>${LEVELS[k]}</option>`).join("")}</select></div>
   ${lvl==="alevel"&&["biology","chemistry","maths"].includes(subj)?`<div class="row2"><select id="cset" class="sel" aria-label="Card set"><option value="all">All cards</option><option value="mine" ${cset==="mine"?"selected":""}>Revision cards (RemNote)</option><option value="site" ${cset==="site"?"selected":""}>Site cards only</option></select><select id="cord" class="sel" aria-label="Order"><option value="1">In spec order</option><option value="0" ${inOrder?"":"selected"}>Shuffled</option></select></div>`:""}
   <div class="row2 small"><button class="btn ghost small" id="all">All</button><button class="btn ghost small" id="taught">Taught only</button><button class="btn ghost small" id="none">None</button></div>
   <div class="topic-checks">${ts.map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${sel.has(t.id)?"checked":""}> ${esc(t.t)} <span class="muted small">(${setFilter(cardsForTopic(subj,lvl,t.id)).length})</span></label>`).join("")}</div>`;
   if($("#cset"))$("#cset").onchange=e=>{cset=e.target.value;builtPane();updateInfo();};if($("#cord"))$("#cord").onchange=e=>{inOrder=e.target.value==="1";};
-  $("#fs").onchange=e=>{subj=e.target.value;sel.clear();builtPane();updateInfo();};$("#fl").onchange=e=>{lvl=e.target.value;sel.clear();builtPane();updateInfo();};
+  $("#fs").onchange=e=>{subj=e.target.value;fit();sel.clear();builtPane();updateInfo();};$("#fl").onchange=e=>{lvl=e.target.value;sel.clear();builtPane();updateInfo();};
   $$(".topic-checks input").forEach(i=>i.onchange=()=>{i.checked?sel.add(i.value):sel.delete(i.value);updateInfo();});
   $("#all").onclick=()=>{ts.forEach(t=>sel.add(t.id));builtPane();updateInfo();};$("#none").onclick=()=>{sel.clear();builtPane();updateInfo();};
   $("#taught").onclick=()=>{sel.clear();ts.filter(t=>isDone(subj,lvl,t.id)).forEach(t=>sel.add(t.id));builtPane();updateInfo();};}
