@@ -224,7 +224,14 @@
     chunks.push({ h: "The big idea", body: `<p>${fmt(sents.slice(0, half).join(" ").trim())}</p>` });
     if (sents.length > half) chunks.push({ h: "Going further", body: `<p>${fmt(sents.slice(half).join(" ").trim())}</p>` });
     for (let k = 0; k < pts.length; k += 2) chunks.push({ h: `Key idea${pts.length > 2 ? ` ${k / 2 + 1}` : ""}`, body: `<ul class="points">${pts.slice(k, k + 2).map(x => `<li>${fmt(x)}</li>`).join("")}</ul>` });
-    if (an.length) chunks.splice(Math.min(2, chunks.length), 0, { h: "See it", anim: an[0], body: `<p class="muted small">Change the controls and watch what happens. Before you move a slider, predict what you'll see.</p>` });
+    // Every animation sits in the lesson: each goes beside the idea it matches best, and any left over share one step.
+    const words = x => new Set((plain(String(x)).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.slice(0, 5)));
+    const rest = an.slice(1).map(a => ({ a, w: words((window.ANIMS[a] || {}).title || "") })), pairs = [];
+    chunks.forEach((c, k) => { const w = words(c.body.replace(/<[^>]+>/g, " ")); rest.forEach(r => { const n = [...r.w].filter(x => w.has(x)).length; if (n) pairs.push([n / r.w.size, k, r]); }); });
+    pairs.sort((x, y) => y[0] - x[0] || x[1] - y[1]).forEach(([, k, r]) => { if (!r.used && !chunks[k].anim){ chunks[k].anim = r.a; r.used = 1; } });
+    const spare = rest.filter(r => !r.used).map(r => r.a);
+    if (an.length) chunks.splice(Math.min(2, chunks.length), 0, { h: "See it", anim: an[0], body: `<p class="muted small">Before you press or move anything, say what you think will happen.</p>` });
+    if (spare.length) chunks.push({ h: spare.length > 1 ? "More to see" : "See it another way", anims: spare, body: "" });
     if (t.an) chunks.push({ h: "Think of it like this", body: `<p>${fmt(t.an)}</p>` });
     const teach = [];
     chunks.forEach((c, k) => { teach.push({ kind: "teach", name: c.h, c }); if (k % 2 === 1 && k < chunks.length - 1) teach.push({ kind: "check", name: "Quick check" }); });
@@ -254,7 +261,7 @@
         <p class="small"><button class="more" data-jumpkind="exit">Know this already? Go straight to the exit ticket →</button></p>`;
       else if (st.kind === "starter") body = prev ? `<h2>Starter: what do you remember?</h2><p>Three quick questions on <b>${esc(prev.t)}</b>, from memory. Getting some wrong is fine. Trying to remember is what strengthens it.</p><div id="lsq"></div>${nav()}`
         : `<h2>Starter: what do you already know?</h2><p>Before we begin, jot down anything you already know about <b>${esc(t.t)}</b>, or a question you'd like answered.</p><textarea class="notes" rows="3" placeholder="Anything you know…"></textarea>${nav()}`;
-      else if (st.kind === "teach") body = `<h2>${esc(st.c.h)}</h2>${st.c.body}${st.c.anim ? `<div class="sim ls-sim" data-anim="${st.c.anim}"></div>` : ""}${nav()}`;
+      else if (st.kind === "teach") body = `<h2>${esc(st.c.h)}</h2>${st.c.body}${st.c.anim ? `<div class="sim ls-sim" data-anim="${st.c.anim}"></div>` : ""}${st.c.anims ? `${st.c.anims.length > 1 ? `<div class="ls-pick">${st.c.anims.map((x, k) => `<button class="btn ghost small ${k ? "" : "on"}" data-sim="${x}">${esc((window.ANIMS[x] || {}).title || "Animation " + (k + 1))}</button>`).join("")}</div>` : ""}<div id="lssim"></div>` : ""}${nav()}`;
       else if (st.kind === "check") body = `<h2>Quick check</h2><p class="muted">Cover what you've just read and answer from memory.</p><div id="lsq"></div>${nav()}`;
       else if (st.kind === "ido") { const steps = t.ex.split("\n").filter(x => x.trim());
         body = `<h2>Worked example</h2><p class="muted">Watch how it's done. Before each step appears, say what you think comes next.</p><ol class="steps mono">${steps.map((x, k) => `<li ${k > 0 ? "hidden" : ""}>${fmt(x)}</li>`).join("")}</ol>
@@ -276,6 +283,7 @@
       const tk = $("[data-taught]", box); if (tk) tk.onclick = () => { const b = document.querySelector("#done"); if (b) b.click(); tk.outerHTML = `<span class="badge">Marked as taught</span>`; };
       const ex = $("#lsexp", box); if (ex) { const k2 = `explain:${s}:${l}:${id}`; ex.value = store.get(k2, ""); ex.oninput = e => store.set(k2, e.target.value); }
       const sim = $(".ls-sim", box); if (sim && window.KIT) KIT.mount(sim, sim.dataset.anim, "h3");
+      if (st.c && st.c.anims && window.KIT){ const put = x => { $("#lssim", box).innerHTML = `<div class="sim ls-sim"></div>`; KIT.mount($(".ls-sim", box), x, "h3"); $$("[data-sim]", box).forEach(b => b.classList.toggle("on", b.dataset.sim === x)); }; $$("[data-sim]", box).forEach(b => b.onclick = () => put(b.dataset.sim)); put(st.c.anims[0]); }
       const qb = $("#lsq", box);
       if (qb) {
         let items = [];

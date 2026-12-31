@@ -398,7 +398,7 @@ function topic(){
   header(s);store.set("lastTopic",{s,l,t:id});store.set("lastLevel:"+s,l);document.title=`${t.t} · ${sub.name} ${LEVELS[l]}`;
   const board=getBoard(s,l);const bnotes=t.board?Object.entries(t.board).filter(([k])=>board==="all"||k===board):[];
   const an=anims(t);const prev=i>0?list[i-1]:null,next=i>=0?list[i+1]:null;
-  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`Animation${an.length>1?"s":""}`]:null,["cards","Flashcards"],["practise","Exam questions"],["notes",CL.me&&CL.me.role==="student"?"Notes from lessons":"Write a note"]].filter(Boolean);
+  const tabs=[["lesson","Lesson"],["learn","Notes"],["cards","Flashcards"],["practise","Exam questions"],["notes",CL.me&&CL.me.role==="student"?"Notes from lessons":"Write a note"]].filter(Boolean);
   const MAIN=["lesson","cards","practise"]; // the rest sit under More
   let tab=qs.get("tab")||"lesson";if(!tabs.find(x=>x[0]===tab))tab="lesson";
   $("#app").innerHTML=`
@@ -426,10 +426,8 @@ function topic(){
         ${revisionCards(s,l,id)}
         ${t.mis?`<div class="block mist-block"><h2>Mistakes I see a lot</h2><ul class="points">${t.mis.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${bnotes.length?`<div class="block"><h2>Exam board notes</h2><ul class="points">${bnotes.map(([k,v])=>`<li><b>${esc((lv.boards.find(b=>b.id===k)||{short:k}).short)}:</b> ${fmt(v)}</li>`).join("")}</ul></div>`:""}
-        ${an.length?`<div class="block cta no-print"><b>See it move:</b> ${an.length} interactive animation${an.length>1?"s":""} for this topic. <button class="btn coral" data-go="animate">Open animations ▶</button></div>`:""}
         <div class="block cta no-print"><b>Ready to test it?</b> <button class="btn" data-go="practise">Exam questions</button> <a class="btn ghost" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">Mini test on this topic</a> <button class="btn ghost" onclick="print()">Print notes</button></div>
       </section>
-      <section data-pane="animate">${an.map((a,k)=>`<div class="sim" id="sim${k}" data-anim="${a}"></div>`).join("")}</section>
       <section data-pane="practise"><div class="block"><div class="row-between"><h2>Exam questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]||myCards(s,l,id).some(c=>c[0]==="q")?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
       <section data-pane="cards"><div class="block"><div class="row-between"><h2>Flashcards for this topic</h2><span class="muted small" id="fcinfo"></span></div><div id="fcmini"></div></div></section>
       <section data-pane="notes"><div class="block"><h2>${CL.me&&CL.me.role==="student"?"Notes on this topic":`Notes on this topic for ${esc(cur().name)}`}</h2><p class="muted small">${CL.me?(CL.me.role==="student"?"You and your tutor can both read and edit these.":teachingSomeone()?`<b>${esc(cur().name)} can read these.</b> For notes only you can see, use <a href="students.html#notes">My notes</a>.`:"Saved to your account."):"What you covered, mistakes to go back to, homework set. Saved in this browser."}</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: 10 exam questions and the flashcards."></textarea><div class="muted small" id="saved"></div></div></section>
@@ -439,9 +437,8 @@ function topic(){
   const btn=$("#done");const paint=()=>{const d=isDone(s,l,id);btn.textContent=d?"✓ Taught":"Mark as taught";btn.className="btn "+(d?"light":"coral");};
   btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();};paint();
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
-  let animsInit=false,qInit=false,fcInit=false,lsInit=false;
-  const show=k=>{$(".topic-layout").classList.toggle("is-wide",k==="animate");const tm=$("#tabMore"),hid=tabs.find(x=>x[0]===k&&!MAIN.includes(k));tm.open=false;tm.classList.toggle("on",!!hid);$("summary",tm).textContent=hid?hid[1]:"More";$$(".tab-row [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson")after();if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
-    if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];A?KIT.mount(el,el.dataset.anim,"h2"):el.remove();});}
+  let qInit=false,fcInit=false,lsInit=false;
+  const show=k=>{const tm=$("#tabMore"),hid=tabs.find(x=>x[0]===k&&!MAIN.includes(k));tm.open=false;tm.classList.toggle("on",!!hid);$("summary",tm).textContent=hid?hid[1]:"More";$$(".tab-row [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson")after();if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};
   $$(".tab-row [data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));document.addEventListener("click",e=>{if(!e.target.closest("#tabMore"))$("#tabMore").open=false;});if(window.LEARN)LEARN.topic(s,l,id);$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});

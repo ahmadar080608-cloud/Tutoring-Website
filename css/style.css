@@ -925,3 +925,5 @@ button.nv:disabled{opacity:.7}
 /* anything marked hidden stays hidden, even if its class sets a display */
 @media screen{[hidden]{display:none!important}}
 .block.after{margin-top:22px}.after-list,.after-list li{max-width:none}
+
+.ls-pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.ls-pick .on{background:var(--surface-3);border-color:var(--primary)}
