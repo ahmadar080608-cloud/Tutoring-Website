@@ -272,7 +272,7 @@
       const nb = $("[data-next]", box); if (nb) nb.onclick = () => go(at + 1);
       const bb = $("[data-back]", box); if (bb) bb.onclick = () => go(at - 1);
       const sb = $("[data-step]", box); if (sb) sb.onclick = () => { const h = $$(".steps li[hidden]", box); if (h.length) h[0].hidden = false; if (h.length <= 1) { sb.textContent = "All steps shown"; sb.disabled = true; } };
-      const tg = $("[data-tab-go]", box); if (tg) tg.onclick = () => { const b = document.querySelector(`.tabbar [data-tab="${tg.dataset.tabGo}"]`); b && b.click(); };
+      const tg = $("[data-tab-go]", box); if (tg) tg.onclick = () => { const b = document.querySelector(`.tab-row [data-tab="${tg.dataset.tabGo}"]`); b && b.click(); };
       const tk = $("[data-taught]", box); if (tk) tk.onclick = () => { const b = document.querySelector("#done"); if (b) b.click(); tk.outerHTML = `<span class="badge">Marked as taught</span>`; };
       const ex = $("#lsexp", box); if (ex) { const k2 = `explain:${s}:${l}:${id}`; ex.value = store.get(k2, ""); ex.oninput = e => store.set(k2, e.target.value); }
       const sim = $(".ls-sim", box); if (sim && window.KIT) KIT.mount(sim, sim.dataset.anim, "h3");
@@ -283,7 +283,7 @@
         else if (st.kind === "check") items = take(1, true);
         else if (st.kind === "youdo") items = take(5, false).sort((a, b) => (a.q.d || 1) - (b.q.d || 1));
         else if (st.kind === "exit") items = take(3, true).concat(take(3, false)).slice(0, 3);
-        if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there. Have another look at the worked example and the practice tab.</p>` : `<p class="bad">Not secure yet. Go back through the lesson or read the Notes tab, then try the Practise tab.</p>`) : "" });
+        if (items.length) quiz(qb, items, { after: (sc, mx) => st.kind === "exit" ? (sc >= mx * .8 ? `<p class="ok">Secure for today. It'll come back in Do Now so it stays that way.</p>` : sc >= mx * .5 ? `<p>Nearly there. Have another look at the worked example and the Exam questions tab.</p>` : `<p class="bad">Not secure yet. Go back through the lesson or read the Notes tab, then try the Exam questions tab.</p>`) : "" });
         else qb.innerHTML = `<p class="muted">No questions for this step yet.</p>`;
       }
       const mo = $("#lsmore", box); if (mo) mo.onclick = () => { const add = take(5, false).sort((a, b) => (a.q.d || 1) - (b.q.d || 1)); if (!add.length) { mo.disabled = true; mo.textContent = "That's all of them for this topic"; return; } const d = document.createElement("div"); d.className = "ls-extra"; mo.parentNode.before(d); quiz(d, add); d.scrollIntoView({ behavior: "smooth", block: "start" }); };

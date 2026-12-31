@@ -4,12 +4,13 @@
 (function(){
 const KINDS = {
   lesson:    { name: "Do the lesson",            unit: "",          needN: false },
-  questions: { name: "Answer questions",         unit: "questions", needN: true, def: 10 },
+  questions: { name: "Answer exam questions",       unit: "questions", needN: true, def: 10 },
   cards:     { name: "Review flashcards",        unit: "cards",     needN: true, def: 20 },
-  test:      { name: "Take a 10-question test",  unit: "",          needN: false }
+  test:      { name: "Take a 10-question test",  unit: "",          needN: false },
+  paper:     { name: "Do a full exam paper",     unit: "",          needN: false }      // whole course, so no topic
 };
 function rec(sid, k, d){ try{ const v = localStorage.getItem("th:" + sid + ":" + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
-function topicName(it){ const t = TH.findTopic(it.s, it.l, it.t); return t ? t.t : it.t; }
+function topicName(it){ if (it.kind === "paper") return "topics from the whole course"; const t = TH.findTopic(it.s, it.l, it.t); return t ? t.t : it.t; }
 function label(it){
   const k = KINDS[it.kind] || KINDS.lesson, sub = TH.S[it.s] ? TH.S[it.s].name + " " + TH.LEVELS[it.l] : "";
   return { what: k.needN ? `${it.kind === "cards" ? "Review" : "Answer"} ${it.n} ${k.unit}` : k.name, topic: topicName(it), sub };
@@ -17,7 +18,8 @@ function label(it){
 function link(it){
   if (it.kind === "lesson") return TH.url(it.s, it.l, it.t, "lesson");
   if (it.kind === "questions") return TH.url(it.s, it.l, it.t, "practise");
-  if (it.kind === "cards") return `flashcards.html?s=${it.s}&l=${it.l}&t=${it.t}`;
+  if (it.kind === "cards") return TH.url(it.s, it.l, it.t, "cards");
+  if (it.kind === "paper") return `exams.html?mode=full&s=${it.s}&l=${it.l}`;
   return `exams.html?mode=mini&s=${it.s}&l=${it.l}&t=${it.t}`;
 }
 function progress(it, sid, since){
@@ -32,6 +34,10 @@ function progress(it, sid, since){
     const pre = `b:${it.s}:${it.l}:${it.t}:`, sr = rec(sid, "sr", {});
     const n = Object.entries(sr).filter(([id, c]) => id.startsWith(pre) && (c.last || 0) >= since).length;
     return { done: n >= it.n, n, text: `${Math.min(n, it.n)} of ${it.n}` };
+  }
+  if (it.kind === "paper"){
+    const p = rec(sid, "exams", []).filter(r => r.type === "Full exam" && r.s === it.s && r.l === it.l && new Date(r.date).getTime() >= since);
+    return { done: !!p.length, text: p.length ? `Done · best ${Math.max(...p.map(r => r.pct))}%` : "Not taken" };
   }
   const ex = rec(sid, "exams", []).filter(r => r.s === it.s && r.l === it.l && new Date(r.date).getTime() >= since && r.topics && r.topics[it.t]);
   const best = ex.length ? Math.max(...ex.map(r => r.pct)) : null;

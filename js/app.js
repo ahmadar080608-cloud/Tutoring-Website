@@ -93,6 +93,10 @@ function revisionCards(s,l,t){const cs=myCards(s,l,t);if(!cs.length)return "";
   return `<div class="block revision"><div class="row-between"><h2>Revision cards</h2><span class="muted small">${cs.length} card${cs.length>1?"s":""} · tap a question to see the answer</span></div>
     ${Object.entries(groups).map(([g,list],gi)=>`<details class="rc-group" ${gi===0?"open":""}><summary><b>${esc(g)}</b><span class="muted small">${list.length}</span></summary><ol class="rc-list">${list.map(item).join("")}</ol></details>`).join("")}
     <div class="cta-inline"><button class="btn small" data-go="cards">Study these as flashcards</button><button class="btn small ghost" data-go="practise">Practise exam questions</button></div></div>`;}
+/* One spaced-repetition rating: 0 again, 1 hard, 2 good, 3 easy. */
+function rateCard(id,r){const DAY=864e5,BOX=[0,1,3,7,14,30],R=store.get("sr",{}),c=R[id]||{box:0,due:0};
+  if(r===0){c.box=0;c.due=Date.now();}else if(r===1)c.due=Date.now()+DAY;else{c.box=Math.min(BOX.length-1,c.box+(r===3?2:1));const dte=daysToExam(),cap=dte&&dte>0?Math.max(1,Math.round(dte*0.15)):99;c.due=Date.now()+Math.min(BOX[c.box],cap)*DAY;}
+  c.last=Date.now();R[id]=c;store.set("sr",R);track(2);}
 function bindConf(div){$$("[data-conf]",div).forEach(b=>b.onclick=()=>{$$("[data-conf]",div).forEach(x=>x.classList.toggle("on",x===b));div.dataset.conf=b.dataset.conf;});}
 function confOf(div){return div.dataset.conf==null?null:+div.dataset.conf;}
 function myCards(s,l,t){return l==="alevel"?(((window.MYCARDS||{})[s]||{})[t]||[]):[];}
@@ -183,11 +187,8 @@ function header(active){
       ${navBtn("students.html","users","Homework and profiles","students")}
       ${teachingSomeone()?navBtn("review.html","review",esc(c.name.split(" ")[0])+"'s review","review",openMist?`<b class="nbadge" title="Mistakes to fix">${openMist}</b>`:""):""}
       <div class="nv-group">Subjects</div>${subs}
-      <div class="nv-group">Teaching resources</div>
-      ${navBtn("exams.html","exam","Exams and papers","exams")}
-      ${navBtn("flashcards.html","cards","Flashcards","flash")}
-      ${navBtn("tools.html","tools","Whiteboard and tools","tools")}
       <div class="nv-group">More</div>
+      ${navBtn("tools.html","tools","Whiteboard and tools","tools")}
       ${navBtn("compare.html","swap","GCSE vs A-level","compare")}
       ${navBtn("about.html","book","About this site","about")}
 `:`
@@ -216,7 +217,7 @@ function header(active){
     <a href="index.html" class="${active==="home"?"on":""}">${ic("home")}<span>${tv?"Teaching":"Home"}</span></a>
     ${tv?`<a href="students.html" class="${active==="students"?"on":""}">${ic("users")}<span>Students</span></a>`:`<a href="review.html" class="${active==="review"?"on":""}">${ic("review")}<span>Review</span></a>`}
     <button id="tbsub" class="${ORDER.includes(active)?"on":""}">${ic("book")}<span>Subjects</span></button>
-    <a href="flashcards.html" class="${active==="flash"?"on":""}">${ic("cards")}<span>Cards</span></a>
+    ${tv?`<a href="tools.html" class="${active==="tools"?"on":""}">${ic("tools")}<span>Tools</span></a>`:`<a href="flashcards.html" class="${active==="flash"?"on":""}">${ic("cards")}<span>Cards</span></a>`}
     <button id="tbmore">${ic("menu")}<span>More</span></button>
   </nav>
   <div class="modal-bg" id="thm" hidden><div class="modal" role="dialog" aria-label="Reading settings"><div class="row-between"><h2 class="m0">Reading settings</h2><button class="gear" id="thx" aria-label="Close">✕</button></div>
@@ -227,7 +228,7 @@ function header(active){
   if($("#signout"))$("#signout").onclick=async()=>{if(!confirm("Sign out? Your work is saved to your account."))return;await CL.signOut();location.href="index.html";};
   const lessonSet=v=>{document.body.classList.toggle("lesson-mode",v);try{sessionStorage.setItem("veloce:lesson",v?"1":"")}catch(e){}};
   if(!$("#lessonOff"))document.body.insertAdjacentHTML("beforeend",`<button class="lesson-off" id="lessonOff">Exit lesson mode</button>`);
-  if(active!=="login")document.body.insertAdjacentHTML("beforeend",`<button class="board-fab no-print" data-board title="Whiteboard (W)">${ic("pencil")}<span>Whiteboard</span><kbd>W</kbd></button>`);
+  if(active!=="login")document.body.insertAdjacentHTML("beforeend",`<button class="board-fab no-print" data-board title="Whiteboard (W)" aria-label="Whiteboard">${ic("pencil")}</button>`);
   if($("#lessonOn"))$("#lessonOn").onclick=()=>lessonSet(true);$("#lessonOff").onclick=()=>lessonSet(false);
   try{if(sessionStorage.getItem("veloce:lesson")&&role!=="student")lessonSet(true);}catch(e){}
   document.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="l"&&!e.ctrlKey&&!e.metaKey&&!/input|textarea|select/i.test(e.target.tagName)&&role!=="student")lessonSet(!document.body.classList.contains("lesson-mode"));});
@@ -248,7 +249,7 @@ function header(active){
   const focusSearch=()=>{if(innerWidth<=900)document.body.classList.add("nav-open");$("#hq").focus();};
   $("#msearch").onclick=e=>{e.stopPropagation();focusSearch();};
   document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();focusSearch();}if(e.key==="Escape"){thm.hidden=true;document.body.classList.remove("nav-open");}});
-  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>I made this for the students I tutor. Science topics follow Access Tuition's lists; maths follows the old Maths Genie numbering. <a href="about.html">About this site</a>.</span><span class="muted">${CL.me?"Your progress is saved to your account, so it's there on any device.":`Progress is saved in this browser, one record per student. ${CL.on?`<a href="login.html">Sign in</a> to keep it on any device.`:`Back it up from <a href="students.html">Students</a>, then Export.`}`} Last updated December 2026.</span></div></footer>`);
+  document.body.insertAdjacentHTML("beforeend",`<footer class="site-foot"><div class="wrap"><span>I made this for the students I tutor. <a href="about.html">About this site</a>.</span><span class="muted">${CL.me?"Your progress is saved to your account, so it's there on any device.":`Progress is saved in this browser, one record per student. ${CL.on?`<a href="login.html">Sign in</a> to keep it on any device.`:`Back it up from <a href="students.html">Students</a>, then Export.`}`} Last updated December 2026.</span></div></footer>`);
 }
 
 /* ---------- HOME ---------- */
@@ -261,6 +262,11 @@ function courseStats(s,l){
   return {att:lg.length,avg,seen,due,lad,total:ts.length,done:ts.filter(t=>isDone(s,l,t.id)).length};}
 /* Students only see the courses they study. A tutor sees the picked student's courses (from their profile), and everything when nobody is picked.
    Anyone with no courses set sees everything. */
+const courseOf=(s,l)=>((store.get("profile",null)||{}).courses||[]).find(c=>c.s===s&&c.l===l);
+/* Spec code, papers and the board's own page. Shown with a student's courses, not on the topic list. */
+function specInfo(s,l){const c=courseOf(s,l),bd=(c&&c.board)||getBoard(s,l),b=S[s].levels[l].boards.find(x=>x.id===bd);if(!b)return "";
+  return `<details class="spec"><summary>${S[s].name} ${LEVELS[l]}: ${esc(b.name)}, spec ${esc(b.code)}</summary>${b.papers?`<p>${esc(b.papers)}</p>`:""}${b.practicals?`<p>${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Specification and past papers on the board's website</a></p></details>`;}
+const specList=()=>{const h=(myCourses()||[]).map(c=>specInfo(c.s,c.l)).join("");return h?`<section class="sec"><div class="sec-head"><h2>Exam specifications</h2></div>${h}</section>`:"";};
 function myCourses(){const tv=tutorView();if(tv&&!teachingSomeone())return null;const p=tv&&store.get("profile",null);const c=(p&&p.courses&&p.courses.length?p.courses:store.get("courses",null)||[]).filter(x=>S[x.s]&&S[x.s].levels[x.l]);return c.length?c:null;}
 const studies=(s,l)=>{const c=myCourses();return !c||c.some(x=>x.s===s&&(!l||x.l===l));};
 const mySubjects=()=>ORDER.filter(k=>S[k]&&studies(k));
@@ -317,6 +323,7 @@ function home(){
       ${ORDER.filter(k=>S[k]).map(s=>Object.keys(S[s].levels).map(l=>{const on=courses.some(x=>x.s===s&&x.l===l),bd=getBoard(s,l);return `<div class="mrow"><label class="chk"><input type="checkbox" data-c="${s}:${l}" ${on?"checked":""}> ${S[s].name} ${LEVELS[l]}</label><select class="sel" data-b="${s}:${l}"><option value="all">All boards</option>${S[s].levels[l].boards.map(b=>`<option value="${b.id}" ${b.id===bd?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`;}).join("")).join("")}
       <div class="row-center"><button class="btn" id="msave">Save</button></div></div></div>
     ${myCourses()?"":`<section class="sec" id="subjects"><div class="sec-head"><h2>All subjects</h2></div><ul class="subj-list">${subjCards}</ul></section>`}
+    ${specList()}
     <section class="sec method"><div class="cols"><div class="method-txt"><h2>How I'd use this site</h2><p class="lede">When I revised, rereading my notes felt like work but most of it was gone a week later. What actually stuck was testing myself, coming back a few days later, and going over what I got wrong.</p></div>
       <ol class="method-steps"><li><b>Do the lesson.</b> It's in short steps, and ends with a few questions to check it went in.</li><li><b>Answer questions before you feel ready.</b> Say how sure you are first, so you find the things you only think you know.</li><li><b>Come back in a few days.</b> Do Now and the flashcards bring old topics back for you.</li><li><b>Clear your mistake log.</b> A topic only counts as mastered once you've got it right on two different days.</li></ol></div></section>
   </div>`;
@@ -335,15 +342,16 @@ function subject(){
   if(!S[s]||!S[s].levels[l]){header();$("#app").innerHTML=`<p class="empty">Subject not found. <a href="index.html">Go home</a></p>`;return;}
   header(s);store.set("lastLevel:"+s,l);const sub=S[s],lv=sub.levels[l];document.title=`${sub.name} ${LEVELS[l]} · Veloce`;
   let board=getBoard(s,l);if(board!=="all"&&!lv.boards.find(b=>b.id===board))board="all";
+  // Once a student's course has a board in their profile, there's nothing to choose here.
+  const pc=myCourses()?courseOf(s,l)||{}:{};if(pc.board&&lv.boards.find(b=>b.id===pc.board)){board=pc.board;if(getBoard(s,l)!==board)setBoard(s,l,board);}const fixed=!!pc.board&&board!=="all";
   const hasGrades=topicsFor(s,l).some(t=>t.g);
   $("#app").innerHTML=`
   <div class="wrap">
     <div class="crumbs top"><a href="index.html">Home</a> / ${sub.name} / ${LEVELS[l]}</div>
     <div class="subject-hub" style="--c:var(--${s})">
-      <div class="hub-title">${sub.icon}<div><span class="label">${LEVELS[l]}</span><h1>${sub.name}</h1></div>${myLevels(s).length>1?`<div class="tabs lvl-tabs">${myLevels(s).map(k=>`<a class="${k===l?"on":""}" href="${url(s,k)}">${LEVELS[k]}</a>`).join("")}</div>`:""}</div>
-      <span class="label choose">Exam board</span>
-      <div class="board-tabs"><button data-b="all" class="${board==="all"?"on":""}">All boards</button>${lv.boards.map(b=>`<button data-b="${b.id}" class="${b.id===board?"on":""}" title="${esc(b.name)}">${esc(b.short||b.name)}</button>`).join("")}</div>
-      <p class="also"><span>Also for ${sub.name} ${LEVELS[l]}:</span><a href="exams.html?mode=topic&s=${s}&l=${l}">Questions by topic</a><a href="exams.html?mode=mini&s=${s}&l=${l}">A 10-question test</a><a href="exams.html?mode=full&s=${s}&l=${l}">A full timed paper</a><a href="flashcards.html?s=${s}&l=${l}">Flashcards</a>${myLevels(s).length>1?`<a href="compare.html#${s}">How it links to ${l==="gcse"?"A-level":"GCSE"}</a>`:""}</p>
+      <div class="hub-title">${sub.icon}<div><span class="label">${[LEVELS[l],fixed&&(lv.boards.find(b=>b.id===board)||{}).name,fixed&&pc.tier?(pc.tier==="h"?"Higher":"Foundation"):""].filter(Boolean).map(esc).join(" · ")}</span><h1>${sub.name}</h1></div>${myLevels(s).length>1?`<div class="tabs lvl-tabs">${myLevels(s).map(k=>`<a class="${k===l?"on":""}" href="${url(s,k)}">${LEVELS[k]}</a>`).join("")}</div>`:""}</div>
+      ${fixed?"":`<span class="label choose">Exam board</span>
+      <div class="board-tabs"><button data-b="all" class="${board==="all"?"on":""}">All boards</button>${lv.boards.map(b=>`<button data-b="${b.id}" class="${b.id===board?"on":""}" title="${esc(b.name)}">${esc(b.short||b.name)}</button>`).join("")}</div>`}
     </div>
     <div class="toolbar">
       ${hasGrades?`<select id="grade" class="sel" aria-label="Grade"><option value="">All grades</option><option value="f">Foundation (grades 1–5)</option><option value="h">Higher (grades 4–9)</option><option value="7">Grade 7+ topics</option></select>`:""}
@@ -356,7 +364,7 @@ function subject(){
   const qCount={};topicsFor(s,l).forEach(t=>qCount[t.id]=questionsFor(s,l,t.id,{gen:1}).length);
   const render=()=>{const f=$("#filter").value.trim().toLowerCase(),show=$("#show").value,gr=$("#grade")?$("#grade").value:"";const b=lv.boards.find(x=>x.id===board);
     
-    $("#boardinfo").innerHTML=b?`<div class="block board-block"><h2>${esc(b.name)} · spec ${esc(b.code)}</h2>${b.papers?`<p><b>Exams:</b> ${esc(b.papers)}</p>`:""}${b.practicals?`<p><b>Practicals:</b> ${esc(b.practicals)}</p>`:""}${b.note?`<p class="muted">${esc(b.note)}</p>`:""}<p><a href="${b.url}" target="_blank" rel="noopener">Find the specification and past papers on the board's website →</a></p></div>`:`<p class="muted">Showing every topic. Pick a board to see its spec code and hide topics it doesn't cover.${s==="maths"&&l==="gcse"?" The two International GCSE boards also have extra lessons, such as calculus and sets, which show when you pick one of them.":""}</p>`;
+    $("#boardinfo").innerHTML=b?"":`<p class="muted">Showing every topic. Pick a board to hide topics it doesn't cover.${s==="maths"&&l==="gcse"?" The two International GCSE boards also have extra lessons, such as calculus and sets, which show when you pick one of them.":""}</p>`;
     let total=0,done=0;
     let lastGrp=null;const seenT=new Set();
     $("#units").innerHTML=unitsFor(s,l,board).map(u=>{const ts=u.topics.filter(t=>{if(board!=="all"&&t.only&&!t.only.includes(board))return false;if(gone(s,l,t.id))return false;if(f&&!(t.t+" "+(t.s||"")).toLowerCase().includes(f))return false;const d=isDone(s,l,t.id),c=conf(s,l,t.id);
@@ -390,27 +398,21 @@ function topic(){
   header(s);store.set("lastTopic",{s,l,t:id});store.set("lastLevel:"+s,l);document.title=`${t.t} · ${sub.name} ${LEVELS[l]}`;
   const board=getBoard(s,l);const bnotes=t.board?Object.entries(t.board).filter(([k])=>board==="all"||k===board):[];
   const an=anims(t);const prev=i>0?list[i-1]:null,next=i>=0?list[i+1]:null;
-  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`▶ Animation${an.length>1?"s":""} (${an.length})`]:null,["practise","Practise"],["cards","Flashcards"],["notes",CL.me&&CL.me.role==="student"?"Notes from lessons":"Write a note"]].filter(Boolean);
+  const tabs=[["lesson","Lesson"],["learn","Notes"],an.length?["animate",`Animation${an.length>1?"s":""}`]:null,["cards","Flashcards"],["practise","Exam questions"],["notes",CL.me&&CL.me.role==="student"?"Notes from lessons":"Write a note"]].filter(Boolean);
+  const MAIN=["lesson","cards","practise"]; // the rest sit under More
   let tab=qs.get("tab")||"lesson";if(!tabs.find(x=>x[0]===tab))tab="lesson";
-  const side=list.map(x=>`<li class="${x.id===id?"cur":""} ${isDone(s,l,x.id)?"done":""}"><a href="${url(s,l,x.id)}">${esc(x.t)}</a>${conf(s,l,x.id)?` <span class="rag ${conf(s,l,x.id)}"></span>`:""}</li>`).join("");
   $("#app").innerHTML=`
-  <div class="page-head" style="--c:var(--${s})"><div class="wrap">
-    <div class="crumbs"><a href="index.html">Home</a> / <a href="${url(s,l)}">${sub.name} ${LEVELS[l]}</a> / ${esc(t.unit)}</div>
-    <h1>${esc(t.t)}</h1>${t.s?`<p>${fmt(t.s)}</p>`:""}
-    <div class="head-actions">${t.g?`<span class="badge grade big">Grade ${t.g}</span>`:""}
-      <button class="btn" id="done"></button>
-      <div class="rag-pick"><span class="small">${esc(cur().name)}'s confidence:</span>${[["r","Not yet"],["a","Getting there"],["g","Confident"]].map(([k,lab])=>`<button data-c="${k}" class="rag-btn ${k} ${conf(s,l,id)===k?"on":""}">${lab}</button>`).join("")}</div>
-    </div>
+  <div class="page-head topic-head" style="--c:var(--${s})"><div class="wrap">
+    <div class="crumbs"><a href="${url(s,l)}">${LEVELS[l]} ${sub.name}</a><span id="crumbT"></span></div>
+    <h1>${esc(t.t)}</h1>
   </div></div>
-  ${tutorView()?(()=>{const who=cur(),me=teachingSomeone(),p=me&&window.PROFILE?PROFILE.shared(who.id):null,cc=p&&PROFILE.courseOf(p,s,l);
-    const bits=cc?[cc.tier==="h"?"Higher":cc.tier==="f"?"Foundation":"",cc.current?"working at "+cc.current:"",cc.target?"target "+cc.target:""].filter(Boolean).join(", "):"";
-    return `<div class="teach-bar no-print"><div class="wrap">${me?`<span>Teaching <b>${esc(who.name)}</b>${bits?` · ${esc(bits)}`:""}. Answers, ticks and notes save to their record.</span>`:`<span>Not teaching anyone: <a href="index.html">pick a student</a> to save to their record.</span>`}
-      <span class="row2" style="gap:10px">${me&&CL.me?`<button class="btn ghost small" id="setHw">Set as homework</button>`:""}<button class="btn ghost small" data-board>Whiteboard (W)</button><button class="btn ghost small" data-board="side" title="Shift+W">Board beside lesson</button><button class="btn ghost small" id="lessonOn2">Lesson mode (L)</button></span></div>
-      ${me&&CL.me?`<form class="wrap hw-quick" id="hwq" hidden><label>Task<select class="sel" name="k">${Object.entries(HW.KINDS).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("")}</select></label><label>How many<input name="n" type="number" min="1" max="200" value="10"></label><label>Due<input name="due" type="date"></label><button class="btn small">Set for ${esc(who.name.split(" ")[0])}</button><span class="form-msg" id="hwqm"></span></form>`:""}</div>`;})():""}
   <div class="wrap topic-layout">
     <main>
-      <div class="tabbar no-print">${tabs.map(([k,lab])=>`<button data-tab="${k}" class="${k===tab?"on":""}">${lab}</button>`).join("")}</div>
+      <div class="tab-row no-print"><div class="tabbar">${tabs.filter(x=>MAIN.includes(x[0])).map(([k,lab])=>`<button data-tab="${k}">${lab}</button>`).join("")}</div>
+        <details class="tab-more" id="tabMore"><summary>More</summary><div>${tabs.filter(x=>!MAIN.includes(x[0])).map(([k,lab])=>`<button data-tab="${k}">${lab}</button>`).join("")}</div></details></div>
       <section data-pane="lesson" class="no-print"><div id="lessonBox"></div></section>
+      <section data-pane="lesson" class="no-print"><div class="block after"><div id="after"></div>
+        <div class="after-end"><div class="rag-pick"><span>How confident ${tutorView()?`is ${teachingSomeone()?esc(cur().name.trim().split(" ")[0]):"the student"}`:"are you"}?</span>${[["r","Not yet"],["a","Getting there"],["g","Confident"]].map(([k,lab])=>`<button data-c="${k}" class="rag-btn ${k} ${conf(s,l,id)===k?"on":""}">${lab}</button>`).join("")}</div><button class="btn" id="done"></button></div></div></section>
       <section data-pane="learn">${window.FULL?FULL.reading(s,l,id):""}
         <div class="lesson-bar no-print"><span class="muted small">Lesson · about ${Math.max(5,Math.round(((t.x||"").length+(t.p||[]).join(" ").length+(t.ex||"").length)/180))} min</span><button class="more" id="skip">Know this already? Skip to practice →</button></div>
         <div id="warmup" class="no-print"></div>
@@ -425,30 +427,24 @@ function topic(){
         ${t.mis?`<div class="block mist-block"><h2>Mistakes I see a lot</h2><ul class="points">${t.mis.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}
         ${bnotes.length?`<div class="block"><h2>Exam board notes</h2><ul class="points">${bnotes.map(([k,v])=>`<li><b>${esc((lv.boards.find(b=>b.id===k)||{short:k}).short)}:</b> ${fmt(v)}</li>`).join("")}</ul></div>`:""}
         ${an.length?`<div class="block cta no-print"><b>See it move:</b> ${an.length} interactive animation${an.length>1?"s":""} for this topic. <button class="btn coral" data-go="animate">Open animations ▶</button></div>`:""}
-        <div class="block cta no-print"><b>Ready to test it?</b> <button class="btn" data-go="practise">Practise questions</button> <a class="btn ghost" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">Mini test on this topic</a> <button class="btn ghost" onclick="print()">Print notes</button></div>
+        <div class="block cta no-print"><b>Ready to test it?</b> <button class="btn" data-go="practise">Exam questions</button> <a class="btn ghost" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">Mini test on this topic</a> <button class="btn ghost" onclick="print()">Print notes</button></div>
       </section>
       <section data-pane="animate">${an.map((a,k)=>`<div class="sim" id="sim${k}" data-anim="${a}"></div>`).join("")}</section>
-      <section data-pane="practise"><div class="block"><div class="row-between"><h2>Practice questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]||myCards(s,l,id).some(c=>c[0]==="q")?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
-      <section data-pane="cards"><div class="block"><div class="row-between"><h2>Flashcards for this topic</h2><a class="btn ghost" href="flashcards.html?s=${s}&l=${l}&t=${id}">Open in flashcard trainer →</a></div><div id="fcmini"></div></div></section>
-      <section data-pane="notes"><div class="block"><h2>${CL.me&&CL.me.role==="student"?"Notes on this topic":`Notes on this topic for ${esc(cur().name)}`}</h2><p class="muted small">${CL.me?(CL.me.role==="student"?"You and your tutor can both read and edit these.":teachingSomeone()?`<b>${esc(cur().name)} can read these.</b> For notes only you can see, use <a href="students.html#notes">My notes</a>.`:"Saved to your account."):"What you covered, mistakes to go back to, homework set. Saved in this browser."}</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: Maths Genie Q3–6."></textarea><div class="muted small" id="saved"></div></div></section>
+      <section data-pane="practise"><div class="block"><div class="row-between"><h2>Exam questions</h2><span>${s==="maths"||((window.QGEN_SCI||{})[s]||{})[id]||myCards(s,l,id).some(c=>c[0]==="q")?`<button class="btn coral" id="newq">↻ New questions</button>`:""}</span></div><p class="muted small">Answers are marked as you go. Numbers are accepted within rounding. Written answers are self-marked against the mark scheme.</p><div id="qlist"></div></div></section>
+      <section data-pane="cards"><div class="block"><div class="row-between"><h2>Flashcards for this topic</h2><span class="muted small" id="fcinfo"></span></div><div id="fcmini"></div></div></section>
+      <section data-pane="notes"><div class="block"><h2>${CL.me&&CL.me.role==="student"?"Notes on this topic":`Notes on this topic for ${esc(cur().name)}`}</h2><p class="muted small">${CL.me?(CL.me.role==="student"?"You and your tutor can both read and edit these.":teachingSomeone()?`<b>${esc(cur().name)} can read these.</b> For notes only you can see, use <a href="students.html#notes">My notes</a>.`:"Saved to your account."):"What you covered, mistakes to go back to, homework set. Saved in this browser."}</p><textarea id="notes" rows="10" class="notes" placeholder="e.g. 14 Dec: covered the alternate segment theorem; struggled to give reasons. HW: 10 exam questions and the flashcards."></textarea><div class="muted small" id="saved"></div></div></section>
       <div class="prevnext no-print">${prev?`<a class="btn ghost" href="${url(s,l,prev.id)}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="${url(s,l,next.id)}">${esc(next.t)} →</a>`:"<span></span>"}</div>
     </main>
-    <aside class="side"><div class="block"><h3>${sub.name} ${LEVELS[l]}</h3><ol>${side}</ol></div></aside>
   </div>`;
-  if($("#lessonOn2"))$("#lessonOn2").onclick=()=>$("#lessonOn")?$("#lessonOn").click():0;
-  if($("#setHw")){const f=$("#hwq");const kind=()=>{const K=HW.KINDS[f.k.value];f.n.parentElement.style.display=K.needN?"":"none";if(K.needN)f.n.value=K.def;};f.k.onchange=kind;kind();
-    $("#setHw").onclick=()=>{f.hidden=!f.hidden;};
-    f.onsubmit=async e=>{e.preventDefault();const m=$("#hwqm");const K=HW.KINDS[f.k.value];m.textContent="Saving…";m.className="form-msg";
-      try{await CL.setHomework({student_id:cur().id,title:t.t,note:"",items:[{kind:f.k.value,s,l,t:id,...(K.needN?{n:Math.max(1,+f.n.value||1)}:{})}],due:f.due.value||null});m.textContent="Set.";m.className="form-msg good";}catch(err){m.textContent=err.message;m.className="form-msg bad";}};}
   const btn=$("#done");const paint=()=>{const d=isDone(s,l,id);btn.textContent=d?"✓ Taught":"Mark as taught";btn.className="btn "+(d?"light":"coral");};
-  btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();const li=$(".side li.cur");li&&li.classList.toggle("done",isDone(s,l,id));};paint();
+  btn.onclick=()=>{store.set(doneKey(s,l,id),!isDone(s,l,id));paint();};paint();
   $$(".rag-btn").forEach(b=>b.onclick=()=>{const v=conf(s,l,id)===b.dataset.c?"":b.dataset.c;store.set(`conf:${s}:${l}:${id}`,v);$$(".rag-btn").forEach(x=>x.classList.toggle("on",x.dataset.c===v));});
   let animsInit=false,qInit=false,fcInit=false,lsInit=false;
-  const show=k=>{$(".topic-layout").classList.toggle("is-wide",k==="animate");$$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
+  const show=k=>{$(".topic-layout").classList.toggle("is-wide",k==="animate");const tm=$("#tabMore"),hid=tabs.find(x=>x[0]===k&&!MAIN.includes(k));tm.open=false;tm.classList.toggle("on",!!hid);$("summary",tm).textContent=hid?hid[1]:"More";$$(".tab-row [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===k));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==k);history.replaceState(null,"",url(s,l,id,k==="lesson"?"":k));if(k==="lesson")after();if(k==="lesson"&&!lsInit&&window.LEARN){lsInit=true;LEARN.lesson($("#lessonBox"),s,l,id);}
     if(k==="animate"&&!animsInit){animsInit=true;$$(".sim").forEach(el=>{const A=(window.ANIMS||{})[el.dataset.anim];A?KIT.mount(el,el.dataset.anim,"h2"):el.remove();});}
     if(k==="practise"&&!qInit){qInit=true;renderQs();}
     if(k==="cards"&&!fcInit){fcInit=true;miniCards();}};
-  $$(".tabbar button").forEach(b=>b.onclick=()=>show(b.dataset.tab));if(window.LEARN)LEARN.topic(s,l,id);$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});
+  $$(".tab-row [data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));document.addEventListener("click",e=>{if(!e.target.closest("#tabMore"))$("#tabMore").open=false;});if(window.LEARN)LEARN.topic(s,l,id);$$("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);scrollTo({top:0,behavior:"smooth"});});
   function renderQs(){const all=questionsFor(s,l,id,{gen:6}).map(prepare);const own=shuffle(all.filter(q=>q.src==="cards")).slice(0,8);const items=[...all.filter(q=>q.src!=="cards"),...own].sort((a,b)=>a.d-b.d||a.m-b.m);const box=$("#qlist");
     box.innerHTML=items.map((q,k)=>`<div class="question" data-k="${k}">${questionHTML(q,k)}<div class="conf-row no-print"><span>How sure are you?</span><button type="button" data-conf="2">Sure</button><button type="button" data-conf="1">Unsure</button><button type="button" data-conf="0">Guessing</button></div><div class="qactions"><button class="btn small" data-check>Check</button><button class="btn ghost small" data-ms>Mark scheme</button><span class="verdict"></span></div><div class="ms" hidden><b>Mark scheme:</b> ${fmt(msText(q))}</div></div>`).join("")||`<p class="muted">No questions yet for this topic.</p>`;
     $$(".question",box).forEach(div=>{const q=items[+div.dataset.k];const v=$(".verdict",div);bindConf(div);
@@ -460,16 +456,36 @@ function topic(){
         v.innerHTML=m?`<span class="ok">✓ Correct (${m}/${q.m})</span>`:`<span class="bad">✗ Not quite (0/${q.m})</span>`;div.classList.toggle("right",!!m);div.classList.toggle("wrong",!m);
         const h=store.get("practice",{});const key=`${s}:${l}:${id}`;h[key]=h[key]||[0,0];h[key][0]+=m?1:0;h[key][1]+=1;store.set("practice",h);track(m?10:2);recordAttempt(s,l,id,!!m,{q,c:confOf(div)});};});}
   const nq=$("#newq");if(nq)nq.onclick=renderQs;
-  function miniCards(){const cards=cardsForTopic(s,l,id);let k=0,flip=false;const box=$("#fcmini");
-    const draw=()=>{if(!cards.length){box.innerHTML=`<p class="muted">No cards for this topic yet.</p>`;return;}const c=cards[k];
-      box.innerHTML=`<div class="flashcard ${flip?"flipped":""}" id="fc"><div class="fc-inner"><div class="fc-face front"><span class="muted small">${c.type==="cloze"?"Fill the gap":"Question"} · ${k+1}/${cards.length}</span><div class="fc-text">${fmt(c.f)}</div><span class="muted small">Click to flip</span></div><div class="fc-face back"><span class="muted small">Answer</span><div class="fc-text">${fmt(c.b)}</div>${c.x?`<div class="muted small">${fmt(c.x)}</div>`:""}</div></div></div>
-      <div class="row-center"><button class="btn ghost" id="fprev">←</button><button class="btn" id="fflip">Flip</button><button class="btn ghost" id="fnext">→</button><button class="btn ghost" id="fadd">+ Save to my deck</button></div>`;
-      $("#fc").onclick=$("#fflip").onclick=()=>{flip=!flip;$("#fc").classList.toggle("flipped",flip);};
-      $("#fprev").onclick=()=>{k=(k-1+cards.length)%cards.length;flip=false;draw();};$("#fnext").onclick=()=>{k=(k+1)%cards.length;flip=false;draw();};
-      $("#fadd").onclick=()=>{const decks=store.get("decks",[]);let d=decks.find(x=>x.id==="lessons");if(!d){d={id:"lessons",name:"Saved from lessons",cards:[]};decks.unshift(d);}d.cards.push({id:"c"+Date.now(),f:c.f,b:c.b});store.set("decks",decks);$("#fadd").textContent="✓ Saved";};};draw();}
+  /* The three things to do after a lesson, with how far this student has got, and one button to set them as homework. */
+  function after(){const box=$("#after");if(!box)return;const cards=cardsForTopic(s,l,id),sr=store.get("sr",{}),seen=cards.filter(c=>sr[c.id]).length,due=cards.filter(c=>sr[c.id]&&sr[c.id].due<=Date.now()).length;
+    const lg=store.get("log",[]).filter(x=>x.k===`${s}:${l}:${id}`),ok=lg.reduce((a,x)=>a+x.ok,0),tests=store.get("exams",[]).filter(r=>r.s===s&&r.l===l&&r.topics&&r.topics[id]&&Object.keys(r.topics).length===1);
+    const row=(n,h,sub,act)=>`<li><b class="an">${n}</b><span><b>${h}</b><small>${sub}</small></span>${act}</li>`;const first=esc(cur().name.trim().split(" ")[0]);
+    box.innerHTML=`<h2>After the lesson</h2><ol class="after-list">
+      ${cards.length?row(1,"Flashcards",seen?`${seen} of ${cards.length} seen${due?`, ${due} due again now`:""}`:`${cards.length} cards on this topic`,`<button class="btn ghost small" data-tabgo="cards">${seen?"Review":"Start"}</button>`):""}
+      ${row(cards.length?2:1,"Exam questions",lg.length?`${lg.length} answered, ${Math.round(100*ok/lg.length)}% right`:"With mark schemes, marked as you go",`<button class="btn ghost small" data-tabgo="practise">${lg.length?"Do more":"Start"}</button>`)}
+      ${row(cards.length?3:2,"10-question test",tests.length?`Best so far ${Math.max(...tests.map(r=>r.pct))}%`:"Marked at the end, with a score",`<a class="btn ghost small" href="exams.html?mode=mini&s=${s}&l=${l}&t=${id}">${tests.length?"Try again":"Start"}</a>`)}</ol>
+      ${teachingSomeone()&&CL.me?`<form class="after-hw" id="afhw"><b>Set as homework for ${first}:</b>${cards.length?`<label class="chk"><input type="checkbox" name="cards" checked> Flashcards</label>`:""}<label class="chk"><input type="checkbox" name="questions" checked> 10 exam questions</label><label class="chk"><input type="checkbox" name="test"> Test</label><label class="af-due">Due <input type="date" name="due"></label><button class="btn small">Set homework</button><span class="form-msg" id="afm"></span></form>`:""}`;
+    $$("[data-tabgo]",box).forEach(b=>b.onclick=()=>{show(b.dataset.tabgo);scrollTo({top:0,behavior:"smooth"});});
+    const f=$("#afhw");if(f)f.onsubmit=async e=>{e.preventDefault();const m=$("#afm"),items=["cards","questions","test"].filter(k=>f[k]&&f[k].checked).map(k=>({kind:k,s,l,t:id,...(k==="cards"?{n:Math.min(20,cards.length)}:k==="questions"?{n:10}:{})}));
+      if(!items.length){m.textContent="Tick at least one.";m.className="form-msg bad";return;}m.textContent="Saving…";m.className="form-msg";
+      try{await CL.setHomework({student_id:cur().id,title:t.t,note:"",items,due:f.due.value||null});m.textContent="Set.";m.className="form-msg good";}catch(err){m.textContent=err.message;m.className="form-msg bad";}};}
+  /* Flashcards inside the lesson. Ratings use the same schedule as the Flashcards page, so they count for homework. */
+  function miniCards(){const all=cardsForTopic(s,l,id),box=$("#fcmini");let q=[],flip=false,n=0;
+    if(!all.length){box.innerHTML=`<p class="muted">No cards for this topic yet.</p>`;return;}
+    const load=()=>{const R=store.get("sr",{}),now=Date.now();q=all.filter(c=>!R[c.id]||R[c.id].due<=now);n=0;flip=false;};
+    const info=()=>{const R=store.get("sr",{});$("#fcinfo").textContent=`${all.filter(c=>R[c.id]).length} of ${all.length} seen`;};
+    const draw=()=>{info();const c=q[0];
+      if(!c){box.innerHTML=`<div class="done-box"><h2>${n?"That's all of them for now":"Nothing due yet"}</h2><p class="muted">Cards you found hard come back sooner.</p><div class="row-center"><button class="btn ghost" id="fagain">Go through them all again</button><button class="btn" data-q>Exam questions</button></div></div>`;
+        $("#fagain").onclick=()=>{q=[...all];n=0;draw();};$("[data-q]",box).onclick=()=>show("practise");return;}
+      box.innerHTML=`<div class="flashcard ${flip?"flipped":""}" id="fc"><div class="fc-inner"><div class="fc-face front"><span class="muted small">${c.type==="cloze"?"Fill the gap":"Question"} · ${q.length} left</span><div class="fc-text">${fmt(c.f)}</div><span class="muted small">Click to see the answer</span></div><div class="fc-face back"><span class="muted small">Answer</span><div class="fc-text">${fmt(c.b)}</div>${c.x?`<div class="muted small">${fmt(c.x)}</div>`:""}</div></div></div>
+      <div class="rate row-center" ${flip?"":"hidden"}><span class="muted small">How well did you know it?</span><button class="btn rate-again" data-r="0">Again</button><button class="btn rate-hard" data-r="1">Hard</button><button class="btn rate-good" data-r="2">Good</button><button class="btn rate-easy" data-r="3">Easy</button></div>
+      <div class="row-center" ${flip?"hidden":""} id="fshow"><button class="btn" id="fflip">Show answer</button></div>`;
+      const turn=()=>{flip=!flip;$("#fc").classList.toggle("flipped",flip);$(".rate",box).hidden=!flip;$("#fshow").hidden=flip;};$("#fc").onclick=turn;$("#fflip").onclick=turn;
+      $$("[data-r]",box).forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rateCard(c.id,r);q.shift();if(r===0)q.push(c);n++;flip=false;draw();});};
+    load();draw();}
   const nk=`notes:${s}:${l}:${id}`;const ta=$("#notes");ta.value=store.get(nk,"");let tmo;ta.oninput=()=>{clearTimeout(tmo);tmo=setTimeout(()=>{store.set(nk,ta.value);$("#saved").textContent="Saved ✓";},400);};
   show(tab);
 }
 
-window.TH={myCourses,studies,mySubjects,myLevels,myLevel,getBoard,tutorView,teachingSomeone,recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
+window.TH={rateCard,specList,myCourses,studies,mySubjects,myLevels,myLevel,getBoard,tutorView,teachingSomeone,recordAttempt,mastery,LEVELS_M,weekDays,weekGoal,examDate,daysToExam,attemptsThisWeek,bindConf,confOf,activity,dayKey,unitsFor,myCards,track,streak,totalXP,setTheme,ic,S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,raw,store,students,cur,topicsFor,findTopic,anims,url,isDone,conf,getBoard,setBoard,questionsFor,prepare,mark,msText,questionHTML,DIFF,cardsForTopic,header,home,subject,topic,searchBox};
 })();

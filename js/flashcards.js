@@ -2,8 +2,7 @@
 (function(){
 const {S,ORDER,LEVELS,qs,$,$$,esc,fmt,shuffle,store,cur,topicsFor,cardsForTopic,isDone,header}=TH;
 header("flash");
-const BOX=[0,1,3,7,14,30];const DAY=864e5;
-const sr=()=>store.get("sr",{});const setSr=v=>store.set("sr",v);
+const sr=()=>store.get("sr",{});
 const decks=()=>store.get("decks",[]);const setDecks=v=>store.set("decks",v);
 const C0=(TH.myCourses()||store.get("courses",null)||[])[0]||{s:"maths",l:"gcse"};
 let src=qs.get("deck")?"mine":"built",subj=qs.get("s")||C0.s,lvl=qs.get("l")||(qs.get("s")?"gcse":C0.l),sel=new Set(qs.get("t")?[qs.get("t")]:[]),deckId=qs.get("deck")||"";
@@ -94,9 +93,7 @@ function draw(){const R=sr()[card.id];const left=queue.length+1;
   if(type&&!flipped){$("#ta").focus();$("#tf").onsubmit=e=>{e.preventDefault();const norm=s=>String(s).toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9.\-+/²³]+/g," ").trim();const a=norm($("#ta").value),b=norm(card.b);
     const typed=$("#ta").value;const ok=a&&(b.includes(a)&&a.length>=Math.min(3,b.length)||a.includes(b));flipped=true;$("#fc").classList.add("flipped");$("#tf").remove();$("#typed").innerHTML=ok?`<span class="ok">✓ Looks right</span>`:`<span class="bad">You wrote: ${esc(typed)||"(nothing)"}</span>`;$(".rate").hidden=false;};}
   $$(".rate button").forEach(b=>b.onclick=()=>rate(+b.dataset.r));}
-function rate(r){const R=sr();const c=R[card.id]||{box:0,due:0};
-  if(r===0){c.box=0;c.due=Date.now();queue.push(card);}else if(r===1){c.due=Date.now()+DAY;}else{c.box=Math.min(BOX.length-1,c.box+(r===3?2:1));const dte=TH.daysToExam();const cap=dte&&dte>0?Math.max(1,Math.round(dte*0.15)):99;c.due=Date.now()+Math.min(BOX[c.box],cap)*DAY;}
-  c.last=Date.now();R[card.id]=c;setSr(R);TH.track(2);stats.seen++;if(r>=2)stats.good++;updateInfo();next();}
+function rate(r){TH.rateCard(card.id,r);if(r===0)queue.push(card);stats.seen++;if(r>=2)stats.good++;updateInfo();next();}
 function done(){$("#study").innerHTML=`<div class="done-box"><h2>Session complete</h2><p>${stats.seen} ratings · ${stats.good} known well (${stats.seen?Math.round(100*stats.good/stats.seen):0}%).</p><p class="muted">Cards rated Good or Easy come back in 1–30 days; Hard tomorrow; Again straight away.</p><button class="btn coral" onclick="document.getElementById('start').click()">Study again</button></div>`;}
 document.addEventListener("keydown",e=>{if(!card||e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;if(e.code==="Space"){e.preventDefault();$("#fc")&&$("#fc").click();}if(flipped&&["1","2","3","4"].includes(e.key))rate(+e.key-1);});
 paintSrc();

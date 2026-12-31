@@ -60,7 +60,7 @@ function render(dashboardHTML, bindDashboard){
       const c = $("[data-c]", row), k = $("[data-k]", row), t = $("[data-t]", row), n = $("[data-n]", row);
       c.value = lastCourse; if (c.selectedIndex < 0) c.selectedIndex = 0;
       const fill = () => { const [s, l] = c.value.split(":"); t.innerHTML = topicsFor(s, l, "all").map(x => `<option value="${x.id}">${esc(x.t)}</option>`).join(""); };
-      const kind = () => { const K = HW.KINDS[k.value]; n.disabled = !K.needN; n.parentElement.style.visibility = K.needN ? "" : "hidden"; if (K.needN && !row.dataset.touched) n.value = K.def; };
+      const kind = () => { const K = HW.KINDS[k.value]; n.disabled = !K.needN; n.parentElement.style.visibility = K.needN ? "" : "hidden"; t.parentElement.style.visibility = k.value === "paper" ? "hidden" : ""; if (K.needN && !row.dataset.touched) n.value = K.def; };
       c.onchange = fill; k.onchange = kind; n.oninput = () => row.dataset.touched = 1; fill(); kind();
       $("[data-rm]", row).onclick = () => { if ($$("[data-row]").length > 1) row.remove(); };
     };
@@ -70,8 +70,8 @@ function render(dashboardHTML, bindDashboard){
     $("#hwf").onsubmit = async e => {
       e.preventDefault(); const f = e.target, msg = $("#hwmsg");
       const items = $$("[data-row]").map(r => { const [s, l] = $("[data-c]", r).value.split(":"); const kind = $("[data-k]", r).value;
-        return { kind, s, l, t: $("[data-t]", r).value, ...(HW.KINDS[kind].needN ? { n: Math.max(1, +$("[data-n]", r).value || 1) } : {}) }; });
-      const title = f.title.value.trim() || (TH.findTopic(items[0].s, items[0].l, items[0].t) || {}).t || "Homework";
+        return { kind, s, l, ...(kind === "paper" ? {} : { t: $("[data-t]", r).value }), ...(HW.KINDS[kind].needN ? { n: Math.max(1, +$("[data-n]", r).value || 1) } : {}) }; });
+      const title = f.title.value.trim() || (items[0].kind === "paper" ? "Exam paper" : (TH.findTopic(items[0].s, items[0].l, items[0].t) || {}).t) || "Homework";
       try { msg.textContent = "Saving…"; msg.className = "form-msg";
         await CL.setHomework({ student_id: sel.id, title, note: f.note.value.trim(), items, due: f.due.value || null });
         TH.raw.set("lastHwCourse", items[0].s + ":" + items[0].l);
@@ -83,7 +83,7 @@ function render(dashboardHTML, bindDashboard){
         return `<div class="hw"><div class="row-between"><h3>${esc(h.title)}</h3><span class="small ${h.status === "done" ? "badge" : "muted"}">${h.status === "done" ? "Handed in " + new Date(h.done_at).toLocaleDateString("en-GB") : (HW.due(h.due) || "no due date")} · ${s.done} of ${s.total} done</span></div>
           ${h.note ? `<p class="muted small">Your note: ${esc(h.note)}</p>` : ""}
           <ul class="items">${h.items.map((it, i) => { const L = HW.label(it), pr = s.ps[i];
-            return `<li><span class="tick ${pr.done ? "done" : ""}"></span><span>${esc(L.what)}: <a href="${TH.url(it.s, it.l, it.t)}">${esc(L.topic)}</a> <span class="muted small">${esc(L.sub)} · ${esc(pr.text)}</span></span></li>`; }).join("")}</ul>
+            return `<li><span class="tick ${pr.done ? "done" : ""}"></span><span>${esc(L.what)}: ${it.t ? `<a href="${TH.url(it.s, it.l, it.t)}">${esc(L.topic)}</a>` : esc(L.topic)} <span class="muted small">${esc(L.sub)} · ${esc(pr.text)}</span></span></li>`; }).join("")}</ul>
           <button class="more" data-del="${h.id}">Delete</button></div>`; }).join("") : `<p class="muted">No homework set yet.</p>`;
       $$("[data-del]").forEach(b => b.onclick = async () => { if (!confirm("Delete this homework? It disappears for the student too.")) return; await CL.deleteHomework(b.dataset.del); loadList(); });
       const open = list.filter(h => h.status !== "done").length; const cnt = $(`[data-hwcount="${sel.id}"]`); if (cnt) cnt.textContent = open ? open + " to do" : "";
@@ -172,10 +172,10 @@ function home(){
         return `<div class="hw row-between"><span><b>${esc(s ? s.name : "")}</b>: ${esc(h.title)} <span class="muted small">· ${HW.due(h.due)} · ${sm.done} of ${sm.total} done so far</span></span><button class="more" data-pick-go="${h.student_id}" data-to="homework">Open</button></div>`; }).join("")}</section>` : ""}
       <section class="sec method"><div class="cols"><div><h2>For the lesson</h2><p class="muted">Pick who you're teaching from the menu first. Everything you do is then saved to their record.</p></div>
         <ul class="tlinks"><li><a href="tools.html"><b>Whiteboard, timer and graph plotter</b></a><span class="muted">for working through questions together</span></li>
-          <li><a href="exams.html?mode=full"><b>Build a paper</b></a><span class="muted">choose topics, marks and tier, then print it or do it on screen</span></li>
-          <li><a href="exams.html?mode=topic"><b>Exam questions by topic</b></a><span class="muted">with mark schemes</span></li>
+          <li><a href="exams.html?mode=full"><b>Build a paper</b></a><span class="muted">mix topics, choose marks and tier, then print it or do it on screen</span></li>
           <li><b>Lesson mode</b><span class="muted">press L on any page to hide the menus while you share your screen</span></li></ul></div></section>
       <section class="sec" id="subjects"><div class="sec-head"><h2>${TH.myCourses() ? `${esc(first)}'s subjects` : "All subjects"}</h2>${who && !TH.myCourses() ? `<a class="more" href="students.html${cloud ? "#about" : ""}">Choose ${esc(first)}'s subjects</a>` : ""}</div><ul class="subj-list">${TH.mySubjects().map(k => `<li style="--c:var(--${k})"><i class="dot-s"></i><b>${S[k].name}</b>${TH.myLevels(k).map(l => `<a href="${TH.url(k, l)}">${LEVELS[l]}</a>`).join(`<span class="muted">·</span>`)}</li>`).join("")}</ul></section>
+      ${who ? TH.specList() : ""}
     </div>`;
     const pick = async (sid) => { TH.raw.set("cur", sid); if (cloud){ try { await CL.pull(sid); } catch(e){} } };
     $$("[data-pick-go]").forEach(b => b.onclick = async e => { e.preventDefault(); await pick(b.dataset.pickGo); location.href = "students.html" + (b.dataset.to ? "#" + b.dataset.to : ""); });
