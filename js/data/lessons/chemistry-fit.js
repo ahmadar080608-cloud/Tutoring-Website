@@ -265,7 +265,7 @@ window.FIT = {
   has: (s, l, b) => s === "chemistry" && l === "alevel" && !!fit[b],
   words: (b, s) => fit[b] ? rx(b, s) : s,
   lesson(s, l, id, b, L){ if (!L) return L; const k = b + id;
-    if (!this.has(s, l, b)) return !L.parts.some(p => p.only) ? L : cache[k] = cache[k] || { ...L, parts: L.parts.filter(p => !p.only || b === "all" || p.only.includes(b)).map(p => p.only ? { ...p, ref: Object.values(p.at)[0] } : p) };
+    if (!this.has(s, l, b)) return !L.parts.some(p => p.only) ? L : cache[k] = cache[k] || { ...L, parts: L.parts.filter(p => !p.only || b === "all" || p.only.includes(b)).map(p => p.only && p.at ? { ...p, ref: Object.values(p.at)[0] } : p) };
     return cache[k] = cache[k] || { ...L, board: b, code: code[b], unit: "", parts: L.parts.filter(p => !(p.no && p.no[b]) && !(p.only && !p.only.includes(b))).map(p => part(p, b, id + "/" + p.id)) }; },
   topic(s, l, b, t){ if (!t || !this.has(s, l, b)) return t; const re = drop[b], o = { ...t, ...(title(b, t.id) || {}) }, w = x => rx(b, x);
     if (Array.isArray(o.p)) o.p = o.p.filter(x => !re.test(x)).map(w); if (typeof o.x === "string") o.x = w(o.x.split(/(?<=[.!?]) /).filter(x => !re.test(x)).join(" ")); if (!title(b, t.id)) { o.t = w(o.t); if (o.s) o.s = w(o.s); } return o; },
